@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import ClassGroupController from '@/actions/App/Http/Controllers/Admin/ClassGroupController';
-import CourseController from '@/actions/App/Http/Controllers/Admin/CourseController';
+import AdminCourseController from '@/actions/App/Http/Controllers/Admin/CourseController';
+import CourseController from '@/actions/App/Http/Controllers/CourseController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import SlotController from '@/actions/App/Http/Controllers/Monitoring/SlotController';
 import ProfessorClassGroupController from '@/actions/App/Http/Controllers/Professor/ClassGroupController';
@@ -8,6 +9,11 @@ import { dashboard } from '@/routes';
 import type { NavGroup, NavItem, NavSpace } from '@/types';
 
 const overview: NavItem = { title: 'Visão geral', href: dashboard() };
+
+const searchCourses: NavItem = {
+    title: 'Buscar disciplinas',
+    href: CourseController.index(),
+};
 
 const mySlots: NavItem = {
     title: 'Meus horários',
@@ -26,8 +32,12 @@ const spaces = {
                 label: 'Espaço administrativo',
                 items: [
                     overview,
+                    searchCourses,
                     { title: 'Usuários', href: UserController.index() },
-                    { title: 'Disciplinas', href: CourseController.index() },
+                    {
+                        title: 'Disciplinas',
+                        href: AdminCourseController.index(),
+                    },
                     { title: 'Turmas', href: ClassGroupController.index() },
                 ],
             },
@@ -38,6 +48,7 @@ const spaces = {
             {
                 label: 'Espaço do professor',
                 items: [
+                    searchCourses,
                     {
                         title: 'Minhas turmas',
                         href: ProfessorClassGroupController.index(),
@@ -47,7 +58,9 @@ const spaces = {
         ],
     },
     student: {
-        groups: [{ label: 'Espaço do aluno', items: [overview] }],
+        groups: [
+            { label: 'Espaço do aluno', items: [overview, searchCourses] },
+        ],
     },
 } satisfies Record<string, NavSpace>;
 
