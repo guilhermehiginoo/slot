@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import {
     CalendarDays,
+    Star,
     GraduationCap,
     LayoutGrid,
     School,
@@ -9,6 +10,7 @@ import {
 import ClassGroupController from '@/actions/App/Http/Controllers/Admin/ClassGroupController';
 import CourseController from '@/actions/App/Http/Controllers/Admin/CourseController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
+import MonitorReviewController from '@/actions/App/Http/Controllers/Monitoring/MonitorReviewController';
 import SlotController from '@/actions/App/Http/Controllers/Monitoring/SlotController';
 import ProfessorClassGroupController from '@/actions/App/Http/Controllers/Professor/ClassGroupController';
 import { dashboard } from '@/routes';
@@ -69,19 +71,32 @@ const groupsByRole: Record<Role, NavGroup[]> = {
 };
 
 export function useNavGroups(): NavGroup[] {
-    const { auth, canManageSlots } = usePage().props;
+    const { auth, canManageSlots, canViewMonitorReviews } = usePage().props;
 
     const groups = [platformGroup, ...groupsByRole[auth.user.role]];
 
-    if (canManageSlots) {
+    if (canManageSlots || canViewMonitorReviews) {
         groups.push({
             label: 'Minhas monitorias',
             items: [
-                {
-                    title: 'Meus horários',
-                    href: SlotController.index(),
-                    icon: CalendarDays,
-                },
+                ...(canManageSlots
+                    ? [
+                          {
+                              title: 'Meus horários',
+                              href: SlotController.index(),
+                              icon: CalendarDays,
+                          },
+                      ]
+                    : []),
+                ...(canViewMonitorReviews
+                    ? [
+                          {
+                              title: 'Minhas avaliações',
+                              href: MonitorReviewController.index(),
+                              icon: Star,
+                          },
+                      ]
+                    : []),
             ],
         });
     }

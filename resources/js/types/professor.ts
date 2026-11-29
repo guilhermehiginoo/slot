@@ -31,6 +31,7 @@ export type ClassMonitor = {
     id: number;
     name: string;
     appointed_at: string;
+    reviews: { average: number; count: number } | null;
 };
 
 export type ClassGroupInvitation = {

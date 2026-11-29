@@ -68,7 +68,8 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->belongsToMany(ClassGroup::class, 'class_monitor')
             ->using(ClassMonitor::class)
-            ->withPivot(['appointed_by', 'appointed_at']);
+            ->wherePivotNull('removed_at')
+            ->withPivot(['id', 'appointed_by', 'appointed_at']);
     }
 
     /**

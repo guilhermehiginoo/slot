@@ -72,12 +72,17 @@ export default function ProfessorClassGroupShow({
 
                 <PeopleSection
                     title="Monitores atuais"
-                    columns={['Monitor desde']}
+                    columns={['Monitor desde', 'Avaliações']}
                     emptyMessage="Nenhum monitor nesta turma."
                     rows={monitors.map((monitor) => ({
                         id: monitor.id,
                         name: monitor.name,
-                        details: [formatDate(monitor.appointed_at)],
+                        details: [
+                            formatDate(monitor.appointed_at),
+                            monitor.reviews
+                                ? `${monitor.reviews.average.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 5 · ${monitor.reviews.count} avaliações`
+                                : 'Ainda não há avaliações suficientes para exibir',
+                        ],
                         action: (
                             <RemoveMonitorDialog
                                 classGroupId={classGroup.id}
