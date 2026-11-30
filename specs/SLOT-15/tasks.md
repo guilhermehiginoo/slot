@@ -1,6 +1,6 @@
 # Tasks · SLOT-15
 
-- [ ] T1 · Aluno agenda horário disponível com assunto opcional, lock transacional e validações de próprio horário, conflito e lotação
+- [x] T1 · Aluno agenda horário disponível com assunto opcional, lock transacional e validações de próprio horário, conflito e lotação
     - Teste: `tests/Feature/Bookings/CreateBookingTest` (Cenários: Agendar um horário; Disputa pela última vaga; Agendar o próprio horário; Agendamento em conflito), mais validações de assunto (500 chars), horário passado/cancelado, disciplina arquivada em 404 e liberação após cancelamento
     - Arquivos: `app/Actions/Bookings/CreateBooking.php`, `app/Policies/BookingPolicy.php`, `app/Http/Requests/Bookings/StoreBookingRequest.php`, `app/Http/Controllers/BookingController.php`, `app/Models/User.php`, `routes/web.php`
 - [ ] T2 · Página "Meus agendamentos" lista os agendamentos do aluno paginados, ordenados, sem e-mails e sem N+1
