@@ -17,3 +17,19 @@ export type CourseClassGroup = {
     professors: string[];
     monitors: string[];
 };
+
+export type AvailableSlot = {
+    id: number;
+    monitor: string;
+    class_group: string;
+    starts_at: string;
+    ends_at: string;
+    location: string;
+    capacity: number;
+    remaining_seats: number;
+};
+
+export type SlotPeriodFilters = {
+    from: string | null;
+    to: string | null;
+};

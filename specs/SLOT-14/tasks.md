@@ -12,6 +12,6 @@
 - [x] T4 · O seeder cria agendamentos de exemplo, com um horário de IMD0030 lotado, sem duplicar
     - Teste: `tests/Feature/Database/DatabaseSeederTest` (agendamentos e rodar duas vezes)
     - Arquivos: `database/seeders/BookingSeeder.php`, `database/seeders/DatabaseSeeder.php`
-- [ ] T5 · Seção "Horários disponíveis" na página da disciplina, com filtro, lista, paginação e estado vazio, conferida em 375px
+- [x] T5 · Seção "Horários disponíveis" na página da disciplina, com filtro, lista, paginação e estado vazio, conferida em 375px
     - Teste: `npm run types:check`, `npx vp check` e conferência no navegador em 375px e no desktop
     - Arquivos: `resources/js/pages/courses/show.tsx`, `resources/js/components/courses/available-slot-list.tsx`, `resources/js/components/courses/slot-period-filter.tsx`, `resources/js/types/courses.ts`, `resources/js/lib/dates.ts`
