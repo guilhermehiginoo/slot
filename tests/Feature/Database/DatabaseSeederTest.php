@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Database;
 
-use App\Enums\Role;
-use App\Models\{ClassGroup, Course, MonitorApplication, MonitorInvitation, Slot, User};
-use Database\Seeders\{ClassGroupSeeder, CourseSeeder, MonitorSeeder, SlotSeeder};
+use App\Enums\{BookingStatus, Role};
+use App\Models\{Booking, ClassGroup, Course, MonitorApplication, MonitorInvitation, Slot, User};
+use Database\Seeders\{BookingSeeder, ClassGroupSeeder, CourseSeeder, MonitorSeeder, SlotSeeder};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -184,6 +184,30 @@ class DatabaseSeederTest extends TestCase
         $this->seed(SlotSeeder::class);
 
         $this->assertSame($count, Slot::count());
+    }
+
+    public function test_seeder_books_seats_and_fills_one_slot_of_imd0030()
+    {
+        $this->seed();
+
+        $fullSlots = Slot::query()
+            ->with('classGroup.course:id,code')
+            ->withCount('activeBookings')
+            ->get()
+            ->filter(fn (Slot $slot) => $slot->active_bookings_count >= $slot->capacity);
+
+        $this->assertCount(1, $fullSlots);
+        $this->assertSame('IMD0030', $fullSlots->first()->classGroup->course->code);
+        $this->assertSame(7, Booking::count());
+        $this->assertSame(1, Booking::where('status', BookingStatus::Cancelled)->count());
+    }
+
+    public function test_running_the_booking_seeder_twice_does_not_duplicate_bookings()
+    {
+        $this->seed();
+        $this->seed(BookingSeeder::class);
+
+        $this->assertSame(7, Booking::count());
     }
 
     private function imd0030T01(): ClassGroup
