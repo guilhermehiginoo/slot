@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import ClassGroupController from '@/actions/App/Http/Controllers/Admin/ClassGroupController';
 import AdminCourseController from '@/actions/App/Http/Controllers/Admin/CourseController';
+import BookingController from '@/actions/App/Http/Controllers/BookingController';
 import CourseController from '@/actions/App/Http/Controllers/CourseController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import MonitorReviewController from '@/actions/App/Http/Controllers/Monitoring/MonitorReviewController';
@@ -14,6 +15,11 @@ const overview: NavItem = { title: 'Visão geral', href: dashboard() };
 const searchCourses: NavItem = {
     title: 'Buscar disciplinas',
     href: CourseController.index(),
+};
+
+const myBookings: NavItem = {
+    title: 'Meus agendamentos',
+    href: BookingController.index(),
 };
 
 const mySlots: NavItem = {
@@ -34,6 +40,7 @@ const spaces = {
                 items: [
                     overview,
                     searchCourses,
+                    myBookings,
                     { title: 'Usuários', href: UserController.index() },
                     {
                         title: 'Disciplinas',
@@ -50,6 +57,7 @@ const spaces = {
                 label: 'Espaço do professor',
                 items: [
                     searchCourses,
+                    myBookings,
                     {
                         title: 'Minhas turmas',
                         href: ProfessorClassGroupController.index(),
@@ -60,7 +68,10 @@ const spaces = {
     },
     student: {
         groups: [
-            { label: 'Espaço do aluno', items: [overview, searchCourses] },
+            {
+                label: 'Espaço do aluno',
+                items: [overview, searchCourses, myBookings],
+            },
         ],
     },
 } satisfies Record<string, NavSpace>;
