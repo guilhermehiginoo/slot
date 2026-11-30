@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use Carbon\CarbonImmutable;
+use Database\Factories\SlotFactory;
 use Illuminate\Database\Eloquent\Attributes\{Fillable, Scope};
 use Illuminate\Database\Eloquent\{Builder, Model};
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -20,6 +22,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['class_group_id', 'monitor_id', 'starts_at', 'ends_at', 'location', 'capacity', 'cancelled_at'])]
 class Slot extends Model
 {
+    /** @use HasFactory<SlotFactory> */
+    use HasFactory;
+
     public const string TIMEZONE = 'America/Fortaleza';
 
     /** @return array<string, string> */
@@ -38,10 +43,30 @@ class Slot extends Model
         return $this->belongsTo(ClassGroup::class);
     }
 
+    /** @return BelongsTo<User, $this> */
+    public function monitor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'monitor_id');
+    }
+
     /** @param Builder<Slot> $query */
     #[Scope]
     protected function active(Builder $query): void
     {
         $query->whereNull('cancelled_at');
+    }
+
+    /** @param Builder<Slot> $query */
+    #[Scope]
+    protected function upcoming(Builder $query): void
+    {
+        $query->where('starts_at', '>', now());
+    }
+
+    /** @param Builder<Slot> $query */
+    #[Scope]
+    protected function ofCurrentSemester(Builder $query, Course $course): void
+    {
+        $query->whereIn('class_group_id', $course->classGroups()->currentSemester()->select('id'));
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{ClassGroup, Course, User};
+use App\Models\{ClassGroup, Course, Slot, User};
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\Request;
@@ -56,10 +56,31 @@ class CourseController extends Controller
             ->orderBy('name')
             ->pluck('name');
 
+        $slots = Slot::query()
+            ->active()
+            ->upcoming()
+            ->ofCurrentSemester($course)
+            ->select(['id', 'class_group_id', 'monitor_id', 'starts_at', 'ends_at', 'location', 'capacity'])
+            ->with(['monitor:id,name', 'classGroup:id,number'])
+            ->orderBy('starts_at')
+            ->orderBy('id')
+            ->paginate(15)
+            ->withQueryString()
+            ->through(fn (Slot $slot) => [
+                'id'          => $slot->id,
+                'monitor'     => $slot->monitor->name,
+                'class_group' => $slot->classGroup->number,
+                'starts_at'   => $slot->starts_at->setTimezone(Slot::TIMEZONE)->toIso8601String(),
+                'ends_at'     => $slot->ends_at->setTimezone(Slot::TIMEZONE)->toIso8601String(),
+                'location'    => $slot->location,
+                'capacity'    => $slot->capacity,
+            ]);
+
         return Inertia::render('courses/show', [
             'course'         => $course->only(['code', 'name', 'description', 'workload_hours']),
             'classGroups'    => $classGroups,
             'pastProfessors' => $pastProfessors,
+            'slots'          => $slots,
         ]);
     }
 }
