@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Courses;
 
-use App\Models\{ClassGroup, Course, Slot, User};
+use App\Models\{Booking, ClassGroup, Course, Slot, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -51,9 +51,31 @@ class AvailableSlotsTest extends TestCase
                     ->where('starts_at', '2026-12-02T14:00:00-03:00')
                     ->where('ends_at', '2026-12-02T16:00:00-03:00')
                     ->where('location', 'Google Meet')
-                    ->where('capacity', 3))
+                    ->where('capacity', 3)
+                    ->where('remaining_seats', 3))
                 ->where('slots.data.1.id', $later->id)
                 ->where('slots.data.1.class_group', 'T01'));
+    }
+
+    #[TestDox('Cenário: Horários lotados')]
+    public function test_full_slots_have_no_remaining_seats(): void
+    {
+        $monitor = User::factory()->create();
+        $full    = $this->slot($this->t01, $monitor, '2026-12-02 17:00:00', ['capacity' => 2]);
+        $open    = $this->slot($this->t01, $monitor, '2026-12-03 17:00:00', ['capacity' => 3]);
+        Booking::factory()->count(2)->for($full)->create();
+        Booking::factory()->cancelled()->for($full)->create();
+        Booking::factory()->for($open)->create();
+        Booking::factory()->cancelled()->for($open)->create();
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('courses.show', 'IMD0030'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('slots.data.0.id', $full->id)
+                ->where('slots.data.0.capacity', 2)
+                ->where('slots.data.0.remaining_seats', 0)
+                ->where('slots.data.1.id', $open->id)
+                ->where('slots.data.1.remaining_seats', 2));
     }
 
     #[TestDox('Cenário: Só horários futuros e ativos do semestre atual')]

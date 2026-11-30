@@ -3,7 +3,7 @@
 - [x] T1 · A página da disciplina lista os horários futuros e ativos das turmas do semestre atual, em ordem de início, de 15 em 15
     - Teste: `tests/Feature/Courses/AvailableSlotsTest` (Cenários: Horários na página da disciplina; Só horários futuros e ativos do semestre atual), mais 15 por página e nenhum e-mail
     - Arquivos: `app/Models/Slot.php`, `database/factories/SlotFactory.php`, `app/Http/Controllers/CourseController.php`
-- [ ] T2 · Cada horário mostra as vagas restantes, descontando os agendamentos não cancelados
+- [x] T2 · Cada horário mostra as vagas restantes, descontando os agendamentos não cancelados
     - Teste: `tests/Feature/Courses/AvailableSlotsTest` (Cenário: Horários lotados)
     - Arquivos: migration `create_bookings_table`, `app/Enums/BookingStatus.php`, `app/Models/Booking.php`, `database/factories/BookingFactory.php`, `app/Models/Slot.php`, `app/Http/Controllers/CourseController.php`
 - [ ] T3 · Filtro por período no fuso de Natal, com validação das datas

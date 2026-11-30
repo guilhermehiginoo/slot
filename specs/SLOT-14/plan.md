@@ -8,7 +8,7 @@
 - Enum `BookingStatus`: `confirmed`, `cancelled`, `attended`, `no_show`, como no backlog.
 - Model `Booking`: fillable, cast do status, `slot()`, `student()` (`user_id`), scope `active()` (status diferente de `cancelled`).
 - `BookingFactory`, com o estado `cancelled()`.
-- `Slot`: `HasFactory`, `monitor()`, `bookings()`, scopes `upcoming()` (começa depois de agora) e `startingBetween(?from, ?to)`.
+- `Slot`: `HasFactory`, `monitor()`, `bookings()`, `activeBookings()`, `remainingSeats()`, scopes `upcoming()` (começa depois de agora), `ofCurrentSemester(Course)` e `startingBetween(?from, ?to)`.
 - `SlotFactory` (não existia): turma, monitor, início amanhã às 14h, fim às 16h, "Sala A101", 4 vagas.
 - `BookingSeeder`, depois do `SlotSeeder` (R9): no primeiro horário futuro do `monitor@slot.test` em IMD0030 T02 (4 vagas), 4 agendamentos (lotado); no primeiro do João em IMD0030 T01, 2 confirmados e 1 cancelado. `firstOrCreate` por horário e aluno.
 
@@ -23,7 +23,7 @@
 
 ## Queries
 
-- Horários: `Slot::active()->upcoming()->whereIn('class_group_id', turmas da disciplina no semestre atual)->startingBetween(...)`, `select` só das colunas usadas, `with(['monitor:id,name', 'classGroup:id,number'])`, `withCount(['bookings as booked_seats' => active])`, `orderBy('starts_at')->orderBy('id')`, `paginate(15)->withQueryString()`. Três queries, sem N+1.
+- Horários: `Slot::active()->upcoming()->ofCurrentSemester($course)->startingBetween(...)` (`whereIn` nas turmas da disciplina no semestre atual), `select` só das colunas usadas, `with(['monitor:id,name', 'classGroup:id,number'])`, `withCount('activeBookings as booked_seats')`, `orderBy('starts_at')->orderBy('id')`, `paginate(15)->withQueryString()`. Três queries, sem N+1.
 - `through()` com `id`, `monitor` (nome), `class_group` (número), `starts_at` e `ends_at` em ISO 8601 no fuso de Natal, `location`, `capacity` e `remaining_seats` (nunca negativo).
 - Props novas: `slots` e `filters {from, to}`.
 

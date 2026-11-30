@@ -62,18 +62,20 @@ class CourseController extends Controller
             ->ofCurrentSemester($course)
             ->select(['id', 'class_group_id', 'monitor_id', 'starts_at', 'ends_at', 'location', 'capacity'])
             ->with(['monitor:id,name', 'classGroup:id,number'])
+            ->withCount('activeBookings as booked_seats')
             ->orderBy('starts_at')
             ->orderBy('id')
             ->paginate(15)
             ->withQueryString()
             ->through(fn (Slot $slot) => [
-                'id'          => $slot->id,
-                'monitor'     => $slot->monitor->name,
-                'class_group' => $slot->classGroup->number,
-                'starts_at'   => $slot->starts_at->setTimezone(Slot::TIMEZONE)->toIso8601String(),
-                'ends_at'     => $slot->ends_at->setTimezone(Slot::TIMEZONE)->toIso8601String(),
-                'location'    => $slot->location,
-                'capacity'    => $slot->capacity,
+                'id'              => $slot->id,
+                'monitor'         => $slot->monitor->name,
+                'class_group'     => $slot->classGroup->number,
+                'starts_at'       => $slot->starts_at->setTimezone(Slot::TIMEZONE)->toIso8601String(),
+                'ends_at'         => $slot->ends_at->setTimezone(Slot::TIMEZONE)->toIso8601String(),
+                'location'        => $slot->location,
+                'capacity'        => $slot->capacity,
+                'remaining_seats' => $slot->remainingSeats(),
             ]);
 
         return Inertia::render('courses/show', [

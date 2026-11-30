@@ -7,7 +7,7 @@ use Database\Factories\SlotFactory;
 use Illuminate\Database\Eloquent\Attributes\{Fillable, Scope};
 use Illuminate\Database\Eloquent\{Builder, Model};
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 
 /**
  * @property int $id
@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $cancelled_at
  * @property string $location
  * @property int $capacity
+ * @property-read int|null $booked_seats
  */
 #[Fillable(['class_group_id', 'monitor_id', 'starts_at', 'ends_at', 'location', 'capacity', 'cancelled_at'])]
 class Slot extends Model
@@ -47,6 +48,23 @@ class Slot extends Model
     public function monitor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'monitor_id');
+    }
+
+    /** @return HasMany<Booking, $this> */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    /** @return HasMany<Booking, $this> */
+    public function activeBookings(): HasMany
+    {
+        return $this->bookings()->active();
+    }
+
+    public function remainingSeats(): int
+    {
+        return max(0, $this->capacity - (int) $this->booked_seats);
     }
 
     /** @param Builder<Slot> $query */
