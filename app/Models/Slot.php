@@ -83,6 +83,15 @@ class Slot extends Model
 
     /** @param Builder<Slot> $query */
     #[Scope]
+    protected function startingBetween(Builder $query, ?CarbonImmutable $from, ?CarbonImmutable $to): void
+    {
+        $query
+            ->when($from, fn (Builder $query, CarbonImmutable $from) => $query->where('starts_at', '>=', $from))
+            ->when($to, fn (Builder $query, CarbonImmutable $to) => $query->where('starts_at', '<=', $to));
+    }
+
+    /** @param Builder<Slot> $query */
+    #[Scope]
     protected function ofCurrentSemester(Builder $query, Course $course): void
     {
         $query->whereIn('class_group_id', $course->classGroups()->currentSemester()->select('id'));

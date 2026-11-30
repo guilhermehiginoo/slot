@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Courses\ShowCourseRequest;
 use App\Models\{ClassGroup, Course, Slot, User};
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Inertia\{Inertia, Response};
 
 class CourseController extends Controller
@@ -29,10 +29,8 @@ class CourseController extends Controller
         ]);
     }
 
-    public function show(Course $course): Response
+    public function show(ShowCourseRequest $request, Course $course): Response
     {
-        Gate::authorize('view', $course);
-
         $people = fn (BelongsToMany $query) => $query->select(['users.id', 'users.name'])->orderBy('users.name');
 
         $classGroups = $course->classGroups()
@@ -60,6 +58,7 @@ class CourseController extends Controller
             ->active()
             ->upcoming()
             ->ofCurrentSemester($course)
+            ->startingBetween($request->periodStart(), $request->periodEnd())
             ->select(['id', 'class_group_id', 'monitor_id', 'starts_at', 'ends_at', 'location', 'capacity'])
             ->with(['monitor:id,name', 'classGroup:id,number'])
             ->withCount('activeBookings as booked_seats')
@@ -83,6 +82,7 @@ class CourseController extends Controller
             'classGroups'    => $classGroups,
             'pastProfessors' => $pastProfessors,
             'slots'          => $slots,
+            'filters'        => $request->filters(),
         ]);
     }
 }

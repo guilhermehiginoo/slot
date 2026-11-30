@@ -98,6 +98,81 @@ class AvailableSlotsTest extends TestCase
                 ->where('slots.data.0.id', $visible->id));
     }
 
+    #[TestDox('Cenário: Filtrar por período')]
+    public function test_filters_by_period_in_natal_time(): void
+    {
+        $monitor    = User::factory()->create();
+        $december2  = $this->slot($this->t01, $monitor, '2026-12-02 17:00:00');
+        $lateDec5   = $this->slot($this->t01, $monitor, '2026-12-06 01:00:00');
+        $earlyDec6  = $this->slot($this->t01, $monitor, '2026-12-06 04:00:00');
+        $december10 = $this->slot($this->t01, $monitor, '2026-12-10 17:00:00');
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('courses.show', ['course' => 'IMD0030', 'from' => '2026-12-01', 'to' => '2026-12-05']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters', ['from' => '2026-12-01', 'to' => '2026-12-05'])
+                ->has('slots.data', 2)
+                ->where('slots.data.0.id', $december2->id)
+                ->where('slots.data.1.id', $lateDec5->id));
+
+        $this->get(route('courses.show', ['course' => 'IMD0030', 'from' => '2026-12-06']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters', ['from' => '2026-12-06', 'to' => null])
+                ->has('slots.data', 2)
+                ->where('slots.data.0.id', $earlyDec6->id)
+                ->where('slots.data.1.id', $december10->id));
+
+        $this->get(route('courses.show', ['course' => 'IMD0030', 'to' => '2026-12-02']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('slots.data', 1)
+                ->where('slots.data.0.id', $december2->id));
+
+        $this->get(route('courses.show', 'IMD0030'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters', ['from' => null, 'to' => null])
+                ->has('slots.data', 4));
+    }
+
+    public function test_the_period_must_be_valid(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->from(route('courses.show', 'IMD0030'))
+            ->get(route('courses.show', ['course' => 'IMD0030', 'from' => '2026-12-05', 'to' => '2026-12-01']))
+            ->assertRedirect(route('courses.show', 'IMD0030'))
+            ->assertSessionHasErrors(['to' => 'A data final deve ser igual ou posterior à inicial.']);
+
+        $this->from(route('courses.show', 'IMD0030'))
+            ->get(route('courses.show', ['course' => 'IMD0030', 'from' => '31/12/2026']))
+            ->assertSessionHasErrors(['from' => 'Informe uma data válida.']);
+    }
+
+    public function test_pages_keep_the_period(): void
+    {
+        $monitor = User::factory()->create();
+
+        foreach (range(1, 16) as $hour) {
+            $this->slot($this->t01, $monitor, sprintf('2026-12-02 %02d:00:00', $hour + 3));
+        }
+
+        $this->slot($this->t01, $monitor, '2026-12-03 17:00:00');
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('courses.show', ['course' => 'IMD0030', 'from' => '2026-12-02', 'to' => '2026-12-02']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('slots.total', 16)
+                ->where('slots.next_page_url', fn (string $url) => str_contains($url, 'from=2026-12-02') && str_contains($url, 'to=2026-12-02')));
+    }
+
+    public function test_archived_courses_stay_not_found_with_a_period(): void
+    {
+        $this->course->forceFill(['archived_at' => now()])->save();
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('courses.show', ['course' => 'IMD0030', 'from' => 'x']))
+            ->assertNotFound();
+    }
+
     public function test_slots_come_15_per_page(): void
     {
         $monitor = User::factory()->create();
