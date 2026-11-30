@@ -1,8 +1,15 @@
+import { useState } from 'react';
+import { BookSlotDialog } from '@/components/courses/book-slot-dialog';
 import { SlotSeats } from '@/components/courses/slot-seats';
+import { Button } from '@/components/ui/button';
 import { formatSlotPeriod } from '@/lib/dates';
 import type { AvailableSlot } from '@/types';
 
 export function AvailableSlotList({ slots }: { slots: AvailableSlot[] }) {
+    const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(
+        null,
+    );
+
     return (
         <>
             <ul className="grid gap-3 md:grid-cols-2 lg:hidden">
@@ -23,6 +30,15 @@ export function AvailableSlotList({ slots }: { slots: AvailableSlot[] }) {
                         <div className="text-sm">
                             <SlotSeats slot={slot} />
                         </div>
+                        {slot.remaining_seats > 0 && (
+                            <Button
+                                type="button"
+                                className="mt-1 h-11 w-full"
+                                onClick={() => setSelectedSlot(slot)}
+                            >
+                                Agendar
+                            </Button>
+                        )}
                     </li>
                 ))}
             </ul>
@@ -38,6 +54,9 @@ export function AvailableSlotList({ slots }: { slots: AvailableSlot[] }) {
                             </th>
                             <th className="px-4 py-3 font-medium">Local</th>
                             <th className="px-4 py-3 font-medium">Vagas</th>
+                            <th className="px-4 py-3 text-right font-medium">
+                                Ações
+                            </th>
                         </tr>
                     </thead>
                     <tbody className="divide-y">
@@ -59,11 +78,30 @@ export function AvailableSlotList({ slots }: { slots: AvailableSlot[] }) {
                                 <td className="px-4 py-4">
                                     <SlotSeats slot={slot} />
                                 </td>
+                                <td className="px-4 py-4 text-right">
+                                    {slot.remaining_seats > 0 && (
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            className="min-h-11"
+                                            onClick={() =>
+                                                setSelectedSlot(slot)
+                                            }
+                                        >
+                                            Agendar
+                                        </Button>
+                                    )}
+                                </td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
+
+            <BookSlotDialog
+                slot={selectedSlot}
+                onClose={() => setSelectedSlot(null)}
+            />
         </>
     );
 }
