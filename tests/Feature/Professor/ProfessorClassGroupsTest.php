@@ -173,8 +173,8 @@ class ProfessorClassGroupsTest extends TestCase
                     'professors' => [['id' => $ana->id, 'name' => 'Ana Costa']],
                 ])
                 ->where('monitors', [
-                    ['id' => $joao->id, 'name' => 'João Silva', 'appointed_at' => '2026-11-18T09:00:00+00:00'],
-                    ['id' => $marina->id, 'name' => 'Marina Santos', 'appointed_at' => '2026-11-20T10:00:00+00:00'],
+                    ['id' => $joao->id, 'name' => 'João Silva', 'appointed_at' => '2026-11-18T09:00:00+00:00', 'reviews' => null],
+                    ['id' => $marina->id, 'name' => 'Marina Santos', 'appointed_at' => '2026-11-20T10:00:00+00:00', 'reviews' => null],
                 ])
                 ->has('invitations', 4)
                 ->where('invitations.0', ['id' => $newer->id, 'student' => ['id' => $lucas->id, 'name' => 'Lucas Almeida'], 'status' => 'pending', 'created_at' => '2026-11-21T08:00:00+00:00'])

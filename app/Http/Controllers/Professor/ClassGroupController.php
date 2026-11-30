@@ -49,8 +49,8 @@ class ClassGroupController extends Controller
             'professors' => fn (BelongsToMany $query) => $query->select(['users.id', 'users.name'])->orderBy('users.name'),
         ]);
 
-        $monitors = ClassMonitor::query()
-            ->select(['user_id', 'appointed_at'])
+        $monitors = ClassMonitor::query()->active()
+            ->select(['id', 'user_id', 'appointed_at'])->withReviewStats()
             ->where('class_group_id', $classGroup->id)
             ->with('monitor:id,name')
             ->orderBy(User::select('name')->whereColumn('users.id', 'class_monitor.user_id'))
@@ -59,6 +59,7 @@ class ClassGroupController extends Controller
                 'id'           => $classMonitor->user_id,
                 'name'         => $classMonitor->monitor->name,
                 'appointed_at' => $classMonitor->appointed_at->toIso8601String(),
+                'reviews'      => $classMonitor->reviewSummary(),
             ]);
 
         $invitations = $classGroup->monitorInvitations()

@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Relations\{BelongsTo, Pivot};
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany, Pivot};
 
 /**
+ * @property int $id
+ * @property int $reviews_count
+ * @property numeric-string|float|null $reviews_avg_rating
  * @property int $class_group_id
  * @property int $user_id
  * @property int $appointed_by
@@ -14,6 +19,54 @@ use Illuminate\Database\Eloquent\Relations\{BelongsTo, Pivot};
 class ClassMonitor extends Pivot
 {
     protected $table = 'class_monitor';
+
+    public $incrementing = true;
+
+    public $timestamps = false;
+
+    /** @return BelongsTo<ClassGroup, $this> */
+    public function classGroup(): BelongsTo
+    {
+        return $this->belongsTo(ClassGroup::class);
+    }
+
+    /** @return HasMany<MonitorReview, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(MonitorReview::class, 'class_monitor_id');
+    }
+
+    /** @param Builder<ClassMonitor> $query */
+    #[Scope]
+    protected function active(Builder $query): void
+    {
+        $query->whereNull('removed_at');
+    }
+
+    /**
+     * @param Builder<ClassMonitor> $query
+     * @param array{string, string}|null $months
+     */
+    #[Scope]
+    protected function withReviewStats(Builder $query, ?array $months = null): void
+    {
+        $months ??= MonitorReview::recentMonths();
+        $recent = fn (Builder $reviews) => $reviews->whereBetween('month', $months);
+        $query->withCount(['reviews' => $recent])->withAvg(['reviews' => $recent], 'rating');
+    }
+
+    /** @return array{average: float, count: int}|null */
+    public function reviewSummary(): ?array
+    {
+        if ($this->reviews_count < 3) {
+            return null;
+        }
+
+        return [
+            'average' => round((float) $this->reviews_avg_rating, 1),
+            'count'   => $this->reviews_count,
+        ];
+    }
 
     /**
      * @return array<string, string>

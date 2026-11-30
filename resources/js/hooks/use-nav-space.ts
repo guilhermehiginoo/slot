@@ -3,10 +3,11 @@ import ClassGroupController from '@/actions/App/Http/Controllers/Admin/ClassGrou
 import AdminCourseController from '@/actions/App/Http/Controllers/Admin/CourseController';
 import CourseController from '@/actions/App/Http/Controllers/CourseController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
+import MonitorReviewController from '@/actions/App/Http/Controllers/Monitoring/MonitorReviewController';
 import SlotController from '@/actions/App/Http/Controllers/Monitoring/SlotController';
 import ProfessorClassGroupController from '@/actions/App/Http/Controllers/Professor/ClassGroupController';
 import { dashboard } from '@/routes';
-import type { NavGroup, NavItem, NavSpace } from '@/types';
+import type { NavItem, NavSpace } from '@/types';
 
 const overview: NavItem = { title: 'Visão geral', href: dashboard() };
 
@@ -20,9 +21,9 @@ const mySlots: NavItem = {
     href: SlotController.index(),
 };
 
-const monitorGroup: NavGroup = {
-    label: 'Espaço do monitor',
-    items: [mySlots],
+const myReviews: NavItem = {
+    title: 'Minhas avaliações',
+    href: MonitorReviewController.index(),
 };
 
 const spaces = {
@@ -65,14 +66,23 @@ const spaces = {
 } satisfies Record<string, NavSpace>;
 
 export function useNavSpace(): NavSpace {
-    const { auth, canManageSlots } = usePage().props;
+    const { auth, canManageSlots, canViewMonitorReviews } = usePage().props;
     const space = spaces[auth.user.role];
 
-    if (!canManageSlots) {
+    if (!canManageSlots && !canViewMonitorReviews) {
         return space;
     }
 
     return {
-        groups: [...space.groups, monitorGroup],
+        groups: [
+            ...space.groups,
+            {
+                label: 'Espaço do monitor',
+                items: [
+                    ...(canManageSlots ? [mySlots] : []),
+                    ...(canViewMonitorReviews ? [myReviews] : []),
+                ],
+            },
+        ],
     };
 }
