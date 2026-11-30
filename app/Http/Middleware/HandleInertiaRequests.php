@@ -44,6 +44,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'canViewMonitorReviews' => fn () => $request->user()?->can('viewAny', MonitorReview::class) ?? false,
             'canManageSlots'        => fn () => $request->user()?->can('viewAny', Slot::class) ?? false,
+            'currentSemester'       => config('slot.current_semester'),
             'sidebarOpen'           => !$request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

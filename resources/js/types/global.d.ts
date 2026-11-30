@@ -14,6 +14,7 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             canManageSlots: boolean;
             canViewMonitorReviews: boolean;
+            currentSemester: string;
             [key: string]: unknown;
         };
     }
