@@ -1,11 +1,18 @@
+import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import CourseController from '@/actions/App/Http/Controllers/CourseController';
+import { MonitorReviewDialog } from '@/components/bookings/monitor-review-dialog';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { bookingStatusMeta } from '@/lib/booking-status';
 import { formatSlotPeriod } from '@/lib/dates';
 import type { StudentBooking } from '@/types';
 
 export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
+    const [reviewBooking, setReviewBooking] = useState<StudentBooking | null>(
+        null,
+    );
+
     return (
         <>
             <ul className="grid gap-3 md:grid-cols-2 lg:hidden">
@@ -49,6 +56,16 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                                     Assunto: {booking.subject}
                                 </p>
                             )}
+                            {booking.can_review && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="min-h-11 w-full"
+                                    onClick={() => setReviewBooking(booking)}
+                                >
+                                    Avaliar monitor
+                                </Button>
+                            )}
                         </li>
                     );
                 })}
@@ -68,6 +85,7 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                             <th className="px-4 py-3 font-medium">Local</th>
                             <th className="px-4 py-3 font-medium">Assunto</th>
                             <th className="px-4 py-3 font-medium">Status</th>
+                            <th className="px-4 py-3 font-medium">Ação</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y">
@@ -110,12 +128,30 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                                             {status.label}
                                         </Badge>
                                     </td>
+                                    <td className="px-4 py-4">
+                                        {booking.can_review && (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                className="min-h-11 whitespace-nowrap"
+                                                onClick={() =>
+                                                    setReviewBooking(booking)
+                                                }
+                                            >
+                                                Avaliar monitor
+                                            </Button>
+                                        )}
+                                    </td>
                                 </tr>
                             );
                         })}
                     </tbody>
                 </table>
             </div>
+            <MonitorReviewDialog
+                booking={reviewBooking}
+                onClose={() => setReviewBooking(null)}
+            />
         </>
     );
 }
