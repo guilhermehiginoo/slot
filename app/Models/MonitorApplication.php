@@ -15,11 +15,12 @@ use Illuminate\Support\Carbon;
  * @property int $class_group_id
  * @property int $user_id
  * @property string|null $message
+ * @property string|null $rejection_reason
  * @property MonitorApplicationStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['class_group_id', 'user_id', 'message', 'status'])]
+#[Fillable(['class_group_id', 'user_id', 'message', 'rejection_reason', 'status'])]
 class MonitorApplication extends Model
 {
     /** @use HasFactory<MonitorApplicationFactory> */

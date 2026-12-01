@@ -57,6 +57,14 @@ class MonitorSeeder extends Seeder
         $this->apply($lp1T01, $gabriel, 'Já ajudo colegas com C++ no grupo de estudos e queria fazer isso como monitor.');
         $this->apply($oacT01, $pedro, null);
         $this->apply($edbT01, $larissa, 'Tenho disponibilidade nas tardes de terça e quinta.');
+        $this->apply($lp1T01, $aluno, null);
+        $this->apply(
+            $lp1T02,
+            $aluno,
+            'Gostaria de ajudar a turma nas listas de exercícios.',
+            MonitorApplicationStatus::Rejected,
+            'As vagas de monitoria desta turma já foram preenchidas.',
+        );
     }
 
     /** @param list<User> $students */
@@ -77,11 +85,16 @@ class MonitorSeeder extends Seeder
         );
     }
 
-    private function apply(ClassGroup $classGroup, User $student, ?string $message): void
-    {
+    private function apply(
+        ClassGroup $classGroup,
+        User $student,
+        ?string $message,
+        MonitorApplicationStatus $status = MonitorApplicationStatus::Pending,
+        ?string $rejectionReason = null,
+    ): void {
         MonitorApplication::query()->firstOrCreate(
             ['class_group_id' => $classGroup->id, 'user_id' => $student->id],
-            ['message' => $message, 'status' => MonitorApplicationStatus::Pending],
+            ['message' => $message, 'status' => $status, 'rejection_reason' => $rejectionReason],
         );
     }
 

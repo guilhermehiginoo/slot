@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{BookingController, CourseController, DashboardController, MonitorInvitationController};
+use App\Http\Controllers\{BookingController, CourseController, DashboardController, MonitorApplicationController, MonitorInvitationController};
 use App\Http\Controllers\Monitoring\{MonitorReviewController, SlotController};
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +24,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::patch('convites/{monitorInvitation}', [MonitorInvitationController::class, 'update'])->name('invitations.update');
+
+    Route::post('turmas/{classGroup}/solicitacoes', [MonitorApplicationController::class, 'store'])->name('class-groups.applications.store');
 
     Route::get('meus-agendamentos', [BookingController::class, 'index'])->name('bookings.index');
     Route::delete('meus-agendamentos/{booking}', [BookingController::class, 'destroy'])->name('bookings.destroy');

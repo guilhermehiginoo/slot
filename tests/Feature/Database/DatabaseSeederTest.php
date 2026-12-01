@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Database;
 
-use App\Enums\{BookingStatus, Role};
+use App\Enums\{BookingStatus, MonitorApplicationStatus, Role};
 use App\Models\{Booking, ClassGroup, Course, MonitorApplication, MonitorInvitation, Slot, User};
 use Database\Seeders\{BookingSeeder, ClassGroupSeeder, CourseSeeder, MonitorSeeder, SlotSeeder};
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -137,9 +137,29 @@ class DatabaseSeederTest extends TestCase
             User::whereIn('id', $t01->monitorInvitations()->pending()->select('user_id'))->pluck('name')->all(),
         );
         $this->assertSame(
-            ['Beatriz Lima', 'Gabriel Nunes'],
+            ['Aluno', 'Beatriz Lima', 'Gabriel Nunes'],
             User::orderBy('name')->whereIn('id', $t01->monitorApplications()->pending()->select('user_id'))->pluck('name')->all(),
         );
+    }
+
+    public function test_seeder_gives_the_demo_student_a_pending_and_a_rejected_application()
+    {
+        $this->seed();
+
+        $applications = MonitorApplication::query()
+            ->whereRelation('student', 'email', 'student@slot.test')
+            ->with('classGroup:id,course_id,number', 'classGroup.course:id,code')
+            ->get()
+            ->mapWithKeys(fn (MonitorApplication $application) => [
+                "{$application->classGroup->course->code} {$application->classGroup->number}" => [$application->status, $application->rejection_reason],
+            ])
+            ->sortKeys()
+            ->all();
+
+        $this->assertSame([
+            'IMD0030 T01' => [MonitorApplicationStatus::Pending, null],
+            'IMD0030 T02' => [MonitorApplicationStatus::Rejected, 'As vagas de monitoria desta turma já foram preenchidas.'],
+        ], $applications);
     }
 
     public function test_seeder_gives_the_demo_monitor_and_student_something_to_see()
@@ -163,7 +183,7 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(18, User::count());
         $this->assertSame(7, DB::table('class_monitor')->count());
         $this->assertSame(6, MonitorInvitation::count());
-        $this->assertSame(4, MonitorApplication::count());
+        $this->assertSame(6, MonitorApplication::count());
     }
 
     public function test_seeder_publishes_upcoming_slots_for_the_monitors()

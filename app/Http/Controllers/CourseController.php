@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\{MonitorApplicationStatus, Role};
 use App\Http\Requests\Courses\ShowCourseRequest;
 use App\Models\{ClassGroup, Course, Slot, User};
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\{BelongsToMany, HasMany};
 use Illuminate\Http\Request;
 use Inertia\{Inertia, Response};
 
@@ -31,21 +32,40 @@ class CourseController extends Controller
 
     public function show(ShowCourseRequest $request, Course $course): Response
     {
+        $viewer = $request->user();
         $people = fn (BelongsToMany $query) => $query->select(['users.id', 'users.name'])->orderBy('users.name');
 
         $classGroups = $course->classGroups()
             ->currentSemester()
             ->select(['id', 'course_id', 'number', 'schedule'])
-            ->with(['professors' => $people, 'monitors' => $people])
+            ->with([
+                'professors'          => $people,
+                'monitors'            => $people,
+                'monitorApplications' => fn (HasMany $query) => $query
+                    ->select(['id', 'class_group_id', 'status', 'rejection_reason', 'created_at'])
+                    ->where('user_id', $viewer->id)
+                    ->latest()
+                    ->latest('id'),
+            ])
             ->orderBy('number')
             ->get()
-            ->map(fn (ClassGroup $classGroup) => [
-                'id'         => $classGroup->id,
-                'number'     => $classGroup->number,
-                'schedule'   => $classGroup->schedule,
-                'professors' => $classGroup->professors->map(fn (User $user) => $user->name)->all(),
-                'monitors'   => $classGroup->monitors->map(fn (User $user) => $user->name)->all(),
-            ]);
+            ->map(function (ClassGroup $classGroup) use ($viewer) {
+                $application = $classGroup->monitorApplications->first();
+                $isMonitor   = $classGroup->monitors->contains('id', $viewer->id);
+
+                return [
+                    'id'          => $classGroup->id,
+                    'number'      => $classGroup->number,
+                    'schedule'    => $classGroup->schedule,
+                    'professors'  => $classGroup->professors->map(fn (User $user) => $user->name)->all(),
+                    'monitors'    => $classGroup->monitors->map(fn (User $user) => $user->name)->all(),
+                    'is_monitor'  => $isMonitor,
+                    'application' => $application?->only(['status', 'rejection_reason']),
+                    'can_apply'   => $viewer->role === Role::Student
+                        && !$isMonitor
+                        && $application?->status !== MonitorApplicationStatus::Pending,
+                ];
+            });
 
         $pastProfessors = User::query()
             ->whereHas('taughtClassGroups', fn (Builder $query) => $query
