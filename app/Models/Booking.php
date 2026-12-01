@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property int $id
+ * @property int|null $class_monitor_id
  * @property int $slot_id
  * @property int $user_id
  * @property string|null $subject
@@ -59,5 +60,21 @@ class Booking extends Model
     protected function active(Builder $query): void
     {
         $query->where('status', '!=', BookingStatus::Cancelled);
+    }
+
+    /** @param Builder<Booking> $query */
+    #[Scope]
+    protected function eligibleForMonitorReview(Builder $query, User $student, int $classGroupId, int $monitorId): void
+    {
+        $now = CarbonImmutable::now(Slot::TIMEZONE);
+
+        $query
+            ->where('user_id', $student->id)
+            ->where('status', '!=', BookingStatus::Cancelled)
+            ->whereHas('slot', fn (Builder $slots) => $slots
+                ->where('class_group_id', $classGroupId)
+                ->where('monitor_id', $monitorId)
+                ->where('ends_at', '>=', $now->startOfMonth()->utc())
+                ->where('ends_at', '<=', $now->utc()));
     }
 }
