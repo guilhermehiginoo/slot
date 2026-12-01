@@ -21,3 +21,5 @@ export type MonitorCandidate = {
     name: string;
     email: string;
 };
+
+export type MonitorApplicationStatus = 'pending' | 'approved' | 'rejected';
