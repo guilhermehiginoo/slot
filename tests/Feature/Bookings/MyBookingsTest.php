@@ -39,6 +39,7 @@ class MyBookingsTest extends TestCase
                     ->where('id', $soonerBooking->id)
                     ->where('subject', 'Ponteiros em C')
                     ->where('status', BookingStatus::Confirmed->value)
+                    ->where('can_review', false)
                     ->where('slot.id', $soonerSlot->id)
                     ->where('slot.starts_at', '2026-12-02T14:00:00-03:00')
                     ->where('slot.ends_at', '2026-12-02T16:00:00-03:00')
@@ -50,7 +51,8 @@ class MyBookingsTest extends TestCase
                     ->where('slot.course.name', 'Linguagem de Programação I'))
                 ->where('bookings.data.1.id', $laterBooking->id)
                 ->where('bookings.data.1.status', BookingStatus::Cancelled->value)
-                ->where('bookings.data.1.subject', null));
+                ->where('bookings.data.1.subject', null)
+                ->where('bookings.data.1.can_review', false));
     }
 
     public function test_bookings_are_paginated_15_per_page(): void

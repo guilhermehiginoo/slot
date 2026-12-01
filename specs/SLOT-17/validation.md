@@ -1,6 +1,6 @@
 # Validação · SLOT-17
 
-Data: 01/12/2026. Base inicial: develop `9ccc068`. Integração final: develop `d5d0572`, com SLOT-16 e SLOT-19.
+Data: 01/12/2026. Base inicial: develop `9ccc068`. Integrações: develop `d5d0572`, com SLOT-16 e SLOT-19, e develop `ea13bee`, com SLOT-33 e SLOT-40.
 
 ## Ambiente
 
@@ -13,6 +13,7 @@ O PHP do Herd é bloqueado pela política de integridade do Windows. Foi iniciad
 - `npm run build`: aprovado; Wayfinder gerado pelo comando oficial.
 - `composer ci:check`: aprovado. Frontend, TypeScript, Pint e PHPStan sem erros; 198 testes passaram, 3 ignorados pela configuração existente, com 1.454 verificações. A execução anterior encontrou o limite padrão de 128 MB do contêiner; o ambiente de QA usa 512 MB.
 - Após integrar SLOT-16 e SLOT-19: `composer ci:check` aprovado novamente, com 217 testes passando, 3 ignorados e 1.617 verificações. Os conflitos de imports na policy e nas rotas foram resolvidos preservando as funcionalidades do time.
+- Após abrir o PR #24, a develop recebeu SLOT-33 e SLOT-40. O conflito em routes/web.php foi resolvido preservando as rotas de atendimentos e avaliações. Novo `composer ci:check` aprovado: 227 testes passaram, 3 ignorados e 1.679 verificações.
 
 ## Conferência visual e teclado
 
@@ -26,4 +27,4 @@ O PHP do Herd é bloqueado pela política de integridade do Windows. Foi iniciad
 
 ## Limites da entrega
 
-Marcos autorizou publicar um PR de rascunho para develop. Revisão humana e merge ainda são necessários. Esta conferência não equivale a revisão independente por outro integrante do time.
+PR de rascunho publicado por marcostomazz: https://github.com/guilhermehiginoo/slot/pull/24. O Jira reconheceu automaticamente a branch, o commit e o PR, e a SLOT-17 foi movida para Revisando PR. Revisão humana e merge ainda são necessários. Esta conferência não equivale a revisão independente por outro integrante do time.

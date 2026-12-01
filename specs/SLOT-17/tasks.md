@@ -2,7 +2,8 @@
 
 ## Passo de commit
 
-- [ ] C1 · Publicar a fatia completa de atendimentos, com consulta, tela, navegação, testes e artefatos aprovados.
+- [x] C1 · Publicar a fatia completa de atendimentos, com consulta, tela, navegação, testes e artefatos aprovados.
+- [x] C2 · Integrar a develop ea13bee, preservando a rota de avaliações da SLOT-33 e revalidando a entrega após a correção de seed da SLOT-40.
 
 Antes da primeira publicação, os subpassos de implementação abaixo foram consolidados em C1. A resposta Inertia depende da página existente, e a navegação depende da rota e da permissão compartilhada; a publicação conjunta mantém o incremento utilizável e os testes verdes. O ciclo vermelho e verde foi executado antes desta consolidação.
 

@@ -4,6 +4,7 @@ export type StudentBooking = {
     id: number;
     subject: string | null;
     status: BookingStatus;
+    can_review: boolean;
     slot: {
         id: number;
         starts_at: string;
