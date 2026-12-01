@@ -5,6 +5,7 @@ namespace Tests\Feature\Monitoring;
 use App\Enums\MonitorApplicationStatus;
 use App\Models\{ClassGroup, ClassMonitor, Course, MonitorApplication, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
@@ -52,6 +53,12 @@ class ReviewMonitorApplicationTest extends TestCase
         $this->assertSame($this->ana->id, $classMonitor->appointed_by);
         $this->assertSame('2026-12-01 12:00:00', $classMonitor->appointed_at->toDateTimeString());
         $this->assertTrue($this->t01->monitors()->whereKey($this->joao->id)->exists());
+
+        $this->actingAs($this->joao)
+            ->get(route('courses.show', 'IMD0030'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('classGroups.0.is_monitor', true)
+                ->where('classGroups.0.application.status', 'approved'));
     }
 
     public function test_approving_brings_back_a_removed_monitor(): void
@@ -92,6 +99,14 @@ class ReviewMonitorApplicationTest extends TestCase
         $this->assertSame(MonitorApplicationStatus::Rejected, $application->status);
         $this->assertSame('As vagas de monitoria desta turma já foram preenchidas.', $application->rejection_reason);
         $this->assertFalse($this->t01->monitors()->whereKey($this->joao->id)->exists());
+
+        $this->actingAs($this->joao)
+            ->get(route('courses.show', 'IMD0030'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('classGroups.0.application', [
+                    'status'           => 'rejected',
+                    'rejection_reason' => 'As vagas de monitoria desta turma já foram preenchidas.',
+                ]));
     }
 
     public function test_only_pending_applications_are_reviewed(): void

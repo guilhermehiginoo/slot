@@ -4,7 +4,7 @@
 
 - Migration `add_rejection_reason_to_monitor_applications_table`: `string('rejection_reason', 500)->nullable()`.
 - `MonitorApplication`: `rejection_reason` no fillable e no `@property`.
-- `User`: `monitorApplications(): HasMany`.
+- `ClassGroup::monitorApplications()` (da SLOT-9) carrega só as solicitações do usuário logado na página da disciplina.
 - Sem `unique` parcial: como nos convites (SLOT-10), a regra de uma pendente por aluno e turma fica no FormRequest e é conferida de novo dentro da transação da Action.
 - `MonitorSeeder` (R10): o helper `apply` aceita status e motivo; o Aluno ganha uma pendente em IMD0030 T01 e uma recusada em IMD0030 T02.
 

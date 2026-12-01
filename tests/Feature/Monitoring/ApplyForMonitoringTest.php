@@ -47,6 +47,13 @@ class ApplyForMonitoringTest extends TestCase
         $this->assertSame('Tirei 10 em LP1.', $application->message);
         $this->assertSame(MonitorApplicationStatus::Pending, $application->status);
 
+        $this->actingAs($joao)
+            ->get(route('courses.show', 'IMD0030'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('classGroups.0.application', ['status' => 'pending', 'rejection_reason' => null])
+                ->where('classGroups.0.is_monitor', false)
+                ->where('classGroups.0.can_apply', false));
+
         $this->actingAs($this->ana)
             ->get(route('professor.class-groups.show', $this->t01))
             ->assertInertia(fn (Assert $page) => $page
@@ -105,6 +112,37 @@ class ApplyForMonitoringTest extends TestCase
             ->assertSessionHasErrors(['application' => 'Você já é monitor desta turma.']);
 
         $this->assertSame(0, MonitorApplication::count());
+    }
+
+    public function test_the_course_page_shows_who_can_apply(): void
+    {
+        $student = User::factory()->create();
+        $monitor = User::factory()->create();
+        $this->t01->monitors()->attach($monitor, ['appointed_by' => $this->ana->id, 'appointed_at' => now()]);
+        MonitorApplication::factory()->rejected()->for($this->t01)->for($student, 'student')
+            ->create(['rejection_reason' => 'Antigo', 'created_at' => now()->subWeek()]);
+        MonitorApplication::factory()->rejected()->for($this->t01)->for($student, 'student')
+            ->create(['rejection_reason' => 'Vagas preenchidas.']);
+        MonitorApplication::factory()->for($this->t01)->create();
+
+        $this->actingAs($student)
+            ->get(route('courses.show', 'IMD0030'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('classGroups.0.application', ['status' => 'rejected', 'rejection_reason' => 'Vagas preenchidas.'])
+                ->where('classGroups.0.can_apply', true));
+
+        $this->actingAs($monitor)
+            ->get(route('courses.show', 'IMD0030'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('classGroups.0.application', null)
+                ->where('classGroups.0.is_monitor', true)
+                ->where('classGroups.0.can_apply', false));
+
+        $this->actingAs($this->ana)
+            ->get(route('courses.show', 'IMD0030'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('classGroups.0.application', null)
+                ->where('classGroups.0.can_apply', false));
     }
 
     public function test_only_students_apply_to_class_groups_of_the_current_semester_and_active_courses(): void
