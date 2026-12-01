@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\{BookingController, CourseController, DashboardController, MonitorApplicationController, MonitorInvitationController};
-use App\Http\Controllers\Monitoring\{MonitorReviewController, SlotController};
+use App\Http\Controllers\Monitoring\{AppointmentController, MonitorReviewController, SlotController};
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -15,6 +15,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->parameters(['disciplinas' => 'course:code']);
 
     Route::get('monitorias/avaliacoes', [MonitorReviewController::class, 'index'])->name('monitor.reviews.index');
+    Route::get('monitorias/atendimentos', [AppointmentController::class, 'index'])->name('monitor.appointments.index');
 
     Route::prefix('monitorias/horarios')->name('monitor.slots.')->group(function () {
         Route::get('/', [SlotController::class, 'index'])->name('index');
