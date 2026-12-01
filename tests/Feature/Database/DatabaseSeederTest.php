@@ -2,11 +2,12 @@
 
 namespace Tests\Feature\Database;
 
-use App\Enums\Role;
-use App\Models\{ClassGroup, Course, MonitorApplication, MonitorInvitation, Slot, User};
-use Database\Seeders\{ClassGroupSeeder, CourseSeeder, MonitorSeeder, SlotSeeder};
+use App\Enums\{BookingStatus, MonitorApplicationStatus, Role};
+use App\Models\{Booking, ClassGroup, ClassMonitor, Course, MonitorApplication, MonitorInvitation, MonitorReview, Slot, User};
+use Database\Seeders\{BookingSeeder, ClassGroupSeeder, CourseSeeder, MonitorReviewSeeder, MonitorSeeder, SlotSeeder};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 class DatabaseSeederTest extends TestCase
@@ -43,37 +44,38 @@ class DatabaseSeederTest extends TestCase
         );
     }
 
-    public function test_seeder_creates_the_bti_courses()
+    public function test_seeder_imports_the_imd_courses_from_sigaa()
     {
         $this->seed();
 
+        $data = json_decode((string) file_get_contents(database_path('seeders/data/courses.json')), true);
+
+        $this->assertGreaterThan(500, count($data));
+        $this->assertSame(count($data), Course::count());
         $this->assertSame(
             [
                 'IMD0012' => 'Introdução às Técnicas de Programação',
-                'IMD0017' => 'Práticas de Leitura e Escrita em Português I',
-                'IMD0018' => 'Práticas de Leitura em Inglês',
-                'IMD0019' => 'Resolução de Problemas Matemáticos para TI',
-                'IMD0020' => 'Tecnologia da Informação e Sociedade',
-                'IMD0024' => 'Cálculo Diferencial e Integral I',
-                'IMD0027' => 'Práticas de Leitura e Escrita em Português II',
-                'IMD0028' => 'Fundamentos Matemáticos da Computação I',
                 'IMD0029' => 'Estrutura de Dados Básicas I',
                 'IMD0030' => 'Linguagem de Programação I',
-                'IMD0033' => 'Probabilidade',
-                'IMD0034' => 'Vetores e Geometria Analítica',
-                'IMD0038' => 'Fundamentos Matemáticos da Computação II',
-                'IMD0041' => 'Introdução à Organização e Arquitetura de Computadores',
+                'IMD0040' => 'Linguagem de Programação II',
             ],
-            Course::orderBy('code')->pluck('name', 'code')->all(),
+            Course::whereIn('code', ['IMD0012', 'IMD0029', 'IMD0030', 'IMD0040'])->orderBy('code')->pluck('name', 'code')->all(),
         );
+
+        $course = Course::firstWhere('code', 'IMD0030');
+        $this->assertSame(60, $course->workload_hours);
+        $this->assertNull($course->description);
+        $this->assertSame('linguagem de programacao i', $course->search_name);
     }
 
     public function test_running_the_seeder_twice_does_not_duplicate_courses()
     {
         $this->seed(CourseSeeder::class);
+        $count = Course::count();
+
         $this->seed(CourseSeeder::class);
 
-        $this->assertSame(14, Course::count());
+        $this->assertSame($count, Course::count());
     }
 
     public function test_seeder_creates_the_class_groups_of_the_current_semester()
@@ -136,9 +138,29 @@ class DatabaseSeederTest extends TestCase
             User::whereIn('id', $t01->monitorInvitations()->pending()->select('user_id'))->pluck('name')->all(),
         );
         $this->assertSame(
-            ['Beatriz Lima', 'Gabriel Nunes'],
+            ['Aluno', 'Beatriz Lima', 'Gabriel Nunes'],
             User::orderBy('name')->whereIn('id', $t01->monitorApplications()->pending()->select('user_id'))->pluck('name')->all(),
         );
+    }
+
+    public function test_seeder_gives_the_demo_student_a_pending_and_a_rejected_application()
+    {
+        $this->seed();
+
+        $applications = MonitorApplication::query()
+            ->whereRelation('student', 'email', 'student@slot.test')
+            ->with('classGroup:id,course_id,number', 'classGroup.course:id,code')
+            ->get()
+            ->mapWithKeys(fn (MonitorApplication $application) => [
+                "{$application->classGroup->course->code} {$application->classGroup->number}" => [$application->status, $application->rejection_reason],
+            ])
+            ->sortKeys()
+            ->all();
+
+        $this->assertSame([
+            'IMD0030 T01' => [MonitorApplicationStatus::Pending, null],
+            'IMD0030 T02' => [MonitorApplicationStatus::Rejected, 'As vagas de monitoria desta turma já foram preenchidas.'],
+        ], $applications);
     }
 
     public function test_seeder_gives_the_demo_monitor_and_student_something_to_see()
@@ -162,7 +184,7 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(18, User::count());
         $this->assertSame(7, DB::table('class_monitor')->count());
         $this->assertSame(6, MonitorInvitation::count());
-        $this->assertSame(4, MonitorApplication::count());
+        $this->assertSame(6, MonitorApplication::count());
     }
 
     public function test_seeder_publishes_upcoming_slots_for_the_monitors()
@@ -183,6 +205,72 @@ class DatabaseSeederTest extends TestCase
         $this->seed(SlotSeeder::class);
 
         $this->assertSame($count, Slot::count());
+    }
+
+    public function test_seeder_books_seats_and_fills_one_slot_of_imd0030()
+    {
+        $this->seed();
+
+        $fullSlots = Slot::query()
+            ->with('classGroup.course:id,code')
+            ->withCount('activeBookings')
+            ->get()
+            ->filter(fn (Slot $slot) => $slot->active_bookings_count >= $slot->capacity);
+
+        $this->assertCount(1, $fullSlots);
+        $this->assertSame('IMD0030', $fullSlots->first()->classGroup->course->code);
+        $this->assertSame(9, Booking::count());
+        $this->assertSame(2, Booking::where('status', BookingStatus::Cancelled)->count());
+        $this->assertSame(1, User::firstWhere('email', 'student@slot.test')->bookings()->where('status', BookingStatus::Cancelled)->count());
+    }
+
+    public function test_running_the_booking_seeder_twice_does_not_duplicate_bookings()
+    {
+        $this->seed();
+        $this->seed(BookingSeeder::class);
+
+        $this->assertSame(9, Booking::count());
+    }
+
+    public function test_seeder_lets_the_demo_student_review_and_gives_the_demo_monitor_reviews()
+    {
+        $this->seed();
+
+        $student = User::firstWhere('email', 'student@slot.test');
+        $this->assertTrue($student->bookings()->eligibleForMonitorReview()->exists());
+        $this->assertSame(0, DB::table('monitor_review_receipts')->where('user_id', $student->id)->count());
+
+        $membership = ClassMonitor::query()
+            ->where('user_id', User::where('email', 'monitor@slot.test')->value('id'))
+            ->whereHas('classGroup', fn ($query) => $query->currentSemester()->where('number', 'T02')->whereRelation('course', 'code', 'IMD0030'))
+            ->firstOrFail();
+        $month = now(Slot::TIMEZONE)->format('Y-m');
+
+        $this->assertSame(3, MonitorReview::where('class_monitor_id', $membership->id)->where('month', $month)->whereNotNull('comment')->count());
+        $this->assertSame(3, DB::table('monitor_review_receipts')->where('class_monitor_id', $membership->id)->where('month', $month)->count());
+    }
+
+    public function test_running_the_monitor_review_seeder_twice_does_not_duplicate_anything()
+    {
+        $this->seed();
+        $counts = [Slot::count(), Booking::count(), MonitorReview::count(), DB::table('monitor_review_receipts')->count()];
+
+        $this->seed(MonitorReviewSeeder::class);
+
+        $this->assertSame($counts, [Slot::count(), Booking::count(), MonitorReview::count(), DB::table('monitor_review_receipts')->count()]);
+    }
+
+    #[TestDox('Cenário: Rodar o seed de novo')]
+    public function test_running_the_whole_seeder_twice_does_not_fail_or_duplicate_anything()
+    {
+        $tables = ['users', 'courses', 'class_groups', 'class_monitor', 'monitor_invitations', 'monitor_applications', 'slots', 'bookings', 'monitor_reviews', 'monitor_review_receipts'];
+
+        $this->seed();
+        $counts = array_map(fn (string $table) => DB::table($table)->count(), $tables);
+
+        $this->seed();
+
+        $this->assertSame($counts, array_map(fn (string $table) => DB::table($table)->count(), $tables));
     }
 
     private function imd0030T01(): ClassGroup

@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\Slot;
+use App\Models\{Booking, MonitorReview, Slot};
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,8 +42,11 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
-            'canManageSlots' => fn () => $request->user()?->can('viewAny', Slot::class) ?? false,
-            'sidebarOpen'    => !$request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'canViewMonitorReviews' => fn () => $request->user()?->can('viewAny', MonitorReview::class) ?? false,
+            'canManageSlots'        => fn () => $request->user()?->can('viewAny', Slot::class) ?? false,
+            'canViewAppointments'   => fn () => $request->user()?->can('viewUpcoming', Booking::class) ?? false,
+            'currentSemester'       => config('slot.current_semester'),
+            'sidebarOpen'           => !$request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
 }

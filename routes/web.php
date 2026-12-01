@@ -1,13 +1,22 @@
 <?php
 
-use App\Http\Controllers\{DashboardController, MonitorInvitationController};
-use App\Http\Controllers\Monitoring\SlotController;
+use App\Http\Controllers\{BookingController, CourseController, DashboardController, MonitorApplicationController, MonitorInvitationController};
+use App\Http\Controllers\Monitoring\{AppointmentController, MonitorReviewController, SlotController};
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('visao-geral', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::resource('disciplinas', CourseController::class)
+        ->only(['index', 'show'])
+        ->names('courses')
+        ->parameters(['disciplinas' => 'course:code']);
+
+    Route::get('monitorias/avaliacoes', [MonitorReviewController::class, 'index'])->name('monitor.reviews.index');
+    Route::get('monitorias/atendimentos', [AppointmentController::class, 'index'])->name('monitor.appointments.index');
+    Route::post('meus-agendamentos/{booking}/avaliacoes', [MonitorReviewController::class, 'store'])->name('monitor.reviews.store');
 
     Route::prefix('monitorias/horarios')->name('monitor.slots.')->group(function () {
         Route::get('/', [SlotController::class, 'index'])->name('index');
@@ -17,6 +26,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::patch('convites/{monitorInvitation}', [MonitorInvitationController::class, 'update'])->name('invitations.update');
+
+    Route::post('turmas/{classGroup}/solicitacoes', [MonitorApplicationController::class, 'store'])->name('class-groups.applications.store');
+
+    Route::get('meus-agendamentos', [BookingController::class, 'index'])->name('bookings.index');
+    Route::delete('meus-agendamentos/{booking}', [BookingController::class, 'destroy'])->name('bookings.destroy');
+    Route::post('horarios/{slot}/agendamentos', [BookingController::class, 'store'])->name('bookings.store');
 });
 
 require __DIR__ . '/settings.php';

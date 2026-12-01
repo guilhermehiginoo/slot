@@ -3,7 +3,7 @@
 namespace App\Policies;
 
 use App\Enums\Role;
-use App\Models\{ClassGroup, User};
+use App\Models\{ClassGroup, Course, User};
 
 class ClassGroupPolicy
 {
@@ -21,6 +21,13 @@ class ClassGroupPolicy
     public function manageMonitors(User $user, ClassGroup $classGroup): bool
     {
         return $this->view($user, $classGroup);
+    }
+
+    public function applyForMonitoring(User $user, ClassGroup $classGroup): bool
+    {
+        return $user->role === Role::Student
+            && $classGroup->semester === config('slot.current_semester')
+            && Course::query()->whereKey($classGroup->course_id)->active()->exists();
     }
 
     public function viewAny(User $user): bool

@@ -48,7 +48,8 @@ class ClassGroup extends Model
     {
         return $this->belongsToMany(User::class, 'class_monitor')
             ->using(ClassMonitor::class)
-            ->withPivot(['appointed_by', 'appointed_at']);
+            ->wherePivotNull('removed_at')
+            ->withPivot(['id', 'appointed_by', 'appointed_at']);
     }
 
     /**

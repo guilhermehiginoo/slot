@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -12,21 +13,17 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        User::factory()->admin()->create([
-            'name'  => 'Admin',
-            'email' => 'admin@slot.test',
-        ]);
+        $this->demoUser(User::factory()->admin(), 'Admin', 'admin@slot.test');
+        $this->demoUser(User::factory()->professor(), 'Professor', 'professor@slot.test');
+        $this->demoUser(User::factory(), 'Aluno', 'student@slot.test');
 
-        User::factory()->professor()->create([
-            'name'  => 'Professor',
-            'email' => 'professor@slot.test',
-        ]);
+        $this->call([CourseSeeder::class, ClassGroupSeeder::class, MonitorSeeder::class, SlotSeeder::class, BookingSeeder::class, MonitorReviewSeeder::class]);
+    }
 
-        User::factory()->create([
-            'name'  => 'Aluno',
-            'email' => 'student@slot.test',
-        ]);
-
-        $this->call([CourseSeeder::class, ClassGroupSeeder::class, MonitorSeeder::class, SlotSeeder::class]);
+    private function demoUser(UserFactory $factory, string $name, string $email): void
+    {
+        if (User::query()->where('email', $email)->doesntExist()) {
+            $factory->create(['name' => $name, 'email' => $email]);
+        }
     }
 }

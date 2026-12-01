@@ -13,6 +13,9 @@ declare module '@inertiajs/core' {
             auth: Auth;
             sidebarOpen: boolean;
             canManageSlots: boolean;
+            canViewMonitorReviews: boolean;
+            canViewAppointments: boolean;
+            currentSemester: string;
             [key: string]: unknown;
         };
     }

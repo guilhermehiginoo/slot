@@ -62,13 +62,22 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * @return BelongsToMany<ClassGroup, $this>
+     */
+    public function taughtClassGroups(): BelongsToMany
+    {
+        return $this->belongsToMany(ClassGroup::class);
+    }
+
+    /**
      * @return BelongsToMany<ClassGroup, $this, ClassMonitor>
      */
     public function monitoredClassGroups(): BelongsToMany
     {
         return $this->belongsToMany(ClassGroup::class, 'class_monitor')
             ->using(ClassMonitor::class)
-            ->withPivot(['appointed_by', 'appointed_at']);
+            ->wherePivotNull('removed_at')
+            ->withPivot(['id', 'appointed_by', 'appointed_at']);
     }
 
     /**
@@ -77,5 +86,13 @@ class User extends Authenticatable implements MustVerifyEmail
     public function monitorInvitations(): HasMany
     {
         return $this->hasMany(MonitorInvitation::class);
+    }
+
+    /**
+     * @return HasMany<Booking, $this>
+     */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
     }
 }
