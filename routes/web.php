@@ -28,6 +28,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('turmas/{classGroup}/solicitacoes', [MonitorApplicationController::class, 'store'])->name('class-groups.applications.store');
 
     Route::get('meus-agendamentos', [BookingController::class, 'index'])->name('bookings.index');
+    Route::delete('meus-agendamentos/{booking}', [BookingController::class, 'destroy'])->name('bookings.destroy');
     Route::post('horarios/{slot}/agendamentos', [BookingController::class, 'store'])->name('bookings.store');
 });
 

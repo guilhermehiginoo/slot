@@ -25,6 +25,13 @@ class BookingSeeder extends Seeder
         $this->book($openSlot, 'student@slot.test', 'Revisão para a segunda unidade.');
         $this->book($openSlot, 'gabriel.nunes@slot.test', 'Herança e polimorfismo.');
         $this->book($openSlot, 'rafael.souza@slot.test', 'Templates.', BookingStatus::Cancelled);
+
+        $this->book(
+            $this->firstUpcomingSlot('monitor@slot.test', 'IMD0041', 'T01'),
+            'student@slot.test',
+            'Dúvidas sobre recursão.',
+            BookingStatus::Cancelled,
+        );
     }
 
     private function firstUpcomingSlot(string $monitorEmail, string $code, string $number): Slot

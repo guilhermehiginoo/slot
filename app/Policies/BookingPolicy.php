@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models\{Course, Slot, User};
+use App\Models\{Booking, Course, Slot, User};
 use Illuminate\Auth\Access\Response;
 
 class BookingPolicy
@@ -20,5 +20,10 @@ class BookingPolicy
             ->exists();
 
         return $isActiveCourse ? Response::allow() : Response::denyAsNotFound();
+    }
+
+    public function delete(User $user, Booking $booking): bool
+    {
+        return $user->id === $booking->user_id;
     }
 }
