@@ -48,7 +48,7 @@ class SubmitMonitorReviewTest extends TestCase
         );
     }
 
-    #[TestDox('Cenário: Avaliar monitor após atendimento no mês corrente')]
+    #[TestDox('Cenário: Avaliar o monitor depois de um atendimento')]
     public function test_student_can_submit_an_anonymous_review_after_a_completed_booking(): void
     {
         $this->actingAs($this->student)->get(route('bookings.index'))
@@ -90,7 +90,7 @@ class SubmitMonitorReviewTest extends TestCase
             ->where('bookings.data.0.can_review', false));
     }
 
-    #[TestDox('Cenário: Avaliar o mesmo monitor duas vezes no mesmo mês')]
+    #[TestDox('Cenário: Avaliar duas vezes no mesmo mês')]
     public function test_student_cannot_submit_two_reviews_for_the_same_monitor_in_one_month(): void
     {
         $this->actingAs($this->student)->post(route('monitor.reviews.store', $this->booking), [
@@ -112,7 +112,7 @@ class SubmitMonitorReviewTest extends TestCase
         $this->assertDatabaseCount('monitor_reviews', 1);
     }
 
-    #[TestDox('Cenário: Avaliar novamente no mês seguinte após novo atendimento')]
+    #[TestDox('Cenário: Avaliar de novo no mês seguinte')]
     public function test_student_can_submit_another_review_in_the_next_month_after_a_new_booking(): void
     {
         $this->actingAs($this->student)->post(route('monitor.reviews.store', $this->booking), [
@@ -142,7 +142,7 @@ class SubmitMonitorReviewTest extends TestCase
         $this->assertDatabaseCount('monitor_reviews', 2);
     }
 
-    #[TestDox('Cenário: Tentar avaliar sem atendimento concluído no mês corrente')]
+    #[TestDox('Cenário: Sem atendimento no mês')]
     public function test_student_without_a_completed_booking_in_the_current_month_is_forbidden(): void
     {
         $this->booking->update(['status' => BookingStatus::Cancelled]);
