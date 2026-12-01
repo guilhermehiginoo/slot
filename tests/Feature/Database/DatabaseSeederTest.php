@@ -3,8 +3,8 @@
 namespace Tests\Feature\Database;
 
 use App\Enums\{BookingStatus, Role};
-use App\Models\{Booking, ClassGroup, Course, MonitorApplication, MonitorInvitation, Slot, User};
-use Database\Seeders\{BookingSeeder, ClassGroupSeeder, CourseSeeder, MonitorSeeder, SlotSeeder};
+use App\Models\{Booking, ClassGroup, ClassMonitor, Course, MonitorApplication, MonitorInvitation, MonitorReview, Slot, User};
+use Database\Seeders\{BookingSeeder, ClassGroupSeeder, CourseSeeder, MonitorReviewSeeder, MonitorSeeder, SlotSeeder};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -198,7 +198,7 @@ class DatabaseSeederTest extends TestCase
 
         $this->assertCount(1, $fullSlots);
         $this->assertSame('IMD0030', $fullSlots->first()->classGroup->course->code);
-        $this->assertSame(7, Booking::count());
+        $this->assertSame(8, Booking::count());
         $this->assertSame(1, Booking::where('status', BookingStatus::Cancelled)->count());
     }
 
@@ -207,7 +207,35 @@ class DatabaseSeederTest extends TestCase
         $this->seed();
         $this->seed(BookingSeeder::class);
 
-        $this->assertSame(7, Booking::count());
+        $this->assertSame(8, Booking::count());
+    }
+
+    public function test_seeder_lets_the_demo_student_review_and_gives_the_demo_monitor_reviews()
+    {
+        $this->seed();
+
+        $student = User::firstWhere('email', 'student@slot.test');
+        $this->assertTrue($student->bookings()->eligibleForMonitorReview()->exists());
+        $this->assertSame(0, DB::table('monitor_review_receipts')->where('user_id', $student->id)->count());
+
+        $membership = ClassMonitor::query()
+            ->where('user_id', User::where('email', 'monitor@slot.test')->value('id'))
+            ->whereHas('classGroup', fn ($query) => $query->currentSemester()->where('number', 'T02')->whereRelation('course', 'code', 'IMD0030'))
+            ->firstOrFail();
+        $month = now(Slot::TIMEZONE)->format('Y-m');
+
+        $this->assertSame(3, MonitorReview::where('class_monitor_id', $membership->id)->where('month', $month)->whereNotNull('comment')->count());
+        $this->assertSame(3, DB::table('monitor_review_receipts')->where('class_monitor_id', $membership->id)->where('month', $month)->count());
+    }
+
+    public function test_running_the_monitor_review_seeder_twice_does_not_duplicate_anything()
+    {
+        $this->seed();
+        $counts = [Slot::count(), Booking::count(), MonitorReview::count(), DB::table('monitor_review_receipts')->count()];
+
+        $this->seed(MonitorReviewSeeder::class);
+
+        $this->assertSame($counts, [Slot::count(), Booking::count(), MonitorReview::count(), DB::table('monitor_review_receipts')->count()]);
     }
 
     private function imd0030T01(): ClassGroup
