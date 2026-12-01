@@ -26,6 +26,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('convites/{monitorInvitation}', [MonitorInvitationController::class, 'update'])->name('invitations.update');
 
     Route::get('meus-agendamentos', [BookingController::class, 'index'])->name('bookings.index');
+    Route::delete('meus-agendamentos/{booking}', [BookingController::class, 'destroy'])->name('bookings.destroy');
     Route::post('horarios/{slot}/agendamentos', [BookingController::class, 'store'])->name('bookings.store');
 });
 

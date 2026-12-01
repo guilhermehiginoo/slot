@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import CourseController from '@/actions/App/Http/Controllers/CourseController';
+import { CancelBookingDialog } from '@/components/bookings/cancel-booking-dialog';
 import { Badge } from '@/components/ui/badge';
 import { bookingStatusMeta } from '@/lib/booking-status';
 import { formatSlotPeriod } from '@/lib/dates';
@@ -49,6 +50,14 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                                     Assunto: {booking.subject}
                                 </p>
                             )}
+                            {booking.status === 'confirmed' &&
+                                !booking.slot.cancelled && (
+                                    <div className="pt-1">
+                                        <CancelBookingDialog
+                                            bookingId={booking.id}
+                                        />
+                                    </div>
+                                )}
                         </li>
                     );
                 })}
@@ -106,9 +115,17 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                                         {booking.subject ?? '—'}
                                     </td>
                                     <td className="px-4 py-4">
-                                        <Badge variant={status.variant}>
-                                            {status.label}
-                                        </Badge>
+                                        <div className="flex flex-col items-start gap-2">
+                                            <Badge variant={status.variant}>
+                                                {status.label}
+                                            </Badge>
+                                            {booking.status === 'confirmed' &&
+                                                !booking.slot.cancelled && (
+                                                    <CancelBookingDialog
+                                                        bookingId={booking.id}
+                                                    />
+                                                )}
+                                        </div>
                                     </td>
                                 </tr>
                             );

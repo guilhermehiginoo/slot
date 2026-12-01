@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\Bookings\CreateBooking;
+use App\Actions\Bookings\{CancelBooking, CreateBooking};
 use App\Http\Requests\Bookings\StoreBookingRequest;
 use App\Models\{Booking, Slot};
 use Illuminate\Http\{RedirectResponse, Request};
@@ -61,6 +61,17 @@ class BookingController extends Controller
         );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Horário agendado.']);
+
+        return back();
+    }
+
+    public function destroy(Booking $booking, CancelBooking $cancelBooking): RedirectResponse
+    {
+        Gate::authorize('delete', $booking);
+
+        $cancelBooking->handle($booking);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Agendamento cancelado.']);
 
         return back();
     }
