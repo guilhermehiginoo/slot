@@ -51,7 +51,6 @@ class BookingController extends Controller
             ->where('month', $now->format('Y-m'))
             ->whereIn('class_monitor_id', $bookings->getCollection()->pluck('class_monitor_id')->filter())
             ->pluck('class_monitor_id')
-            ->map(fn (int $id): int => $id)
             ->all();
 
         $bookings->through(fn (Booking $booking) => [

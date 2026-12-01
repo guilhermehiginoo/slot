@@ -2,7 +2,7 @@
 
 namespace App\Actions\Monitoring;
 
-use App\Models\{Booking, ClassMonitor, MonitorReview, User};
+use App\Models\{Booking, ClassMonitor, MonitorReview, Slot, User};
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\{DB, Gate};
 use Illuminate\Validation\ValidationException;
@@ -24,7 +24,7 @@ class CreateMonitorReview
                 ->where('class_group_id', $slot->class_group_id)
                 ->where('user_id', $slot->monitor_id)
                 ->firstOrFail();
-            $month = CarbonImmutable::now('America/Fortaleza')->format('Y-m');
+            $month = CarbonImmutable::now(Slot::TIMEZONE)->format('Y-m');
 
             $hasReceipt = DB::table('monitor_review_receipts')
                 ->where('user_id', $student->id)
