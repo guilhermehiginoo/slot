@@ -5,6 +5,7 @@ import BookingController from '@/actions/App/Http/Controllers/BookingController'
 import CourseController from '@/actions/App/Http/Controllers/CourseController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import MonitorReviewController from '@/actions/App/Http/Controllers/Monitoring/MonitorReviewController';
+import AppointmentController from '@/actions/App/Http/Controllers/Monitoring/AppointmentController';
 import SlotController from '@/actions/App/Http/Controllers/Monitoring/SlotController';
 import ProfessorClassGroupController from '@/actions/App/Http/Controllers/Professor/ClassGroupController';
 import { dashboard } from '@/routes';
@@ -30,6 +31,11 @@ const mySlots: NavItem = {
 const myReviews: NavItem = {
     title: 'Minhas avaliações',
     href: MonitorReviewController.index(),
+};
+
+const myAppointments: NavItem = {
+    title: 'Atendimentos',
+    href: AppointmentController.index(),
 };
 
 const spaces = {
@@ -77,10 +83,11 @@ const spaces = {
 } satisfies Record<string, NavSpace>;
 
 export function useNavSpace(): NavSpace {
-    const { auth, canManageSlots, canViewMonitorReviews } = usePage().props;
+    const { auth, canManageSlots, canViewMonitorReviews, canViewAppointments } =
+        usePage().props;
     const space = spaces[auth.user.role];
 
-    if (!canManageSlots && !canViewMonitorReviews) {
+    if (!canManageSlots && !canViewMonitorReviews && !canViewAppointments) {
         return space;
     }
 
@@ -91,6 +98,7 @@ export function useNavSpace(): NavSpace {
                 label: 'Espaço do monitor',
                 items: [
                     ...(canManageSlots ? [mySlots] : []),
+                    ...(canViewAppointments ? [myAppointments] : []),
                     ...(canViewMonitorReviews ? [myReviews] : []),
                 ],
             },

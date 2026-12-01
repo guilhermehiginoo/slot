@@ -1,4 +1,22 @@
 import type { CourseSummary } from './professor';
+import type { Role } from './auth';
+
+export type MonitorAppointment = {
+    id: number;
+    subject: string | null;
+    student: {
+        id: number;
+        name: string;
+        role: Role;
+    };
+    slot: {
+        starts_at: string;
+        ends_at: string;
+        location: string;
+        class_group: string;
+        course: CourseSummary;
+    };
+};
 
 export type MonitorInvitationStatus =
     | 'pending'
