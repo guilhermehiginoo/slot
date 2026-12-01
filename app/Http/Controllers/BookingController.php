@@ -57,7 +57,8 @@ class BookingController extends Controller
             'id'         => $booking->id,
             'subject'    => $booking->subject,
             'status'     => $booking->status->value,
-            'can_review' => $booking->status !== BookingStatus::Cancelled
+            'can_review' => !in_array($booking->status, [BookingStatus::Cancelled, BookingStatus::NoShow], true)
+                && $booking->slot->cancelled_at === null
                 && $booking->class_monitor_id !== null
                 && $booking->slot->ends_at->greaterThanOrEqualTo($monthStartUtc)
                 && $booking->slot->ends_at->lessThanOrEqualTo($nowUtc)

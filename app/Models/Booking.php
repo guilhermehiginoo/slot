@@ -64,16 +64,14 @@ class Booking extends Model
 
     /** @param Builder<Booking> $query */
     #[Scope]
-    protected function eligibleForMonitorReview(Builder $query, User $student, int $classGroupId, int $monitorId): void
+    protected function eligibleForMonitorReview(Builder $query): void
     {
         $now = CarbonImmutable::now(Slot::TIMEZONE);
 
         $query
-            ->where('user_id', $student->id)
-            ->where('status', '!=', BookingStatus::Cancelled)
+            ->whereNotIn('status', [BookingStatus::Cancelled, BookingStatus::NoShow])
             ->whereHas('slot', fn (Builder $slots) => $slots
-                ->where('class_group_id', $classGroupId)
-                ->where('monitor_id', $monitorId)
+                ->whereNull('cancelled_at')
                 ->where('ends_at', '>=', $now->startOfMonth()->utc())
                 ->where('ends_at', '<=', $now->utc()));
     }

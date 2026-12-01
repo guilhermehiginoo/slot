@@ -10,10 +10,10 @@ Permitir que um aluno envie uma avaliação anônima da monitoria após concluir
 
 ## Regras de negócio
 
-- Um aluno só pode avaliar se tiver um agendamento próprio não cancelado para o monitor e a turma correspondentes, com término no mês corrente de `America/Fortaleza` e `ends_at` menor ou igual ao momento atual. Sem essa elegibilidade, a tentativa retorna HTTP 403.
+- Um aluno só pode avaliar a partir de um agendamento próprio que não foi cancelado nem marcado como falta, em um horário que o monitor não cancelou, com término no mês corrente de `America/Fortaleza` e `ends_at` menor ou igual ao momento atual. Sem essa elegibilidade, a tentativa retorna HTTP 403.
 - Cada aluno pode enviar no máximo uma avaliação por `class_monitor_id` no mês corrente, usando `YYYY-MM` de `America/Fortaleza`. Uma duplicata retorna erro de validação com a mensagem `Você já avaliou esta monitoria este mês`.
 - No mês seguinte, um novo atendimento concluído naquele mês permite nova avaliação.
-- A tabela `monitor_review_receipts` guarda somente `user_id`, `class_monitor_id` e `month`, com unicidade nessa combinação. A avaliação é gravada em `monitor_reviews`, que permanece sem referência ao aluno, agendamento ou recibo.
+- A tabela `monitor_review_receipts` guarda somente `user_id`, `class_monitor_id` e `month`, com chave primária nessa combinação. A tabela não guarda a ordem de inserção (no SQLite é `without rowid`), para que a ordem dos recibos não revele quem escreveu cada avaliação. A avaliação é gravada em `monitor_reviews`, que permanece sem referência ao aluno, agendamento ou recibo.
 - O recibo e a avaliação são gravados na mesma transação. Nota é obrigatória, inteira, de 1 a 5; comentário é opcional e tem no máximo 500 caracteres.
 - Após envio bem-sucedido, a interface exibe `Avaliação enviada`.
 

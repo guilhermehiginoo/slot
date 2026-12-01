@@ -13,16 +13,7 @@ class MonitorReviewPolicy
 
     public function create(User $user, Booking $booking): bool
     {
-        if ($booking->user_id !== $user->id) {
-            return false;
-        }
-
-        return Booking::query()
-            ->eligibleForMonitorReview(
-                $user,
-                $booking->slot->class_group_id,
-                $booking->slot->monitor_id,
-            )
-            ->exists();
+        return $booking->user_id === $user->id
+            && Booking::query()->whereKey($booking->id)->eligibleForMonitorReview()->exists();
     }
 }

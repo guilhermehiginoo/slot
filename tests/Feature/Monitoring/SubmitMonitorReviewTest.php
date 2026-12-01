@@ -5,6 +5,7 @@ namespace Tests\Feature\Monitoring;
 use App\Enums\BookingStatus;
 use App\Models\{Booking, ClassGroup, Slot, User};
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\{DB, Schema};
 use Inertia\Testing\AssertableInertia as Assert;
@@ -162,6 +163,54 @@ class SubmitMonitorReviewTest extends TestCase
 
         $this->assertDatabaseCount('monitor_review_receipts', 0);
         $this->assertDatabaseCount('monitor_reviews', 0);
+    }
+
+    public function test_a_no_show_or_a_slot_cancelled_by_the_monitor_does_not_allow_a_review(): void
+    {
+        $this->booking->update(['status' => BookingStatus::NoShow]);
+
+        $this->actingAs($this->student)
+            ->post(route('monitor.reviews.store', $this->booking), ['rating' => 5, 'confirm_anonymity' => 'yes'])
+            ->assertForbidden();
+
+        $this->booking->update(['status' => BookingStatus::Confirmed]);
+        $this->booking->slot->update(['cancelled_at' => now()]);
+
+        $this->actingAs($this->student)
+            ->post(route('monitor.reviews.store', $this->booking), ['rating' => 5, 'confirm_anonymity' => 'yes'])
+            ->assertForbidden();
+
+        $this->get(route('bookings.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('bookings.data.0.can_review', false));
+
+        $this->assertDatabaseCount('monitor_reviews', 0);
+    }
+
+    public function test_only_the_booking_in_the_url_is_checked(): void
+    {
+        $oldBooking = $this->createBooking(
+            CarbonImmutable::parse('2026-10-15 13:00:00', 'UTC'),
+            CarbonImmutable::parse('2026-10-15 14:00:00', 'UTC'),
+        );
+
+        $this->actingAs($this->student)
+            ->post(route('monitor.reviews.store', $oldBooking), ['rating' => 5, 'confirm_anonymity' => 'yes'])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('monitor_reviews', 0);
+    }
+
+    public function test_receipts_do_not_keep_the_order_in_which_reviews_were_sent(): void
+    {
+        $this->assertSame(
+            ['user_id', 'class_monitor_id', 'month'],
+            collect(Schema::getIndexes('monitor_review_receipts'))->firstWhere('primary', true)['columns'] ?? null,
+        );
+
+        if (DB::getDriverName() === 'sqlite') {
+            $this->expectException(QueryException::class);
+            DB::select('select rowid from monitor_review_receipts');
+        }
     }
 
     private function createBooking(CarbonImmutable $startsAt, CarbonImmutable $endsAt): Booking
