@@ -14,7 +14,7 @@ class MonitorApplicationController extends Controller
 {
     public function update(ReviewMonitorApplicationRequest $request, MonitorApplication $monitorApplication, ReviewMonitorApplication $reviewMonitorApplication): RedirectResponse
     {
-        $status = $request->enum('status', MonitorApplicationStatus::class) ?? MonitorApplicationStatus::Rejected;
+        $status = MonitorApplicationStatus::from($request->string('status')->value());
 
         $reviewMonitorApplication->handle($request->user(), $monitorApplication, $status, $request->validated('rejection_reason'));
 

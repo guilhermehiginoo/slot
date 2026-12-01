@@ -45,13 +45,8 @@ class ApplyForMonitoringRequest extends FormRequest
                     return;
                 }
 
-                $classGroup = $this->classGroup();
-                $studentId  = $this->user()?->id;
-
-                if ($classGroup->monitors()->whereKey($studentId)->exists()) {
+                if ($this->classGroup()->monitors()->whereKey($this->user()?->id)->exists()) {
                     $validator->errors()->add('application', 'Você já é monitor desta turma.');
-                } elseif ($classGroup->monitorApplications()->pending()->where('user_id', $studentId)->exists()) {
-                    $validator->errors()->add('application', 'Você já tem uma solicitação pendente para esta turma');
                 }
             },
         ];
