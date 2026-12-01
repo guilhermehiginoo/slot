@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Monitoring;
 
+use App\Actions\Monitoring\CreateMonitorReview;
 use App\Http\Controllers\Controller;
-use App\Models\{ClassMonitor, MonitorReview};
-use Illuminate\Http\Request;
+use App\Http\Requests\Monitoring\StoreMonitorReviewRequest;
+use App\Models\{Booking, ClassMonitor, MonitorReview};
+use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\Support\Facades\Gate;
 use Inertia\{Inertia, Response};
 
@@ -40,5 +42,22 @@ class MonitorReviewController extends Controller
                 'comments' => $comments->get($membership->id)?->pluck('comment')->all() ?? [],
             ]),
         ]);
+    }
+
+    public function store(StoreMonitorReviewRequest $request, Booking $booking, CreateMonitorReview $createMonitorReview): RedirectResponse
+    {
+        $validated = $request->validated();
+        $comment   = $validated['comment'] ?? null;
+
+        $createMonitorReview->handle(
+            $request->user(),
+            $booking,
+            (int) $validated['rating'],
+            is_string($comment) ? $comment : null,
+        );
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Avaliação enviada']);
+
+        return back();
     }
 }

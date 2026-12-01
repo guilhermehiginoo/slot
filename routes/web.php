@@ -15,6 +15,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->parameters(['disciplinas' => 'course:code']);
 
     Route::get('monitorias/avaliacoes', [MonitorReviewController::class, 'index'])->name('monitor.reviews.index');
+    Route::post('meus-agendamentos/{booking}/avaliacoes', [MonitorReviewController::class, 'store'])->name('monitor.reviews.store');
 
     Route::prefix('monitorias/horarios')->name('monitor.slots.')->group(function () {
         Route::get('/', [SlotController::class, 'index'])->name('index');
