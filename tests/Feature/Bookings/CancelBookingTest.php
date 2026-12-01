@@ -89,6 +89,18 @@ class CancelBookingTest extends TestCase
         $this->assertSame(BookingStatus::Attended, $booking->refresh()->status);
     }
 
+    public function test_a_booking_of_a_slot_cancelled_by_the_monitor_cannot_be_cancelled(): void
+    {
+        $booking = $this->bookingStartingIn(180);
+        $booking->slot->update(['cancelled_at' => now()]);
+
+        $this->actingAs($booking->student)
+            ->delete(route('bookings.destroy', $booking))
+            ->assertSessionHasErrors(['booking' => 'Este horário já foi cancelado pelo monitor.']);
+
+        $this->assertSame(BookingStatus::Confirmed, $booking->refresh()->status);
+    }
+
     private function bookingStartingIn(int $minutes): Booking
     {
         $this->travelTo('2026-12-01 12:00:00');

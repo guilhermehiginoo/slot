@@ -11,8 +11,16 @@ class CancelBooking
 {
     public function handle(Booking $booking): void
     {
+        $slot = $booking->slot;
+
+        if ($slot->cancelled_at !== null) {
+            throw ValidationException::withMessages([
+                'booking' => 'Este horário já foi cancelado pelo monitor.',
+            ]);
+        }
+
         $noticeHours = Config::integer('bookings.cancellation_notice_hours');
-        $deadline    = $booking->slot()->firstOrFail()->starts_at->subHours($noticeHours);
+        $deadline    = $slot->starts_at->subHours($noticeHours);
 
         if (now()->greaterThan($deadline)) {
             $unit = $noticeHours === 1 ? 'hora' : 'horas';
