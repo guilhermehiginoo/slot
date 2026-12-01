@@ -2,7 +2,7 @@
 
 Card: https://slotgestao.atlassian.net/browse/SLOT-33
 Tipo: História · Branch: `feature/SLOT-33-avaliar-monitor` · Base: `develop`
-Aprovado por: Solicitante (critérios confirmados nesta conversa em 30/11/2026)
+Aprovado por: Guilherme Higino
 
 ## Objetivo
 
@@ -20,24 +20,24 @@ Permitir que um aluno envie uma avaliação anônima da monitoria após concluir
 ## Cenários
 
 ```gherkin
-Cenário: Avaliar monitor após atendimento no mês corrente
+Cenário: Avaliar o monitor depois de um atendimento
   Dado que tenho um agendamento não cancelado concluído neste mês com o monitor
   Quando envio a nota 5 e o comentário "Explicou muito bem"
   Então recebo a confirmação "Avaliação enviada"
   E a avaliação não contém dados que identifiquem o aluno
 
-Cenário: Avaliar o mesmo monitor duas vezes no mesmo mês
+Cenário: Avaliar duas vezes no mesmo mês
   Dado que já avaliei a monitoria neste mês
   Quando tento enviar outra avaliação para o mesmo monitor e turma
   Então vejo "Você já avaliou esta monitoria este mês"
 
-Cenário: Avaliar novamente no mês seguinte após novo atendimento
+Cenário: Avaliar de novo no mês seguinte
   Dado que avaliei a monitoria no mês anterior
   E tenho um novo atendimento concluído neste mês com o mesmo monitor e turma
   Quando envio uma avaliação
   Então a avaliação do mês corrente é aceita
 
-Cenário: Tentar avaliar sem atendimento concluído no mês corrente
+Cenário: Sem atendimento no mês
   Dado que não tenho atendimento concluído neste mês com o monitor e turma
   Quando tento enviar uma avaliação
   Então recebo HTTP 403
