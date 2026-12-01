@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Professor\{ClassGroupController, ClassMonitorController, MonitorInvitationController};
+use App\Http\Controllers\Professor\{ClassGroupController, ClassMonitorController, MonitorApplicationController, MonitorInvitationController};
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])
@@ -20,4 +20,7 @@ Route::middleware(['auth', 'verified'])
 
         Route::delete('turmas/{classGroup}/monitores/{monitor}', [ClassMonitorController::class, 'destroy'])
             ->name('class-groups.monitors.destroy');
+
+        Route::patch('solicitacoes/{monitorApplication}', [MonitorApplicationController::class, 'update'])
+            ->name('applications.update');
     });

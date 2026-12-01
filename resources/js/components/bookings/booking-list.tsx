@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { Link } from '@inertiajs/react';
 import CourseController from '@/actions/App/Http/Controllers/CourseController';
+import { CancelBookingDialog } from '@/components/bookings/cancel-booking-dialog';
 import { MonitorReviewDialog } from '@/components/bookings/monitor-review-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { bookingStatusMeta } from '@/lib/booking-status';
 import { formatSlotPeriod } from '@/lib/dates';
 import type { StudentBooking } from '@/types';
+
+const canCancel = (booking: StudentBooking) =>
+    booking.status === 'confirmed' &&
+    !booking.slot.cancelled &&
+    new Date(booking.slot.starts_at) > new Date();
 
 export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
     const [reviewBooking, setReviewBooking] = useState<StudentBooking | null>(
@@ -66,6 +72,13 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                                     Avaliar monitor
                                 </Button>
                             )}
+                            {canCancel(booking) && (
+                                <div className="pt-1">
+                                    <CancelBookingDialog
+                                        bookingId={booking.id}
+                                    />
+                                </div>
+                            )}
                         </li>
                     );
                 })}
@@ -124,9 +137,16 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                                         {booking.subject ?? '—'}
                                     </td>
                                     <td className="px-4 py-4">
-                                        <Badge variant={status.variant}>
-                                            {status.label}
-                                        </Badge>
+                                        <div className="flex flex-col items-start gap-2">
+                                            <Badge variant={status.variant}>
+                                                {status.label}
+                                            </Badge>
+                                            {canCancel(booking) && (
+                                                <CancelBookingDialog
+                                                    bookingId={booking.id}
+                                                />
+                                            )}
+                                        </div>
                                     </td>
                                     <td className="px-4 py-4">
                                         {booking.can_review && (

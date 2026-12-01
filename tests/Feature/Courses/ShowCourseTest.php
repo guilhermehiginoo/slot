@@ -50,11 +50,14 @@ class ShowCourseTest extends TestCase
                 ->where('currentSemester', '2026.2')
                 ->has('classGroups', 2)
                 ->where('classGroups.0', [
-                    'id'         => $t01->id,
-                    'number'     => 'T01',
-                    'schedule'   => '35M12',
-                    'professors' => ['Ana Costa', 'Bruno Lima'],
-                    'monitors'   => ['Carla', 'João'],
+                    'id'          => $t01->id,
+                    'number'      => 'T01',
+                    'schedule'    => '35M12',
+                    'professors'  => ['Ana Costa', 'Bruno Lima'],
+                    'monitors'    => ['Carla', 'João'],
+                    'is_monitor'  => false,
+                    'application' => null,
+                    'can_apply'   => true,
                 ])
                 ->where('classGroups.1.number', 'T02')
                 ->where('classGroups.1.monitors', []));

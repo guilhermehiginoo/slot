@@ -1,3 +1,5 @@
+import type { MonitorApplicationStatus } from './monitoring';
+
 export type CourseSearchResult = {
     code: string;
     name: string;
@@ -16,6 +18,12 @@ export type CourseClassGroup = {
     schedule: string;
     professors: string[];
     monitors: string[];
+    is_monitor: boolean;
+    can_apply: boolean;
+    application: {
+        status: MonitorApplicationStatus;
+        rejection_reason: string | null;
+    } | null;
 };
 
 export type AvailableSlot = {
