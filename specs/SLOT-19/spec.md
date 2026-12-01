@@ -2,7 +2,7 @@
 
 Card: https://slotgestao.atlassian.net/browse/SLOT-19
 Tipo: História · Branch: `feature/SLOT-19-solicitar-monitoria` · Base: `develop`
-Aprovado por:
+Aprovado por: Guilherme Higino
 
 ## Objetivo
 
