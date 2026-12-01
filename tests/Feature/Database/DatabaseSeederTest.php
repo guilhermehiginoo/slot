@@ -7,6 +7,7 @@ use App\Models\{Booking, ClassGroup, ClassMonitor, Course, MonitorApplication, M
 use Database\Seeders\{BookingSeeder, ClassGroupSeeder, CourseSeeder, MonitorReviewSeeder, MonitorSeeder, SlotSeeder};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
 class DatabaseSeederTest extends TestCase
@@ -257,6 +258,19 @@ class DatabaseSeederTest extends TestCase
         $this->seed(MonitorReviewSeeder::class);
 
         $this->assertSame($counts, [Slot::count(), Booking::count(), MonitorReview::count(), DB::table('monitor_review_receipts')->count()]);
+    }
+
+    #[TestDox('Cenário: Rodar o seed de novo')]
+    public function test_running_the_whole_seeder_twice_does_not_fail_or_duplicate_anything()
+    {
+        $tables = ['users', 'courses', 'class_groups', 'class_monitor', 'monitor_invitations', 'monitor_applications', 'slots', 'bookings', 'monitor_reviews', 'monitor_review_receipts'];
+
+        $this->seed();
+        $counts = array_map(fn (string $table) => DB::table($table)->count(), $tables);
+
+        $this->seed();
+
+        $this->assertSame($counts, array_map(fn (string $table) => DB::table($table)->count(), $tables));
     }
 
     private function imd0030T01(): ClassGroup
