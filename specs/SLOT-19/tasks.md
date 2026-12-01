@@ -9,7 +9,7 @@
 - [x] T3 · A página da disciplina diz ao aluno a situação da solicitação em cada turma e se ele pode solicitar
     - Teste: `tests/Feature/Monitoring/ApplyForMonitoringTest` e `ReviewMonitorApplicationTest` (Pendente, Aprovada e Recusada com o motivo na página da disciplina), mais `can_apply` falso para professor
     - Arquivos: `app/Http/Controllers/CourseController.php`, `tests/Feature/Courses/ShowCourseTest.php`
-- [ ] T4 · O seeder dá ao Aluno uma solicitação pendente e uma recusada
+- [x] T4 · O seeder dá ao Aluno uma solicitação pendente e uma recusada
     - Teste: `tests/Feature/Database/DatabaseSeederTest`
     - Arquivos: `database/seeders/MonitorSeeder.php`
 - [ ] T5 · Telas: botão e modal no card da turma, situação da solicitação, e "Aprovar" e "Recusar" na página do professor, conferidas em 375px
