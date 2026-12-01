@@ -12,6 +12,6 @@
 - [x] T4 · O seeder dá ao Aluno uma solicitação pendente e uma recusada
     - Teste: `tests/Feature/Database/DatabaseSeederTest`
     - Arquivos: `database/seeders/MonitorSeeder.php`
-- [ ] T5 · Telas: botão e modal no card da turma, situação da solicitação, e "Aprovar" e "Recusar" na página do professor, conferidas em 375px
+- [x] T5 · Telas: botão e modal no card da turma, situação da solicitação, e "Aprovar" e "Recusar" na página do professor, conferidas em 375px
     - Teste: `npm run types:check`, `npx vp check` e conferência no navegador
     - Arquivos: `resources/js/components/courses/class-group-card.tsx`, `resources/js/components/courses/apply-for-monitoring-dialog.tsx`, `resources/js/components/professor/approve-application-button.tsx`, `resources/js/components/professor/reject-application-dialog.tsx`, `resources/js/pages/professor/class-groups/show.tsx`, `resources/js/lib/application-status.ts`, `resources/js/types/`

@@ -1,7 +1,9 @@
 import { Head } from '@inertiajs/react';
 import ClassGroupController from '@/actions/App/Http/Controllers/Professor/ClassGroupController';
+import { ApproveApplicationButton } from '@/components/professor/approve-application-button';
 import { InviteMonitorDialog } from '@/components/professor/invite-monitor-dialog';
 import { PeopleSection } from '@/components/professor/people-section';
+import { RejectApplicationDialog } from '@/components/professor/reject-application-dialog';
 import { RemoveMonitorDialog } from '@/components/professor/remove-monitor-dialog';
 import { RevokeInvitationButton } from '@/components/professor/revoke-invitation-button';
 import { Badge } from '@/components/ui/badge';
@@ -122,6 +124,16 @@ export default function ProfessorClassGroupShow({
                             application.message ?? 'Sem mensagem.',
                             formatDate(application.created_at),
                         ],
+                        action: (
+                            <div className="grid grid-cols-2 gap-2 md:flex md:justify-end">
+                                <ApproveApplicationButton
+                                    applicationId={application.id}
+                                />
+                                <RejectApplicationDialog
+                                    application={application}
+                                />
+                            </div>
+                        ),
                     }))}
                 />
             </div>
