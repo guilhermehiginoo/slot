@@ -198,8 +198,9 @@ class DatabaseSeederTest extends TestCase
 
         $this->assertCount(1, $fullSlots);
         $this->assertSame('IMD0030', $fullSlots->first()->classGroup->course->code);
-        $this->assertSame(7, Booking::count());
-        $this->assertSame(1, Booking::where('status', BookingStatus::Cancelled)->count());
+        $this->assertSame(8, Booking::count());
+        $this->assertSame(2, Booking::where('status', BookingStatus::Cancelled)->count());
+        $this->assertSame(1, User::firstWhere('email', 'student@slot.test')->bookings()->where('status', BookingStatus::Cancelled)->count());
     }
 
     public function test_running_the_booking_seeder_twice_does_not_duplicate_bookings()
@@ -207,7 +208,7 @@ class DatabaseSeederTest extends TestCase
         $this->seed();
         $this->seed(BookingSeeder::class);
 
-        $this->assertSame(7, Booking::count());
+        $this->assertSame(8, Booking::count());
     }
 
     private function imd0030T01(): ClassGroup
