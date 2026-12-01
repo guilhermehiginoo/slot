@@ -6,6 +6,11 @@ import { bookingStatusMeta } from '@/lib/booking-status';
 import { formatSlotPeriod } from '@/lib/dates';
 import type { StudentBooking } from '@/types';
 
+const canCancel = (booking: StudentBooking) =>
+    booking.status === 'confirmed' &&
+    !booking.slot.cancelled &&
+    new Date(booking.slot.starts_at) > new Date();
+
 export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
     return (
         <>
@@ -50,14 +55,13 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                                     Assunto: {booking.subject}
                                 </p>
                             )}
-                            {booking.status === 'confirmed' &&
-                                !booking.slot.cancelled && (
-                                    <div className="pt-1">
-                                        <CancelBookingDialog
-                                            bookingId={booking.id}
-                                        />
-                                    </div>
-                                )}
+                            {canCancel(booking) && (
+                                <div className="pt-1">
+                                    <CancelBookingDialog
+                                        bookingId={booking.id}
+                                    />
+                                </div>
+                            )}
                         </li>
                     );
                 })}
@@ -119,12 +123,11 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                                             <Badge variant={status.variant}>
                                                 {status.label}
                                             </Badge>
-                                            {booking.status === 'confirmed' &&
-                                                !booking.slot.cancelled && (
-                                                    <CancelBookingDialog
-                                                        bookingId={booking.id}
-                                                    />
-                                                )}
+                                            {canCancel(booking) && (
+                                                <CancelBookingDialog
+                                                    bookingId={booking.id}
+                                                />
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
