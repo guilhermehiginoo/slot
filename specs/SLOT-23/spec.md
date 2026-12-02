@@ -2,7 +2,7 @@
 
 Card: https://slotgestao.atlassian.net/browse/SLOT-23
 Tipo: História · Branch: `feature/SLOT-23-buscar-professores-e-monitores` · Base: `develop`
-Aprovado por:
+Aprovado por: Guilherme Higino (aprovação explícita no chat em 02/12/2026)
 
 ## Objetivo
 
