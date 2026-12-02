@@ -34,3 +34,13 @@ export type AdminClassGroup = {
     course: CourseOption;
     professors: ProfessorOption[];
 };
+
+export type AdminRoom = {
+    id: number;
+    building: string;
+    floor: number;
+    name: string;
+    type: 'classroom' | 'lab' | 'study_room' | 'auditorium';
+    capacity: number;
+    is_active: boolean;
+};

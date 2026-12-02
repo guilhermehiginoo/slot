@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Admin\{ClassGroupController, CourseArchiveController, CourseController, UserController};
+use App\Http\Controllers\Admin\{ClassGroupController, CourseArchiveController, CourseController, RoomController, UserController};
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -24,4 +24,12 @@ Route::middleware(['auth', 'verified', 'can:viewAny,' . User::class])
             ->only(['index', 'store', 'update'])
             ->names('class-groups')
             ->parameters(['turmas' => 'classGroup']);
+        Route::resource('salas', RoomController::class)
+            ->only(['index', 'store', 'update'])
+            ->names('rooms')
+            ->parameters(['salas' => 'room']);
+        Route::patch('salas/{room}/desativar', [RoomController::class, 'deactivate'])
+            ->name('rooms.deactivate');
+        Route::patch('salas/{room}/reativar', [RoomController::class, 'activate'])
+            ->name('rooms.activate');
     });

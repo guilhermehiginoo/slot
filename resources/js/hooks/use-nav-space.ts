@@ -8,6 +8,7 @@ import MonitorReviewController from '@/actions/App/Http/Controllers/Monitoring/M
 import AppointmentController from '@/actions/App/Http/Controllers/Monitoring/AppointmentController';
 import SlotController from '@/actions/App/Http/Controllers/Monitoring/SlotController';
 import ProfessorClassGroupController from '@/actions/App/Http/Controllers/Professor/ClassGroupController';
+import RoomController from '@/actions/App/Http/Controllers/Admin/RoomController';
 import { dashboard } from '@/routes';
 import type { NavItem, NavSpace } from '@/types';
 
@@ -53,6 +54,7 @@ const spaces = {
                         href: AdminCourseController.index(),
                     },
                     { title: 'Turmas', href: ClassGroupController.index() },
+                    { title: 'Salas', href: RoomController.index() },
                 ],
             },
         ],
