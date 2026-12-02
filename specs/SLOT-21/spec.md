@@ -2,7 +2,7 @@
 
 Card: https://slotgestao.atlassian.net/browse/SLOT-21
 Tipo: História · Branch: `feature/SLOT-21-cadastro-salas` · Base: `develop`
-Aprovado por:
+Aprovado por: Renan Avelino
 
 ## Objetivo
 
