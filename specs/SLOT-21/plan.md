@@ -10,11 +10,11 @@
 - Criar `RoomPolicy` com todos os métodos administrativos restritos a `Role::Admin`.
 - Criar `SaveRoomRequest`, `RoomImportRequest` e `RoomImportConfirmRequest`, conforme a operação.
 - Criar Actions:
-  - `CreateRoom`
-  - `UpdateRoom`
-  - `DeactivateRoom`
-  - `ActivateRoom`
-  - `ImportRooms`
+    - `CreateRoom`
+    - `UpdateRoom`
+    - `DeactivateRoom`
+    - `ActivateRoom`
+    - `ImportRooms`
 - Escritas da importação usam `DB::transaction()`.
 
 ## Banco

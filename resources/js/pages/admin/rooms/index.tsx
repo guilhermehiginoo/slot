@@ -26,11 +26,7 @@ type Props = {
     buildings: string[];
 };
 
-export default function RoomsIndex({
-    rooms,
-    filters,
-    buildings,
-}: Props) {
+export default function RoomsIndex({ rooms, filters, buildings }: Props) {
     const [editing, setEditing] = useState<AdminRoom | null>(null);
     const [formOpen, setFormOpen] = useState(false);
 
@@ -50,7 +46,9 @@ export default function RoomsIndex({
             <div className="flex flex-1 flex-col gap-6 p-4 md:px-11">
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <header className="space-y-1">
-                        <h1 className="text-3xl font-bold tracking-tight">Salas</h1>
+                        <h1 className="text-3xl font-bold tracking-tight">
+                            Salas
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             Gerencie o catálogo de salas do IMD.
                         </p>
@@ -66,7 +64,7 @@ export default function RoomsIndex({
                 <Form
                     {...RoomController.index.form()}
                     options={{ preserveState: true, replace: true }}
-                    className="grid gap-3 md:grid-cols-2 md:max-w-xl"
+                    className="grid gap-3 md:max-w-xl md:grid-cols-2"
                 >
                     <div className="grid gap-2">
                         <Label htmlFor="building">Prédio</Label>
@@ -109,9 +107,21 @@ export default function RoomsIndex({
                     >
                         {({ processing }) => (
                             <>
-                                <Label htmlFor="csv-preview">Importar levantamento (prévia)</Label>
-                                <Input id="csv-preview" name="csv" type="file" accept=".csv,text/csv" required />
-                                <Button type="submit" variant="outline" disabled={processing}>
+                                <Label htmlFor="csv-preview">
+                                    Importar levantamento (prévia)
+                                </Label>
+                                <Input
+                                    id="csv-preview"
+                                    name="csv"
+                                    type="file"
+                                    accept=".csv,text/csv"
+                                    required
+                                />
+                                <Button
+                                    type="submit"
+                                    variant="outline"
+                                    disabled={processing}
+                                >
                                     Validar CSV
                                 </Button>
                             </>
@@ -124,8 +134,16 @@ export default function RoomsIndex({
                     >
                         {({ processing }) => (
                             <>
-                                <Label htmlFor="csv-confirm">Importar com confirmação explícita</Label>
-                                <Input id="csv-confirm" name="csv" type="file" accept=".csv,text/csv" required />
+                                <Label htmlFor="csv-confirm">
+                                    Importar com confirmação explícita
+                                </Label>
+                                <Input
+                                    id="csv-confirm"
+                                    name="csv"
+                                    type="file"
+                                    accept=".csv,text/csv"
+                                    required
+                                />
                                 <input type="hidden" name="confirm" value="1" />
                                 <Button type="submit" disabled={processing}>
                                     Confirmar importação
@@ -137,7 +155,9 @@ export default function RoomsIndex({
 
                 {rooms.total === 0 ? (
                     <div className="rounded-xl border bg-card p-6 text-center">
-                        <h2 className="font-semibold">Nenhuma sala encontrada</h2>
+                        <h2 className="font-semibold">
+                            Nenhuma sala encontrada
+                        </h2>
                         <p className="mt-1 text-sm text-muted-foreground">
                             Ajuste os filtros ou cadastre uma sala.
                         </p>
@@ -154,7 +174,8 @@ export default function RoomsIndex({
                                         {room.building} {room.name}
                                     </p>
                                     <p className="text-sm text-muted-foreground">
-                                        Andar {room.floor} · {room.capacity} lugares
+                                        Andar {room.floor} · {room.capacity}{' '}
+                                        lugares
                                     </p>
                                     <p className="text-sm">
                                         {room.is_active ? 'Ativa' : 'Inativa'}
@@ -173,7 +194,10 @@ export default function RoomsIndex({
                                                 room.id,
                                             )}
                                         >
-                                            <Button variant="destructive" type="submit">
+                                            <Button
+                                                variant="destructive"
+                                                type="submit"
+                                            >
                                                 Desativar
                                             </Button>
                                         </Form>
@@ -183,7 +207,9 @@ export default function RoomsIndex({
                                                 room.id,
                                             )}
                                         >
-                                            <Button type="submit">Reativar</Button>
+                                            <Button type="submit">
+                                                Reativar
+                                            </Button>
                                         </Form>
                                     )}
                                 </div>
@@ -194,9 +220,14 @@ export default function RoomsIndex({
                 )}
             </div>
 
-            <Dialog open={formOpen} onOpenChange={(open) => !open && setFormOpen(false)}>
+            <Dialog
+                open={formOpen}
+                onOpenChange={(open) => !open && setFormOpen(false)}
+            >
                 <DialogContent className="bg-card">
-                    <DialogTitle>{editing ? 'Editar sala' : 'Nova sala'}</DialogTitle>
+                    <DialogTitle>
+                        {editing ? 'Editar sala' : 'Nova sala'}
+                    </DialogTitle>
                     <DialogDescription>
                         Cadastre os dados usados em turmas e horários.
                     </DialogDescription>
@@ -220,7 +251,12 @@ export default function RoomsIndex({
                                         <Input
                                             id={name}
                                             name={name}
-                                            type={name === 'floor' || name === 'capacity' ? 'number' : 'text'}
+                                            type={
+                                                name === 'floor' ||
+                                                name === 'capacity'
+                                                    ? 'number'
+                                                    : 'text'
+                                            }
                                             defaultValue={
                                                 editing
                                                     ? String(
@@ -247,19 +283,29 @@ export default function RoomsIndex({
                                     <select
                                         id="type"
                                         name="type"
-                                        defaultValue={editing?.type ?? 'classroom'}
+                                        defaultValue={
+                                            editing?.type ?? 'classroom'
+                                        }
                                         className="h-11 rounded-md border bg-card px-3"
                                     >
-                                        <option value="classroom">Sala de aula</option>
+                                        <option value="classroom">
+                                            Sala de aula
+                                        </option>
                                         <option value="lab">Laboratório</option>
-                                        <option value="study_room">Sala de estudo</option>
-                                        <option value="auditorium">Auditório</option>
+                                        <option value="study_room">
+                                            Sala de estudo
+                                        </option>
+                                        <option value="auditorium">
+                                            Auditório
+                                        </option>
                                     </select>
                                     <InputError message={errors.type} />
                                 </div>
                                 <DialogFooter className="gap-2">
                                     <DialogClose asChild>
-                                        <Button variant="outline">Cancelar</Button>
+                                        <Button variant="outline">
+                                            Cancelar
+                                        </Button>
                                     </DialogClose>
                                     <Button type="submit" disabled={processing}>
                                         Salvar sala

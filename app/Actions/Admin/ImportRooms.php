@@ -8,7 +8,10 @@ use Illuminate\Support\Facades\DB;
 
 class ImportRooms
 {
-    /** @param array<int, array<string, mixed>> $rows */
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array{created: int, updated: int, ignored: int}
+     */
     public function handle(array $rows): array
     {
         return DB::transaction(function () use ($rows): array {

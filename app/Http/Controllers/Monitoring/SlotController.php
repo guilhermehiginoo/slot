@@ -20,7 +20,12 @@ class SlotController extends Controller
         $groups  = $monitor->monitoredClassGroups()->with('course:id,code,name')
             ->orderBy('semester', 'desc')->orderBy('class_groups.id')->get();
         $slots = Slot::query()->where('monitor_id', $monitor->id)
-            ->with('classGroup.course:id,code,name')->orderByDesc('starts_at')->paginate(20);
+            ->with([
+                'classGroup.course:id,code,name',
+                'room:id,building,name,is_active',
+            ])
+            ->orderByDesc('starts_at')
+            ->paginate(20);
 
         return Inertia::render('monitoring/slots/index', [
             'groups' => $groups->map(fn (ClassGroup $group) => [
