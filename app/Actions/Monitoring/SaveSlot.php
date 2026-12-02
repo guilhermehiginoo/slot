@@ -41,6 +41,7 @@ class SaveSlot
                     'starts_at'      => $startsAt->addWeeks($week)->utc(),
                     'ends_at'        => $endsAt->addWeeks($week)->utc(),
                     'location'       => $data['location'],
+                    'room_id'        => $data['room_id'] ?? null,
                     'capacity'       => $data['capacity'],
                 ];
             }

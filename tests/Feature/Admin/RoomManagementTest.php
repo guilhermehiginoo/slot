@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Models\{Room, User};
+use App\Models\{ClassGroup, Room, Slot, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -109,5 +109,27 @@ class RoomManagementTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertTrue($room->fresh()->is_active);
+    }
+
+    #[TestDox('Cenário: Desativação preserva histórico')]
+    public function test_deactivation_keeps_historical_room_references()
+    {
+        $admin      = User::factory()->admin()->create();
+        $room       = Room::factory()->create(['building' => 'CIVT', 'name' => 'A204']);
+        $classGroup = ClassGroup::factory()->create(['room_id' => $room->id]);
+        $monitor    = User::factory()->professor()->create();
+        $slot       = Slot::factory()->create([
+            'class_group_id' => $classGroup->id,
+            'monitor_id'     => $monitor->id,
+            'room_id'        => $room->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->patch(route('admin.rooms.deactivate', $room))
+            ->assertSessionHasNoErrors();
+
+        $this->assertFalse($room->fresh()->is_active);
+        $this->assertSame($room->id, $classGroup->fresh()->room_id);
+        $this->assertSame($room->id, $slot->fresh()->room_id);
     }
 }

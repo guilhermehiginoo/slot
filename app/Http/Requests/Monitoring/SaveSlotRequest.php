@@ -3,7 +3,9 @@
 namespace App\Http\Requests\Monitoring;
 
 use App\Models\Slot;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SaveSlotRequest extends FormRequest
 {
@@ -23,6 +25,7 @@ class SaveSlotRequest extends FormRequest
             'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
             'ends_at'   => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
             'location'  => ['required', 'string', 'max:255'],
+            'room_id'   => ['nullable', 'integer', Rule::exists('rooms', 'id')->where(fn (Builder $query) => $query->where('is_active', true))],
             'capacity'  => ['required', 'integer', 'min:1', 'max:2147483647'],
             'weeks'     => $this->isMethod('post') ? ['sometimes', 'required', 'integer', 'min:1', 'max:52'] : ['prohibited'],
         ];

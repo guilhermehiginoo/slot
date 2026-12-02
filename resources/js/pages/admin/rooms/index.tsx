@@ -101,6 +101,40 @@ export default function RoomsIndex({
                     </div>
                 </Form>
 
+                <div className="grid gap-3 rounded-xl border bg-card p-4 md:grid-cols-2">
+                    <Form
+                        {...RoomController.importPreview.form()}
+                        options={{ preserveScroll: true, preserveState: true }}
+                        className="grid gap-3"
+                    >
+                        {({ processing }) => (
+                            <>
+                                <Label htmlFor="csv-preview">Importar levantamento (prévia)</Label>
+                                <Input id="csv-preview" name="csv" type="file" accept=".csv,text/csv" required />
+                                <Button type="submit" variant="outline" disabled={processing}>
+                                    Validar CSV
+                                </Button>
+                            </>
+                        )}
+                    </Form>
+                    <Form
+                        {...RoomController.importConfirm.form()}
+                        options={{ preserveScroll: true, preserveState: true }}
+                        className="grid gap-3"
+                    >
+                        {({ processing }) => (
+                            <>
+                                <Label htmlFor="csv-confirm">Importar com confirmação explícita</Label>
+                                <Input id="csv-confirm" name="csv" type="file" accept=".csv,text/csv" required />
+                                <input type="hidden" name="confirm" value="1" />
+                                <Button type="submit" disabled={processing}>
+                                    Confirmar importação
+                                </Button>
+                            </>
+                        )}
+                    </Form>
+                </div>
+
                 {rooms.total === 0 ? (
                     <div className="rounded-xl border bg-card p-6 text-center">
                         <h2 className="font-semibold">Nenhuma sala encontrada</h2>

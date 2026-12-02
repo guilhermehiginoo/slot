@@ -32,4 +32,8 @@ Route::middleware(['auth', 'verified', 'can:viewAny,' . User::class])
             ->name('rooms.deactivate');
         Route::patch('salas/{room}/reativar', [RoomController::class, 'activate'])
             ->name('rooms.activate');
+        Route::post('salas/importacao', [RoomController::class, 'importPreview'])
+            ->name('rooms.import-preview');
+        Route::post('salas/importacao/confirmar', [RoomController::class, 'importConfirm'])
+            ->name('rooms.import-confirm');
     });

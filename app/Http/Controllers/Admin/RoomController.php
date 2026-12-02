@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Admin\{CreateRoom, SetRoomActive, UpdateRoom};
+use App\Actions\Admin\ImportRooms;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\SaveRoomRequest;
+use App\Http\Requests\Admin\{ImportRoomsRequest, SaveRoomRequest};
 use App\Models\Room;
+use App\Support\RoomCsvParser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\Support\Facades\Gate;
@@ -66,6 +68,30 @@ class RoomController extends Controller
         Gate::authorize('activate', $room);
         $setRoomActive->handle($room, true);
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Sala reativada com sucesso!']);
+
+        return to_route('admin.rooms.index');
+    }
+
+    public function importPreview(ImportRoomsRequest $request, RoomCsvParser $parser): RedirectResponse
+    {
+        $result = $parser->parse($request->file('csv'));
+        Inertia::flash('roomImport', [
+            'valid'  => count($result['valid']),
+            'errors' => $result['errors'],
+        ]);
+
+        return to_route('admin.rooms.index');
+    }
+
+    public function importConfirm(ImportRoomsRequest $request, RoomCsvParser $parser, ImportRooms $importRooms): RedirectResponse
+    {
+        $result             = $parser->parse($request->file('csv'));
+        $summary            = $importRooms->handle($result['valid']);
+        $summary['invalid'] = count($result['errors']);
+        $summary['errors']  = $result['errors'];
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Importação concluída: {$summary['created']} criadas, {$summary['updated']} atualizadas, {$summary['invalid']} ignoradas."]);
+        Inertia::flash('roomImport', $summary);
 
         return to_route('admin.rooms.index');
     }

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Monitoring;
 use App\Actions\Monitoring\{CancelSlot, SaveSlot};
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Monitoring\SaveSlotRequest;
-use App\Models\{ClassGroup, Slot};
+use App\Models\{ClassGroup, Room, Slot};
 use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\Support\Facades\Gate;
 use Inertia\{Inertia, Response};
@@ -34,10 +34,12 @@ class SlotController extends Controller
                 'starts_at' => $slot->starts_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),
                 'ends_at'   => $slot->ends_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),
                 'location'  => $slot->location,
+                'room'      => $slot->room?->only(['id', 'building', 'name', 'is_active']),
                 'capacity'  => $slot->capacity,
                 'cancelled' => $slot->cancelled_at !== null,
                 'editable'  => $slot->cancelled_at === null && $groups->contains('id', $slot->class_group_id),
             ]),
+            'rooms' => Room::query()->select(['id', 'building', 'name'])->where('is_active', true)->orderBy('building')->orderBy('name')->get(),
         ]);
     }
 
