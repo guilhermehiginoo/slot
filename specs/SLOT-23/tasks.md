@@ -9,6 +9,8 @@
 - [x] T3 · "Buscar pessoas" entra no menu dos três espaços.
     - Teste: `npm run types:check` e conferência da tela
     - Arquivos: `hooks/use-nav-space.ts`
-- [ ] T4 · Conferir a busca e o perfil em 375px e no desktop, com os dados do seed.
+- [x] T4 · Conferir a busca e o perfil em 375px e no desktop, com os dados do seed.
 
 T1 e T2 foram para o mesmo commit: a lista da busca linka para o perfil, e o Wayfinder e o TypeScript só fecham com as duas rotas. Os testes de cada uma ficaram vermelhos antes da implementação.
+
+02/12/2026: busca, filtro por papel, busca vazia e perfil do monitor conferidos no slot.test com os dados do seed, em 375px (sem rolagem horizontal) e no desktop.
