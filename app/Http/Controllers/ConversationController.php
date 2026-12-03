@@ -40,7 +40,7 @@ class ConversationController extends Controller
             'participant'  => [
                 'id'              => $participant->id,
                 'name'            => $participant->name,
-                'profile_visible' => User::query()->whereKey($participant->id)->listedInDirectory()->exists(),
+                'profile_visible' => $viewer->can('viewProfile', $participant),
             ],
             'messages' => $messages->through(fn (Message $message) => [
                 'id'      => $message->id,

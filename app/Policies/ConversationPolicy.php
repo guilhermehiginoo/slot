@@ -9,7 +9,7 @@ class ConversationPolicy
     public function create(User $user, User $recipient): bool
     {
         return $user->id !== $recipient->id
-            && User::query()->whereKey($recipient->id)->listedInDirectory()->exists();
+            && $user->can('viewProfile', $recipient);
     }
 
     public function view(User $user, Conversation $conversation): bool
