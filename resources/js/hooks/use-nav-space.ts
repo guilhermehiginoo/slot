@@ -3,6 +3,7 @@ import ClassGroupController from '@/actions/App/Http/Controllers/Admin/ClassGrou
 import AdminCourseController from '@/actions/App/Http/Controllers/Admin/CourseController';
 import BookingController from '@/actions/App/Http/Controllers/BookingController';
 import CourseController from '@/actions/App/Http/Controllers/CourseController';
+import PersonController from '@/actions/App/Http/Controllers/PersonController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import MonitorReviewController from '@/actions/App/Http/Controllers/Monitoring/MonitorReviewController';
 import AppointmentController from '@/actions/App/Http/Controllers/Monitoring/AppointmentController';
@@ -17,6 +18,11 @@ const overview: NavItem = { title: 'Visão geral', href: dashboard() };
 const searchCourses: NavItem = {
     title: 'Buscar disciplinas',
     href: CourseController.index(),
+};
+
+const searchPeople: NavItem = {
+    title: 'Buscar pessoas',
+    href: PersonController.index(),
 };
 
 const myBookings: NavItem = {
@@ -47,6 +53,7 @@ const spaces = {
                 items: [
                     overview,
                     searchCourses,
+                    searchPeople,
                     myBookings,
                     { title: 'Usuários', href: UserController.index() },
                     {
@@ -65,6 +72,7 @@ const spaces = {
                 label: 'Espaço do professor',
                 items: [
                     searchCourses,
+                    searchPeople,
                     myBookings,
                     {
                         title: 'Minhas turmas',
@@ -78,7 +86,7 @@ const spaces = {
         groups: [
             {
                 label: 'Espaço do aluno',
-                items: [overview, searchCourses, myBookings],
+                items: [overview, searchCourses, searchPeople, myBookings],
             },
         ],
     },

@@ -3,8 +3,8 @@
 namespace Tests\Feature\Database;
 
 use App\Enums\{BookingStatus, MonitorApplicationStatus, Role};
-use App\Models\{Booking, ClassGroup, ClassMonitor, Course, MonitorApplication, MonitorInvitation, MonitorReview, Room, Slot, User};
-use Database\Seeders\{BookingSeeder, ClassGroupSeeder, CourseSeeder, MonitorReviewSeeder, MonitorSeeder, RoomSeeder, SlotSeeder};
+use App\Models\{Booking, ClassGroup, ClassMonitor, Conversation, Course, Message, MonitorApplication, MonitorInvitation, MonitorReview, Room, Slot, User};
+use Database\Seeders\{BookingSeeder, ClassGroupSeeder, ConversationSeeder, CourseSeeder, MonitorReviewSeeder, MonitorSeeder, RoomSeeder, SlotSeeder};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -282,7 +282,7 @@ class DatabaseSeederTest extends TestCase
     #[TestDox('Cenário: Rodar o seed de novo')]
     public function test_running_the_whole_seeder_twice_does_not_fail_or_duplicate_anything()
     {
-        $tables = ['users', 'courses', 'class_groups', 'class_monitor', 'monitor_invitations', 'monitor_applications', 'slots', 'bookings', 'monitor_reviews', 'monitor_review_receipts'];
+        $tables = ['users', 'rooms', 'courses', 'class_groups', 'class_monitor', 'monitor_invitations', 'monitor_applications', 'slots', 'bookings', 'monitor_reviews', 'monitor_review_receipts', 'conversations', 'messages'];
 
         $this->seed();
         $counts = array_map(fn (string $table) => DB::table($table)->count(), $tables);
@@ -315,5 +315,32 @@ class DatabaseSeederTest extends TestCase
             ])
             ->sortKeys()
             ->all();
+    }
+
+    public function test_seeder_creates_demo_conversations()
+    {
+        $this->seed();
+
+        $student = User::firstWhere('email', 'student@slot.test');
+
+        foreach (['monitor@slot.test', 'ana.costa@slot.test'] as $email) {
+            $conversation = Conversation::query()->between($student, User::firstWhere('email', $email))->first();
+
+            $this->assertNotNull($conversation);
+            $this->assertLessThan($conversation->user_two_id, $conversation->user_one_id);
+            $this->assertGreaterThan(1, $conversation->messages()->count());
+        }
+    }
+
+    public function test_running_the_conversation_seeder_twice_does_not_duplicate_anything()
+    {
+        $this->seed();
+        $conversations = Conversation::count();
+        $messages      = Message::count();
+
+        $this->seed(ConversationSeeder::class);
+
+        $this->assertSame($conversations, Conversation::count());
+        $this->assertSame($messages, Message::count());
     }
 }

@@ -1,0 +1,152 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { useEcho } from '@laravel/echo-react';
+import { MessageCircle } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import PersonController from '@/actions/App/Http/Controllers/PersonController';
+import { MessageForm } from '@/components/conversations/message-form';
+import { MessageList } from '@/components/conversations/message-list';
+import { EmptyState } from '@/components/empty-state';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { useInitials } from '@/hooks/use-initials';
+import type {
+    ConversationMessage,
+    ConversationParticipant,
+    Paginated,
+} from '@/types';
+
+type Props = {
+    conversation: { id: number };
+    participant: ConversationParticipant;
+    messages: Paginated<ConversationMessage>;
+};
+
+type MessageSentPayload = { id: number; sender_id: number };
+
+const pageLinkClass =
+    'inline-flex min-h-11 items-center self-center text-sm font-medium text-primary underline-offset-4 hover:underline';
+
+export default function ConversationShow({
+    conversation,
+    participant,
+    messages,
+}: Props) {
+    const getInitials = useInitials();
+    const endOfMessages = useRef<HTMLDivElement>(null);
+    const hasScrolled = useRef(false);
+    const lastMessageId = messages.data.at(-1)?.id;
+    const isLatestPage = messages.prev_page_url === null;
+
+    useEcho<MessageSentPayload>(
+        `conversations.${conversation.id}`,
+        '.message.sent',
+        (payload) => {
+            if (payload.sender_id === participant.id) {
+                router.reload({ only: ['messages'] });
+            }
+        },
+        [participant.id],
+    );
+
+    useEffect(() => {
+        if (!isLatestPage || lastMessageId === undefined) {
+            return;
+        }
+
+        const reduceMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)',
+        ).matches;
+
+        endOfMessages.current?.scrollIntoView({
+            block: 'end',
+            behavior: hasScrolled.current && !reduceMotion ? 'smooth' : 'auto',
+        });
+        hasScrolled.current = true;
+    }, [isLatestPage, lastMessageId]);
+
+    return (
+        <>
+            <Head title={`Conversa com ${participant.name}`} />
+
+            <div className="flex flex-1 flex-col">
+                <header className="flex items-center gap-3 border-b px-4 py-4 md:px-11">
+                    <Avatar className="size-10 shrink-0">
+                        <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+                            {getInitials(participant.name)}
+                        </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                        <p className="text-xs text-muted-foreground">
+                            Conversa com
+                        </p>
+                        <h1 className="truncate text-lg font-semibold tracking-tight md:text-xl">
+                            {participant.profile_visible ? (
+                                <Link
+                                    href={PersonController.show(participant.id)}
+                                    className="underline-offset-4 hover:underline"
+                                >
+                                    {participant.name}
+                                </Link>
+                            ) : (
+                                participant.name
+                            )}
+                        </h1>
+                    </div>
+                </header>
+
+                <section
+                    aria-label="Histórico da conversa"
+                    className="flex flex-1 flex-col gap-4 px-4 py-6 md:px-11"
+                >
+                    <div className="flex w-full max-w-3xl flex-1 flex-col gap-4">
+                        {messages.next_page_url && (
+                            <Link
+                                href={messages.next_page_url}
+                                preserveScroll
+                                className={pageLinkClass}
+                            >
+                                Mensagens anteriores
+                            </Link>
+                        )}
+
+                        {messages.total === 0 ? (
+                            <div className="my-auto">
+                                <EmptyState
+                                    icon={
+                                        <MessageCircle className="size-6 text-primary" />
+                                    }
+                                    title="Nenhuma mensagem ainda"
+                                    description={`Escreva abaixo para começar a conversa com ${participant.name}.`}
+                                />
+                            </div>
+                        ) : (
+                            <div className="mt-auto">
+                                <MessageList messages={messages.data} />
+                            </div>
+                        )}
+
+                        {messages.prev_page_url && (
+                            <Link
+                                href={messages.prev_page_url}
+                                className={pageLinkClass}
+                            >
+                                Mensagens mais recentes
+                            </Link>
+                        )}
+
+                        <div ref={endOfMessages} className="scroll-mb-32" />
+                    </div>
+                </section>
+
+                <div className="sticky bottom-0 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-background/80 md:px-11">
+                    <div className="max-w-3xl">
+                        <MessageForm conversationId={conversation.id} />
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}
+
+ConversationShow.layout = {
+    breadcrumbs: [{ title: 'Buscar pessoas', href: PersonController.index() }],
+};

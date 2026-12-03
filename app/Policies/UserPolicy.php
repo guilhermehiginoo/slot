@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class UserPolicy
 {
@@ -14,5 +15,12 @@ class UserPolicy
     public function update(User $user, User $model): bool
     {
         return $user->isAdmin();
+    }
+
+    public function viewProfile(User $user, User $person): Response
+    {
+        return User::query()->whereKey($person->id)->listedInDirectory()->exists()
+            ? Response::allow()
+            : Response::denyAsNotFound();
     }
 }

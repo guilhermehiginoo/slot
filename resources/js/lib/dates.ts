@@ -30,3 +30,15 @@ export function formatSlotPeriod(startsAt: string, endsAt: string): string {
 
     return `${slotDayFormat.format(start)} · ${slotTimeFormat.format(start)}–${slotTimeFormat.format(end)}`;
 }
+
+const messageDateFormat = new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: slotTimeZone,
+});
+
+export function formatMessageTime(value: string): string {
+    return messageDateFormat.format(new Date(value)).replace(',', ' ·');
+}
