@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Role;
 use App\Http\Requests\People\IndexPeopleRequest;
-use App\Models\{ClassGroup, Slot, User};
+use App\Models\{ClassGroup, Conversation, Slot, User};
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -94,8 +94,9 @@ class PersonController extends Controller
                 'number' => $classGroup->number,
                 'course' => $classGroup->course->only(['code', 'name']),
             ]),
-            'slots'   => $slots,
-            'canBook' => $request->user()->id !== $user->id,
+            'slots'      => $slots,
+            'canBook'    => $request->user()->id !== $user->id,
+            'canMessage' => $request->user()->can('create', [Conversation::class, $user]),
         ]);
     }
 

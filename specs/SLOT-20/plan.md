@@ -28,7 +28,7 @@ Spec aprovada por Guilherme Higino em 03/12/2026.
 - `ConversationPolicy`:
     - `create(User, User $recipient)`: o destinatário não é quem envia e está em `listedInDirectory()` (R2). Nega com 403.
     - `view` e `reply`: `hasParticipant` (R3, R4).
-- `StartConversation`: `firstOrCreate` pelo par ordenado dentro de `DB::transaction()`. Se dois cliques chegarem juntos, captura a `UniqueConstraintViolationException` e devolve a conversa que já existe.
+- `StartConversation`: `firstOrCreate` pelo par ordenado. É um insert só, então dispensa transação. Se dois cliques chegarem juntos, o `unique` barra o segundo, e a Action captura a `UniqueConstraintViolationException` e devolve a conversa que já existe.
 - `SendMessage`: cria a mensagem e dá `touch()` na conversa, numa transação.
 - `StoreMessageRequest`: `body` obrigatório, string, até 2000 caracteres. O valor chega aparado (o middleware `TrimStrings`).
 - `PersonController@show` passa a mandar `canMessage` (`can('create', [Conversation::class, $user])`).

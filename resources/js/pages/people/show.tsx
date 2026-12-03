@@ -1,10 +1,13 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { MessageCircle } from 'lucide-react';
+import ConversationController from '@/actions/App/Http/Controllers/ConversationController';
 import CourseController from '@/actions/App/Http/Controllers/CourseController';
 import PersonController from '@/actions/App/Http/Controllers/PersonController';
 import { AvailableSlotList } from '@/components/courses/available-slot-list';
 import { EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { personRoleLabels } from '@/lib/people';
 import type {
     AvailableSlot,
@@ -18,6 +21,7 @@ type Props = {
     classGroups: PersonClassGroup[];
     slots: Paginated<AvailableSlot> | null;
     canBook: boolean;
+    canMessage: boolean;
 };
 
 export default function PersonShow({
@@ -25,6 +29,7 @@ export default function PersonShow({
     classGroups,
     slots,
     canBook,
+    canMessage,
 }: Props) {
     const { currentSemester } = usePage().props;
     const classGroupsTitle =
@@ -49,7 +54,26 @@ export default function PersonShow({
                     <div
                         data-slot="person-actions"
                         className="flex flex-wrap gap-2 empty:hidden"
-                    />
+                    >
+                        {canMessage && (
+                            <Form
+                                {...ConversationController.store.form(
+                                    person.id,
+                                )}
+                            >
+                                {({ processing }) => (
+                                    <Button
+                                        type="submit"
+                                        className="min-h-11"
+                                        disabled={processing}
+                                    >
+                                        <MessageCircle />
+                                        Enviar mensagem
+                                    </Button>
+                                )}
+                            </Form>
+                        )}
+                    </div>
                 </header>
 
                 <section className="flex flex-col gap-4">
