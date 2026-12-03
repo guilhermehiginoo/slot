@@ -1,6 +1,6 @@
 # Tasks · SLOT-20
 
-- [ ] T1 · Conversas e mensagens existem no banco, com factories e um seeder idempotente de demonstração.
+- [x] T1 · Conversas e mensagens existem no banco, com factories e um seeder idempotente de demonstração.
     - Teste: `tests/Feature/Database/DatabaseSeederTest::test_seeder_creates_demo_conversations`
     - Arquivos: migrations, `Conversation`, `Message`, factories, `ConversationSeeder`, `DatabaseSeeder`
 - [ ] T2 · Começar uma conversa pelo perfil cria ou reabre a conversa e só vale para quem é público.
