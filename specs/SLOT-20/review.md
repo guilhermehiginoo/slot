@@ -30,4 +30,9 @@ Feito na mesma sessão que escreveu o código, porque o Guilherme pediu o card f
 - O frontend está em `pages/conversations/` e `components/conversations/`, com Wayfinder, sem `any` e reaproveitando `Form`, `Textarea`, `InputError` e `EmptyState`.
 - `composer ci:check` verde, com 253 testes.
 - O QA no navegador está registrado no `tasks.md`.
-- Fora do escopo, ficaram de fora: lista de conversas, não lidas e tempo real (websocket ou polling), que são da SLOT-29.
+- Fora do escopo, ficaram de fora: lista de conversas e não lidas, que são da SLOT-29. O tempo real veio para esta história depois do review (R10).
+
+## Segunda revisão (03/12/2026, antes do merge)
+
+- O envio ficava até 30 segundos parado quando o Reverb não respondia (servidor travado ou porta bloqueada no firewall). O aviso ao Reverb agora desiste em 3 segundos (`timeout` em `config/broadcasting.php`), e a mensagem continua salva.
+- A regra "perfil público" estava copiada em três lugares. A `ConversationPolicy` e o `ConversationController` agora usam a `UserPolicy::viewProfile`.
