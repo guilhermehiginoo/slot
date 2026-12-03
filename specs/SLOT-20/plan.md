@@ -33,6 +33,17 @@ Spec aprovada por Guilherme Higino em 03/12/2026.
 - `StoreMessageRequest`: `body` obrigatório, string, até 2000 caracteres. O valor chega aparado (o middleware `TrimStrings`).
 - `PersonController@show` passa a mandar `canMessage` (`can('create', [Conversation::class, $user])`).
 
+## Tempo real (R10)
+
+- `php artisan install:broadcasting --reverb`: instala `laravel/reverb`, `laravel-echo`, `@laravel/echo-react` e `pusher-js`, e cria `config/broadcasting.php`, `config/reverb.php`, `routes/channels.php` e as variáveis no `.env.example`.
+- Evento `MessageSent` (`ShouldBroadcastNow`):
+    - Canal `PrivateChannel('conversations.{id}')`, com o nome `message.sent`.
+    - Payload `{id, sender_id}`: o aviso não leva o texto.
+- `SendMessage` dispara o evento depois da transação, dentro de `rescue()`: com o Reverb fora do ar, a mensagem é salva e só o aviso se perde.
+- Em `routes/channels.php`, o canal `conversations.{conversation}` autoriza com `ConversationPolicy::view`, ou seja, só os participantes.
+- Frontend: `useEcho` do `@laravel/echo-react` na página da conversa. Ao receber o evento, faz `router.reload({ only: ['messages'] })` com `preserveScroll`, e a mensagem chega pelas mesmas regras e com o mesmo escape.
+- Local: `php artisan reverb:start`, como processo do Herd. Produção: o Reverb rodando junto com o app (SLOT-25).
+
 ## Queries
 
 - **show:**
@@ -50,6 +61,7 @@ Spec aprovada por Guilherme Higino em 03/12/2026.
     - Horário com `formatDate`.
     - `EmptyState` quando não há mensagens.
 - `components/conversations/message-form.tsx`: `<Form>` do Inertia com `Textarea` (`maxLength` 2000), `InputError`, `resetOnSuccess` e botão "Enviar" com `min-h-11`.
+- Layout de chat: cabeçalho com as iniciais, mensagens agrupadas por quem enviou, campo fixo embaixo (`sticky bottom-0`) que cresce com o texto, rolagem até a última mensagem e Enter para enviar no computador.
 - `pages/people/show.tsx`: botão "Enviar mensagem" (`<Form>` com POST) no contêiner de ações quando `canMessage` (R9).
 
 ## Testes
@@ -74,4 +86,5 @@ Extras:
 
 - Corrida em dois cliques: o `unique` e a captura da exceção na Action.
 - XSS: nada de `dangerouslySetInnerHTML`. O teste confere que o corpo volta cru nas props.
+- Websocket depende do servidor Reverb: sem ele a conversa continua funcionando, só sem a atualização automática.
 - A branch inclui os commits da SLOT-23 até o #26 ser mergeado.
