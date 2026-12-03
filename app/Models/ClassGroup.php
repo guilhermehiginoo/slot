@@ -81,6 +81,15 @@ class ClassGroup extends Model
      * @param  Builder<ClassGroup>  $query
      */
     #[Scope]
+    protected function offered(Builder $query): void
+    {
+        $query->currentSemester()->whereHas('course', fn (Builder $query) => $query->active());
+    }
+
+    /**
+     * @param  Builder<ClassGroup>  $query
+     */
+    #[Scope]
     protected function taughtBy(Builder $query, User $professor): void
     {
         $query->whereRelation('professors', 'users.id', $professor->id);

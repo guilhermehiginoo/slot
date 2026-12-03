@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{BookingController, CourseController, DashboardController, MonitorApplicationController, MonitorInvitationController};
+use App\Http\Controllers\{BookingController, CourseController, DashboardController, MonitorApplicationController, MonitorInvitationController, PersonController};
 use App\Http\Controllers\Monitoring\{AppointmentController, MonitorReviewController, SlotController};
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +13,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->only(['index', 'show'])
         ->names('courses')
         ->parameters(['disciplinas' => 'course:code']);
+
+    Route::resource('pessoas', PersonController::class)
+        ->only(['index', 'show'])
+        ->names('people')
+        ->parameters(['pessoas' => 'user']);
 
     Route::get('monitorias/avaliacoes', [MonitorReviewController::class, 'index'])->name('monitor.reviews.index');
     Route::get('monitorias/atendimentos', [AppointmentController::class, 'index'])->name('monitor.appointments.index');
