@@ -1,7 +1,8 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePoll } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
-import { MessageCircle } from 'lucide-react';
+import { ArrowLeft, MessageCircle } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import ConversationController from '@/actions/App/Http/Controllers/ConversationController';
 import PersonController from '@/actions/App/Http/Controllers/PersonController';
 import { MessageForm } from '@/components/conversations/message-form';
 import { MessageList } from '@/components/conversations/message-list';
@@ -35,16 +36,29 @@ export default function ConversationShow({
     const hasScrolled = useRef(false);
     const lastMessageId = messages.data.at(-1)?.id;
     const isLatestPage = messages.prev_page_url === null;
+    const { start, stop } = usePoll(
+        5000,
+        { only: ['messages', 'unreadMessages'] },
+        { autoStart: false },
+    );
+
+    useEffect(() => {
+        if (isLatestPage) {
+            start();
+        }
+
+        return stop;
+    }, [isLatestPage, start, stop]);
 
     useEcho<MessageSentPayload>(
         `conversations.${conversation.id}`,
         '.message.sent',
         (payload) => {
-            if (payload.sender_id === participant.id) {
-                router.reload({ only: ['messages'] });
+            if (isLatestPage && payload.sender_id === participant.id) {
+                router.reload({ only: ['messages', 'unreadMessages'] });
             }
         },
-        [participant.id],
+        [participant.id, isLatestPage],
     );
 
     useEffect(() => {
@@ -69,6 +83,13 @@ export default function ConversationShow({
 
             <div className="flex flex-1 flex-col">
                 <header className="flex items-center gap-3 border-b px-4 py-4 md:px-11">
+                    <Link
+                        href={ConversationController.index()}
+                        aria-label="Voltar para Mensagens"
+                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-muted"
+                    >
+                        <ArrowLeft className="size-5" aria-hidden />
+                    </Link>
                     <Avatar className="size-10 shrink-0">
                         <AvatarFallback className="bg-primary/10 font-semibold text-primary">
                             {getInitials(participant.name)}
@@ -148,5 +169,5 @@ export default function ConversationShow({
 }
 
 ConversationShow.layout = {
-    breadcrumbs: [{ title: 'Buscar pessoas', href: PersonController.index() }],
+    breadcrumbs: [{ title: 'Mensagens', href: ConversationController.index() }],
 };

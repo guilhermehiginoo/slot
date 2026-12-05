@@ -20,6 +20,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->parameters(['pessoas' => 'user']);
 
     Route::post('pessoas/{user}/conversas', [ConversationController::class, 'store'])->name('people.conversations.store');
+    Route::get('mensagens', [ConversationController::class, 'index'])->name('conversations.index');
     Route::get('mensagens/{conversation}', [ConversationController::class, 'show'])->name('conversations.show');
     Route::post('mensagens/{conversation}/mensagens', [MessageController::class, 'store'])->name('conversations.messages.store');
 
