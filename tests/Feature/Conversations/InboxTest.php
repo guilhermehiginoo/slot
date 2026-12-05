@@ -37,6 +37,19 @@ class InboxTest extends TestCase
             ->where('conversations.data.1.unread', 1));
     }
 
+    public function test_conversation_without_messages_is_listed_last(): void
+    {
+        $viewer  = User::factory()->create();
+        $empty   = Conversation::factory()->between($viewer, User::factory()->create())->create();
+        $withOne = Conversation::factory()->between($viewer, User::factory()->create())->create();
+        Message::factory()->for($withOne)->create();
+
+        $this->actingAs($viewer)->get(route('conversations.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('conversations.data.0.id', $withOne->id)
+            ->where('conversations.data.1.id', $empty->id)
+            ->where('conversations.data.1.preview', null));
+    }
+
     #[TestDox('Cenário: Ler zera o indicador')]
     public function test_opening_marks_only_received_messages_in_that_conversation(): void
     {

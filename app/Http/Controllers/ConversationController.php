@@ -22,8 +22,11 @@ class ConversationController extends Controller
             ->select(['id', 'user_one_id', 'user_two_id'])
             ->with(['userOne:id,name', 'userTwo:id,name', 'latestMessage:id,conversation_id,body'])
             ->withMax('messages as last_message_id', 'id')
-            ->withCount(['messages as unread_count' => fn (Builder $query) => $query->whereNull('read_at')->where('user_id', '!=', $viewer->id)])
-            ->orderByRaw('COALESCE(last_message_id, 0) DESC')
+            ->withCount(['messages as unread_count' => function (Builder $messages) use ($viewer): void {
+                /** @var Builder<Message> $messages */
+                $messages->unreadFor($viewer);
+            }])
+            ->orderByDesc('last_message_id')
             ->orderByDesc('id')
             ->paginate(15)
             ->through(fn (Conversation $conversation) => [
