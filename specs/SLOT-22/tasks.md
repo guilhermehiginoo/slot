@@ -1,0 +1,49 @@
+# SLOT-22 · Tarefas
+
+## Specs
+
+- [x] Inspecionar SLOT-21, SLOT-11, autorizações e modelagem atual.
+- [x] Escrever spec, plano e tarefas.
+- [ ] Aprovar a spec com uma pessoa do time antes de alterar código de produto.
+
+## Banco e models
+
+- [ ] Escrever testes de relações e persistência de reservas.
+- [ ] Criar migration `room_reservations` com índices de conflito e agenda.
+- [ ] Adicionar `room_reservation_id` nullable a `slots`.
+- [ ] Criar `RoomReservation` com casts UTC, relações, factory e relações inversas em `Room`, `User` e `Slot`.
+- [ ] Formatar PHP, validar migrações e commit isolado de banco/models.
+
+## Busca, reserva, cancelamento e concorrência
+
+- [ ] Escrever testes de autorização para professor, monitor ativo, aluno comum e outro autor.
+- [ ] Escrever testes de busca por período, capacidade, prédio, sala inativa, conflito e adjacência.
+- [ ] Escrever testes de criação futura, sala inativa, intervalo inválido, conflito e erro exato.
+- [ ] Implementar Requests, Policy, consulta de disponibilidade e Action transacional de criação.
+- [ ] Escrever testes de cancelamento, histórico preservado e bloqueio enquanto houver horário ativo.
+- [ ] Implementar Action transacional de cancelamento e rotas/controller.
+- [ ] Formatar PHP, executar testes focados e commit isolado do backend.
+
+## Agenda semanal e integração SLOT-11
+
+- [ ] Escrever testes da agenda na semana selecionada, mudança de semana e payload sem e-mail.
+- [ ] Implementar página autenticada de detalhe da sala, dados semanais no fuso de Fortaleza e link na listagem SLOT-21.
+- [ ] Escrever testes de cobertura, propriedade, estado e recorrência na integração de horários.
+- [ ] Integrar reserva própria a `SaveSlot` e `SaveSlotRequest`, sem acoplar `CancelSlot`.
+- [ ] Formatar PHP, executar testes de integração e commit isolado da integração.
+
+## Frontend
+
+- [ ] Implementar busca e reserva responsivas com filtros de período, capacidade e prédio.
+- [ ] Implementar agenda responsiva com navegação semanal e cancelamento pelo autor.
+- [ ] Adicionar seleção de reserva ao formulário de horário; impedir repetição com reserva selecionada.
+- [ ] Conferir acessibilidade, estados vazios e layout em 375px; gerar Wayfinder.
+- [ ] Executar build e checagem de tipos e commit isolado do frontend.
+
+## Cobertura e validação final
+
+- [ ] Completar testes de feature para todos os cenários e critérios de aceite.
+- [ ] Executar `php vendor/laravel/pint/builds/pint --format=txt`.
+- [ ] Executar `npm run build`.
+- [ ] Executar `php artisan test`.
+- [ ] Executar verificações de CI e commit isolado dos testes finais.
