@@ -8,6 +8,7 @@ import PersonController from '@/actions/App/Http/Controllers/PersonController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import MonitorReviewController from '@/actions/App/Http/Controllers/Monitoring/MonitorReviewController';
 import AppointmentController from '@/actions/App/Http/Controllers/Monitoring/AppointmentController';
+import RoomReservationController from '@/actions/App/Http/Controllers/RoomReservationController';
 import SlotController from '@/actions/App/Http/Controllers/Monitoring/SlotController';
 import ProfessorClassGroupController from '@/actions/App/Http/Controllers/Professor/ClassGroupController';
 import RoomController from '@/actions/App/Http/Controllers/Admin/RoomController';
@@ -34,6 +35,11 @@ const myBookings: NavItem = {
 const mySlots: NavItem = {
     title: 'Meus horários',
     href: SlotController.index(),
+};
+
+const reserveRoom: NavItem = {
+    title: 'Reservar sala',
+    href: RoomReservationController.index(),
 };
 
 const myReviews: NavItem = {
@@ -75,6 +81,7 @@ const spaces = {
                     searchCourses,
                     searchPeople,
                     myBookings,
+                    reserveRoom,
                     {
                         title: 'Minhas turmas',
                         href: ProfessorClassGroupController.index(),
@@ -97,6 +104,7 @@ export function useNavSpace(): NavSpace {
     const {
         auth,
         canManageSlots,
+        canReserveRooms,
         canViewMonitorReviews,
         canViewAppointments,
         unreadMessages,
@@ -111,7 +119,12 @@ export function useNavSpace(): NavSpace {
         items: [...group.items, messages],
     }));
 
-    if (!canManageSlots && !canViewMonitorReviews && !canViewAppointments) {
+    if (
+        !canManageSlots &&
+        !canReserveRooms &&
+        !canViewMonitorReviews &&
+        !canViewAppointments
+    ) {
         return { groups };
     }
 
@@ -121,6 +134,7 @@ export function useNavSpace(): NavSpace {
             {
                 label: 'Espaço do monitor',
                 items: [
+                    ...(canReserveRooms ? [reserveRoom] : []),
                     ...(canManageSlots ? [mySlots] : []),
                     ...(canViewAppointments ? [myAppointments] : []),
                     ...(canViewMonitorReviews ? [myReviews] : []),

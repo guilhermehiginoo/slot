@@ -1,7 +1,8 @@
-import { Form, Head, router } from '@inertiajs/react';
+import { Form, Head, Link, router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import RoomController from '@/actions/App/Http/Controllers/Admin/RoomController';
+import RoomScheduleController from '@/actions/App/Http/Controllers/RoomController';
 import InputError from '@/components/input-error';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
@@ -194,7 +195,14 @@ export default function RoomsIndex({ rooms, filters, buildings }: Props) {
                             >
                                 <div>
                                     <p className="font-semibold">
-                                        {room.building} {room.name}
+                                        <Link
+                                            href={RoomScheduleController.show(
+                                                room.id,
+                                            )}
+                                            className="hover:underline"
+                                        >
+                                            {room.building} {room.name}
+                                        </Link>
                                     </p>
                                     <p className="text-sm text-muted-foreground">
                                         Andar {room.floor} · {room.capacity}{' '}
