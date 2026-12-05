@@ -20,6 +20,7 @@ type Props = {
     professors: ProfessorOption[];
     selected: number[];
     invalid: boolean;
+    describedBy?: string;
     onApply: (selected: number[]) => void;
 };
 
@@ -28,6 +29,7 @@ export function ProfessorPickerDialog({
     professors,
     selected,
     invalid,
+    describedBy,
     onApply,
 }: Props) {
     const [open, setOpen] = useState(false);
@@ -73,6 +75,7 @@ export function ProfessorPickerDialog({
                     type="button"
                     variant="outline"
                     aria-invalid={invalid}
+                    aria-describedby={describedBy}
                     className={cn(
                         'h-auto min-h-11 w-full justify-start text-left font-normal whitespace-normal',
                         selectedNames === '' && 'text-muted-foreground',

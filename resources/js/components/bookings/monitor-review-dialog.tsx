@@ -66,6 +66,12 @@ export function MonitorReviewDialog({ booking, onClose }: Props) {
                                         defaultValue=""
                                         required
                                         className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+                                        aria-invalid={Boolean(errors.rating)}
+                                        aria-describedby={
+                                            errors.rating
+                                                ? 'monitor-review-rating-error'
+                                                : undefined
+                                        }
                                     >
                                         <option value="" disabled>
                                             Selecione uma nota
@@ -76,7 +82,10 @@ export function MonitorReviewDialog({ booking, onClose }: Props) {
                                             </option>
                                         ))}
                                     </select>
-                                    <InputError message={errors.rating} />
+                                    <InputError
+                                        id="monitor-review-rating-error"
+                                        message={errors.rating}
+                                    />
                                 </div>
 
                                 <div className="grid gap-2">
@@ -88,8 +97,17 @@ export function MonitorReviewDialog({ booking, onClose }: Props) {
                                         name="comment"
                                         maxLength={500}
                                         rows={4}
+                                        aria-invalid={Boolean(errors.comment)}
+                                        aria-describedby={
+                                            errors.comment
+                                                ? 'monitor-review-comment-error'
+                                                : undefined
+                                        }
                                     />
-                                    <InputError message={errors.comment} />
+                                    <InputError
+                                        id="monitor-review-comment-error"
+                                        message={errors.comment}
+                                    />
                                 </div>
 
                                 <div className="space-y-3 rounded-lg border bg-muted/40 p-3">
@@ -105,6 +123,14 @@ export function MonitorReviewDialog({ booking, onClose }: Props) {
                                             value="yes"
                                             required
                                             className="mt-1 size-4 shrink-0 accent-primary"
+                                            aria-invalid={Boolean(
+                                                errors.confirm_anonymity,
+                                            )}
+                                            aria-describedby={
+                                                errors.confirm_anonymity
+                                                    ? 'monitor-review-confirmation-error'
+                                                    : undefined
+                                            }
                                         />
                                         <Label
                                             htmlFor="monitor-review-confirmation"
@@ -115,6 +141,7 @@ export function MonitorReviewDialog({ booking, onClose }: Props) {
                                         </Label>
                                     </div>
                                     <InputError
+                                        id="monitor-review-confirmation-error"
                                         message={errors.confirm_anonymity}
                                     />
                                 </div>

@@ -79,9 +79,20 @@ export default function DeleteUser() {
                                             ref={passwordInput}
                                             placeholder="Password"
                                             autoComplete="current-password"
+                                            aria-invalid={Boolean(
+                                                errors.password,
+                                            )}
+                                            aria-describedby={
+                                                errors.password
+                                                    ? 'password-error'
+                                                    : undefined
+                                            }
                                         />
 
-                                        <InputError message={errors.password} />
+                                        <InputError
+                                            id="password-error"
+                                            message={errors.password}
+                                        />
                                     </div>
 
                                     <DialogFooter className="gap-2">

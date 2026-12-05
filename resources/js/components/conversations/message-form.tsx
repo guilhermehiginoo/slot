@@ -43,9 +43,12 @@ export function MessageForm({ conversationId }: { conversationId: number }) {
                             required
                             enterKeyHint="send"
                             placeholder="Escreva sua mensagem"
-                            aria-invalid={errors.body ? true : undefined}
                             onKeyDown={submitOnEnter}
                             className="max-h-40 min-h-11 resize-none rounded-xl bg-card py-2.5"
+                            aria-invalid={Boolean(errors.body)}
+                            aria-describedby={
+                                errors.body ? 'body-error' : undefined
+                            }
                         />
                         <Button
                             type="submit"
@@ -57,7 +60,7 @@ export function MessageForm({ conversationId }: { conversationId: number }) {
                             <span className="hidden md:inline">Enviar</span>
                         </Button>
                     </div>
-                    <InputError message={errors.body} />
+                    <InputError id="body-error" message={errors.body} />
                 </>
             )}
         </Form>

@@ -3,7 +3,7 @@
 - [x] T1 · Exibir validações e autenticação em português.
     - Teste primeiro: `tests/Feature/Accessibility/PortugueseValidationTest.php`, Cenário: Validação compreensível; credenciais inválidas, data final e confirmação de senha.
     - Arquivos: `lang/`, `config/app.php`, `.env.example`.
-- [ ] T2 · Associar erros aos campos e anunciar mensagens.
+- [x] T2 · Associar erros aos campos e anunciar mensagens.
     - Teste primeiro: reproduções documentadas de login, chat e disciplina duplicada em `outputs/sprint-4-2026-12-05/validacao-previa-SLOT-24-SLOT-28.md`.
     - Arquivos: `components/input-error.tsx`, formulários integrados de auth/settings/admin/courses/bookings/professor e chat.
 - [ ] T3 · Corrigir foco, diálogos e navegação móvel.
