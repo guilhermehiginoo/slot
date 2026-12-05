@@ -1,6 +1,6 @@
 # Tasks · SLOT-24
 
-- [ ] T1 · Exibir validações e autenticação em português.
+- [x] T1 · Exibir validações e autenticação em português.
     - Teste primeiro: `tests/Feature/Accessibility/PortugueseValidationTest.php`, Cenário: Validação compreensível; credenciais inválidas, data final e confirmação de senha.
     - Arquivos: `lang/`, `config/app.php`, `.env.example`.
 - [ ] T2 · Associar erros aos campos e anunciar mensagens.
