@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Models\{ClassGroup, Course, User};
+use App\Models\{ClassGroup, Course, Room, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -464,5 +464,33 @@ class ClassGroupManagementTest extends TestCase
         }
 
         $this->assertSame('35M12', $classGroup->fresh()->schedule);
+    }
+
+    #[TestDox('Cenário: Turmas exibem apenas salas ativas e preservam sala desativada na edição')]
+    public function test_class_groups_only_offer_active_rooms_and_preserve_deactivated_room_on_edit()
+    {
+        $admin        = User::factory()->admin()->create();
+        $lp1          = Course::factory()->create();
+        $ana          = User::factory()->professor()->create();
+        $activeRoom   = Room::factory()->create(['building' => 'CIVT', 'name' => 'A204', 'is_active' => true]);
+        $inactiveRoom = Room::factory()->create(['building' => 'CIVT', 'name' => 'A205', 'is_active' => false]);
+        $otherInact   = Room::factory()->create(['building' => 'nPITI', 'name' => '101', 'is_active' => false]);
+        $classGroup   = ClassGroup::factory()->for($lp1)->create(['room_id' => $inactiveRoom->id]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.class-groups.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('rooms', 1)
+                ->where('rooms.0.id', $activeRoom->id)
+                ->where('classGroups.data.0.room.id', $inactiveRoom->id)
+                ->where('classGroups.data.0.room.is_active', false));
+
+        $this->actingAs($admin)
+            ->patch(route('admin.class-groups.update', $classGroup), ['room_id' => $inactiveRoom->id] + $this->classGroupData($lp1, $ana))
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
+            ->patch(route('admin.class-groups.update', $classGroup), ['room_id' => $otherInact->id] + $this->classGroupData($lp1, $ana))
+            ->assertSessionHasErrors(['room_id']);
     }
 }
