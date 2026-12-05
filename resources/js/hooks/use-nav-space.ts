@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import ClassGroupController from '@/actions/App/Http/Controllers/Admin/ClassGroupController';
 import AdminCourseController from '@/actions/App/Http/Controllers/Admin/CourseController';
 import BookingController from '@/actions/App/Http/Controllers/BookingController';
+import ConversationController from '@/actions/App/Http/Controllers/ConversationController';
 import CourseController from '@/actions/App/Http/Controllers/CourseController';
 import PersonController from '@/actions/App/Http/Controllers/PersonController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
@@ -106,8 +107,17 @@ export function useNavSpace(): NavSpace {
         canReserveRooms,
         canViewMonitorReviews,
         canViewAppointments,
+        unreadMessages,
     } = usePage().props;
-    const space = spaces[auth.user.role];
+    const messages: NavItem = {
+        title: 'Mensagens',
+        href: ConversationController.index(),
+        unreadCount: unreadMessages,
+    };
+    const groups = spaces[auth.user.role].groups.map((group) => ({
+        ...group,
+        items: [...group.items, messages],
+    }));
 
     if (
         !canManageSlots &&
@@ -115,12 +125,12 @@ export function useNavSpace(): NavSpace {
         !canViewMonitorReviews &&
         !canViewAppointments
     ) {
-        return space;
+        return { groups };
     }
 
     return {
         groups: [
-            ...space.groups,
+            ...groups,
             {
                 label: 'Espaço do monitor',
                 items: [

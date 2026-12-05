@@ -16,6 +16,7 @@ declare module '@inertiajs/core' {
             canReserveRooms: boolean;
             canViewMonitorReviews: boolean;
             canViewAppointments: boolean;
+            unreadMessages: number;
             currentSemester: string;
             [key: string]: unknown;
         };

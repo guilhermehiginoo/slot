@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { Badge } from '@/components/ui/badge';
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -25,8 +26,19 @@ export function NavMain({ items, label }: { items: NavItem[]; label: string }) {
                             isActive={isCurrentUrl(item.href)}
                             className="h-12 rounded-[10px] px-4 text-sm leading-5 data-[active=true]:font-semibold"
                         >
-                            <Link href={item.href} prefetch>
-                                {item.title}
+                            <Link
+                                href={item.href}
+                                prefetch={item.unreadCount === undefined}
+                            >
+                                <span>{item.title}</span>
+                                {!!item.unreadCount && (
+                                    <Badge
+                                        className="ml-auto"
+                                        aria-label={`Mensagens não lidas: ${item.unreadCount}`}
+                                    >
+                                        {item.unreadCount}
+                                    </Badge>
+                                )}
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

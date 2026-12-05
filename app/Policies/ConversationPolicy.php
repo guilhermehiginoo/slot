@@ -6,6 +6,11 @@ use App\Models\{Conversation, User};
 
 class ConversationPolicy
 {
+    public function viewAny(User $user): bool
+    {
+        return true;
+    }
+
     public function create(User $user, User $recipient): bool
     {
         return $user->id !== $recipient->id

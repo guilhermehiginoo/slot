@@ -2,7 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\{Booking, MonitorReview, RoomReservation, Slot};
+use App\Models\{Booking, Message, MonitorReview, RoomReservation, Slot};
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -46,8 +47,12 @@ class HandleInertiaRequests extends Middleware
             'canManageSlots'        => fn () => $request->user()?->can('viewAny', Slot::class) ?? false,
             'canReserveRooms'       => fn () => $request->user()?->can('search', RoomReservation::class) ?? false,
             'canViewAppointments'   => fn () => $request->user()?->can('viewUpcoming', Booking::class) ?? false,
-            'currentSemester'       => config('slot.current_semester'),
-            'sidebarOpen'           => !$request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'unreadMessages'        => fn () => $request->user() ? Message::query()
+                ->unreadFor($request->user())
+                ->whereHas('conversation', fn (Builder $query) => $query->forParticipant($request->user()))
+                ->count() : 0,
+            'currentSemester' => config('slot.current_semester'),
+            'sidebarOpen'     => !$request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
 }
