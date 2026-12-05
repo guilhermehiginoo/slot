@@ -88,6 +88,14 @@ A única exceção são as branches `dependabot/*`, que abrem PR para a `develop
 
 Depois que um hotfix for mergeado na main, abra um PR da `main` para a `develop`, para a correção não se perder no próximo deploy.
 
+### PR empilhada
+
+Quando um card depende de outro que ainda não entrou na `develop`, a branch dele sai da branch desse outro card e o PR aponta para ela, não para a `develop`. Exemplo: `feature/SLOT-22-reservar-sala` sai de `feature/SLOT-21-cadastro-salas` e abre PR para ela.
+
+- Só branches de card (`feature/`, `enhancement/`, `bugfix/`, `chore/`) entram numa pilha. `hotfix/*` sempre vai para a `main`.
+- O PR de baixo é mergeado primeiro. Depois, troque a base do PR de cima para a `develop`.
+- Quando a `develop` andar, faça o merge dela na branch de baixo e, em seguida, da branch de baixo na de cima.
+
 ## Commits
 
 Formato: `SLOT-N: (tipo) frase em português`, com a chave igual à da branch.
@@ -190,7 +198,7 @@ Dois hooks do Husky, ativados com `npm run prepare` depois de clonar (o `.npmrc`
 - **`commit-msg`:** a mensagem começa com a chave da branch (`SLOT-N: `) e não tem coautoria de IA.
 - **`pre-push`:** nome da branch, formatação e lint do frontend e do Markdown (`vp check`), Laravel Pint (`--test`), PHPStan com Larastan e os testes. Se a formatação reclamar, rode `npx vp check --fix` e `./vendor/bin/pint` e commite o resultado.
 
-No GitHub, o workflow `branch-name` valida nome e destino de cada PR (a `main` só recebe da `develop` ou de `hotfix/*`, e a `develop` não recebe `hotfix/*`), e o workflow `tests` roda `composer ci:check`.
+No GitHub, o workflow `branch-name` valida nome e destino de cada PR (a `main` só recebe da `develop` ou de `hotfix/*`, a `develop` não recebe `hotfix/*` e a branch de outro card só recebe PR empilhada), e o workflow `tests` roda `composer ci:check` nos PRs para `main`, `develop` e branches de card.
 
 Se o nome da branch estiver errado, renomeie com `git branch -m <novo-nome>`.
 
