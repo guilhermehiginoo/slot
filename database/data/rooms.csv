@@ -1,0 +1,5 @@
+building;floor;name;type;capacity
+CIVT;2;A204;classroom;40
+CIVT;3;A303;lab;30
+nPITI;1;Sala 101;study_room;20
+BioME;1;Auditório;auditorium;120

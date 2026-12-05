@@ -15,7 +15,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import type { Paginated } from '@/types';
+import type { Paginated, RoomOption } from '@/types';
 
 function dateLabel(value: string) {
     const [year, month, day] = value.slice(0, 10).split('-');
@@ -25,9 +25,11 @@ function dateLabel(value: string) {
 export default function SlotsIndex({
     groups,
     slots,
+    rooms,
 }: {
     groups: SlotGroup[];
     slots: Paginated<MonitorSlot>;
+    rooms: RoomOption[];
 }) {
     const [editing, setEditing] = useState<MonitorSlot | null>(null);
     const [formOpen, setFormOpen] = useState(false);
@@ -111,8 +113,20 @@ export default function SlotsIndex({
                                     </div>
                                 </div>
                                 <span>{slot.group}</span>
-                                <span className="break-all">
-                                    {slot.location}
+                                <span className="break-words">
+                                    {slot.room
+                                        ? `${slot.room.building} ${slot.room.name}${
+                                              slot.room.is_active === false
+                                                  ? ' (inativa)'
+                                                  : ''
+                                          }${
+                                              slot.location &&
+                                              slot.location !==
+                                                  `${slot.room.building} ${slot.room.name}`
+                                                  ? ` · ${slot.location}`
+                                                  : ''
+                                          }`
+                                        : slot.location}
                                 </span>
                                 <span>
                                     {slot.capacity}
@@ -168,6 +182,7 @@ export default function SlotsIndex({
                     {formOpen && (
                         <SlotForm
                             groups={groups}
+                            rooms={rooms}
                             slot={editing}
                             onClose={() => setFormOpen(false)}
                         />

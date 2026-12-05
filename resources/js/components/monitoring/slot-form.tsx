@@ -7,6 +7,16 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import type { RoomOption } from '@/types';
+
+const noRoom = 'none';
 
 export type SlotGroup = { id: number; label: string };
 
@@ -17,6 +27,7 @@ export type MonitorSlot = {
     starts_at: string;
     ends_at: string;
     location: string;
+    room: RoomOption | null;
     capacity: number;
     cancelled: boolean;
     editable: boolean;
@@ -31,29 +42,78 @@ const fields = [
 
 export function SlotForm({
     groups,
+    rooms,
     slot,
     onClose,
 }: {
     groups: SlotGroup[];
+    rooms: RoomOption[];
     slot: MonitorSlot | null;
     onClose: () => void;
 }) {
+    const roomOptions =
+        slot?.room && !rooms.some((room) => room.id === slot.room?.id)
+            ? [slot.room, ...rooms]
+            : rooms;
+
     const form = useForm({
         classGroup: slot?.group_id ?? groups[0]?.id ?? 0,
         starts_at: slot?.starts_at ?? '',
         ends_at: slot?.ends_at ?? '',
         location: slot?.location ?? '',
+        room_id: slot?.room ? String(slot.room.id) : '',
         capacity: slot ? String(slot.capacity) : '1',
         repeat: false,
         weeks: '2',
     });
 
+    function handleRoomChange(value: string) {
+        const nextRoomId = value === noRoom ? '' : value;
+
+        form.setData((previous) => {
+            const chosen = roomOptions.find(
+                (room) => String(room.id) === nextRoomId,
+            );
+            const previousRoom = roomOptions.find(
+                (room) => String(room.id) === previous.room_id,
+            );
+            const previousAutoLocation = previousRoom
+                ? `${previousRoom.building} ${previousRoom.name}`
+                : '';
+            const shouldAutofillLocation =
+                chosen &&
+                (previous.location.trim() === '' ||
+                    previous.location === previousAutoLocation);
+
+            return {
+                ...previous,
+                room_id: nextRoomId,
+                location: shouldAutofillLocation
+                    ? `${chosen.building} ${chosen.name}`
+                    : previous.location,
+            };
+        });
+    }
+
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        const { starts_at, ends_at, location, capacity, repeat, weeks } =
-            form.data;
-        const data = { starts_at, ends_at, location, capacity };
+        const {
+            starts_at,
+            ends_at,
+            location,
+            room_id,
+            capacity,
+            repeat,
+            weeks,
+        } = form.data;
+        const data = {
+            starts_at,
+            ends_at,
+            location,
+            room_id: room_id ? Number(room_id) : null,
+            capacity,
+        };
 
         form.transform(() => (slot || !repeat ? data : { ...data, weeks }));
         form.submit(
@@ -84,6 +144,33 @@ export function SlotForm({
                         </option>
                     ))}
                 </select>
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="slot-room">Sala (opcional)</Label>
+                <Select
+                    value={form.data.room_id || noRoom}
+                    onValueChange={handleRoomChange}
+                >
+                    <SelectTrigger
+                        id="slot-room"
+                        className="h-11 w-full"
+                        aria-invalid={Boolean(form.errors.room_id)}
+                    >
+                        <SelectValue placeholder="Selecione uma sala" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value={noRoom}>
+                            Nenhuma sala (online ou outro local)
+                        </SelectItem>
+                        {roomOptions.map((room) => (
+                            <SelectItem key={room.id} value={String(room.id)}>
+                                {room.building} · {room.name}
+                                {room.is_active === false ? ' (Inativa)' : ''}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <InputError id="room_id-error" message={form.errors.room_id} />
             </div>
             <p className="text-sm text-muted-foreground">
                 Datas e horários no fuso de Natal.

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
  * @property int $id
  * @property int $monitor_id
  * @property int $class_group_id
+ * @property int|null $room_id
  * @property CarbonImmutable $starts_at
  * @property CarbonImmutable $ends_at
  * @property CarbonImmutable|null $cancelled_at
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
  * @property int $capacity
  * @property-read int|null $booked_seats
  */
-#[Fillable(['class_group_id', 'monitor_id', 'starts_at', 'ends_at', 'location', 'capacity', 'cancelled_at'])]
+#[Fillable(['class_group_id', 'monitor_id', 'room_id', 'starts_at', 'ends_at', 'location', 'capacity', 'cancelled_at'])]
 class Slot extends Model
 {
     /** @use HasFactory<SlotFactory> */
@@ -48,6 +49,12 @@ class Slot extends Model
     public function monitor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'monitor_id');
+    }
+
+    /** @return BelongsTo<Room, $this> */
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
     }
 
     /** @return HasMany<Booking, $this> */
