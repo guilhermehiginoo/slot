@@ -145,7 +145,7 @@ class RoomManagementTest extends TestCase
         $room  = Room::factory()->create(['building' => 'CIVT', 'name' => 'A204']);
 
         $this->actingAs($admin)
-            ->patch(route('admin.rooms.deactivate', $room))
+            ->delete(route('admin.rooms.activation.destroy', $room))
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('admin.rooms.index'));
 
@@ -159,7 +159,7 @@ class RoomManagementTest extends TestCase
         $room  = Room::factory()->create(['is_active' => false]);
 
         $this->actingAs($admin)
-            ->patch(route('admin.rooms.activate', $room))
+            ->post(route('admin.rooms.activation.store', $room))
             ->assertSessionHasNoErrors();
 
         $this->assertTrue($room->fresh()->is_active);
@@ -179,7 +179,7 @@ class RoomManagementTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->patch(route('admin.rooms.deactivate', $room))
+            ->delete(route('admin.rooms.activation.destroy', $room))
             ->assertSessionHasNoErrors();
 
         $this->assertFalse($room->fresh()->is_active);

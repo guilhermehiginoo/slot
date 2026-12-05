@@ -6,7 +6,7 @@ use App\Models\Room;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
-class ImportRoomsRequest extends FormRequest
+class ConfirmRoomImportRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -18,7 +18,7 @@ class ImportRoomsRequest extends FormRequest
     {
         return [
             'csv'     => ['required', 'file', 'mimetypes:text/plain,text/csv,application/csv,application/vnd.ms-excel', 'max:5120'],
-            'confirm' => ['sometimes', 'accepted'],
+            'confirm' => ['required', 'accepted'],
         ];
     }
 }

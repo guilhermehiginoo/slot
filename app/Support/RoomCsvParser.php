@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\RoomType;
 use Illuminate\Http\UploadedFile;
 use Normalizer;
 
@@ -63,7 +64,7 @@ class RoomCsvParser
                 $lineErrors[] = 'name deve ter no máximo 100 caracteres';
             }
 
-            if (!in_array($type, ['classroom', 'lab', 'study_room', 'auditorium'], true)) {
+            if (RoomType::tryFrom($type) === null) {
                 $lineErrors[] = 'type inválido';
             }
 

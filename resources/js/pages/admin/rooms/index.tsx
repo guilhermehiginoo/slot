@@ -1,7 +1,9 @@
 import { Form, Head, router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import RoomActivationController from '@/actions/App/Http/Controllers/Admin/RoomActivationController';
 import RoomController from '@/actions/App/Http/Controllers/Admin/RoomController';
+import RoomImportController from '@/actions/App/Http/Controllers/Admin/RoomImportController';
 import InputError from '@/components/input-error';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
@@ -124,7 +126,7 @@ export default function RoomsIndex({ rooms, filters, buildings }: Props) {
 
                 <div className="grid gap-3 rounded-xl border bg-card p-4 md:grid-cols-2">
                     <Form
-                        {...RoomController.importPreview.form()}
+                        {...RoomImportController.preview.form()}
                         options={{ preserveScroll: true, preserveState: true }}
                         className="grid gap-3"
                     >
@@ -151,7 +153,7 @@ export default function RoomsIndex({ rooms, filters, buildings }: Props) {
                         )}
                     </Form>
                     <Form
-                        {...RoomController.importConfirm.form()}
+                        {...RoomImportController.confirm.form()}
                         options={{ preserveScroll: true, preserveState: true }}
                         className="grid gap-3"
                     >
@@ -213,7 +215,7 @@ export default function RoomsIndex({ rooms, filters, buildings }: Props) {
                                     </Button>
                                     {room.is_active ? (
                                         <Form
-                                            {...RoomController.deactivate.form(
+                                            {...RoomActivationController.destroy.form(
                                                 room.id,
                                             )}
                                         >
@@ -226,7 +228,7 @@ export default function RoomsIndex({ rooms, filters, buildings }: Props) {
                                         </Form>
                                     ) : (
                                         <Form
-                                            {...RoomController.activate.form(
+                                            {...RoomActivationController.store.form(
                                                 room.id,
                                             )}
                                         >
