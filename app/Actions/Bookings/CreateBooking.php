@@ -4,6 +4,7 @@ namespace App\Actions\Bookings;
 
 use App\Enums\BookingStatus;
 use App\Models\{Booking, Slot, User};
+use App\Notifications\BookingChanged;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -45,12 +46,16 @@ class CreateBooking
                 throw ValidationException::withMessages(['slot' => 'Este horário está lotado']);
             }
 
-            return Booking::query()->create([
+            $booking = Booking::query()->create([
                 'slot_id' => $lockedSlot->id,
                 'user_id' => $student->id,
                 'subject' => $normalizedSubject,
                 'status'  => BookingStatus::Confirmed,
             ]);
+
+            $lockedSlot->monitor()->firstOrFail()->notify(new BookingChanged($lockedSlot, 'Novo agendamento de monitoria'));
+
+            return $booking;
         }, attempts: 3);
     }
 }
