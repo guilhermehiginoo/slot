@@ -6,7 +6,7 @@
 - [x] T2 · Associar erros aos campos e anunciar mensagens.
     - Teste primeiro: reproduções documentadas de login, chat e disciplina duplicada em `outputs/sprint-4-2026-12-05/validacao-previa-SLOT-24-SLOT-28.md`.
     - Arquivos: `components/input-error.tsx`, formulários integrados de auth/settings/admin/courses/bookings/professor e chat.
-- [ ] T3 · Corrigir foco, diálogos e navegação móvel.
+- [x] T3 · Corrigir foco, diálogos e navegação móvel.
     - Teste primeiro: Escape perde foco no agendamento/admin e menu permanece aberto após navegar; Cenário: Fluxo por teclado.
     - Arquivos: `components/ui/dialog.tsx`, `components/nav-main.tsx`, `components/app-sidebar.tsx`, `components/password-input.tsx`.
 - [ ] T4 · Revisar textos visíveis e acessíveis.
