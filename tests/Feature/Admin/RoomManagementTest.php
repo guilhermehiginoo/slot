@@ -70,18 +70,72 @@ class RoomManagementTest extends TestCase
     public function test_admin_filters_rooms_by_building_and_type()
     {
         $admin = User::factory()->admin()->create();
-        Room::factory()->create(['building' => 'CIVT', 'name' => 'A204', 'type' => 'classroom']);
+        Room::factory()->create(['building' => 'CIVT', 'name' => 'A204', 'type' => 'lab']);
+        Room::factory()->create(['building' => 'CIVT', 'name' => 'A205', 'type' => 'study_room']);
         Room::factory()->create(['building' => 'nPITI', 'name' => '101', 'type' => 'lab']);
 
         $this->actingAs($admin)
-            ->get(route('admin.rooms.index', ['building' => 'CIVT', 'type' => 'classroom']))
+            ->get(route('admin.rooms.index', ['building' => 'CIVT', 'type' => 'lab']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/rooms/index')
+                ->has('rooms.data', 1)
+                ->where('rooms.data.0.building', 'CIVT')
+                ->where('rooms.data.0.type', 'lab')
+                ->where('filters.building', 'CIVT')
+                ->where('filters.type', 'lab'));
+    }
+
+    #[TestDox('Cenário: Filtrar por prédio')]
+    public function test_admin_filters_rooms_by_building()
+    {
+        $admin = User::factory()->admin()->create();
+        Room::factory()->create(['building' => 'CIVT', 'name' => 'A204']);
+        Room::factory()->create(['building' => 'nPITI', 'name' => '101']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.rooms.index', ['building' => 'CIVT']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('admin/rooms/index')
                 ->has('rooms.data', 1)
                 ->where('rooms.data.0.building', 'CIVT')
                 ->where('filters.building', 'CIVT')
-                ->where('filters.type', 'classroom'));
+                ->where('filters.type', null));
+    }
+
+    #[TestDox('Cenário: Filtrar por tipo oculta salas de outros tipos')]
+    public function test_admin_filters_rooms_by_type()
+    {
+        $admin = User::factory()->admin()->create();
+        Room::factory()->create(['name' => 'Lab 1', 'type' => 'lab']);
+        Room::factory()->create(['name' => 'Estudo 1', 'type' => 'study_room']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.rooms.index', ['type' => 'lab']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/rooms/index')
+                ->has('rooms.data', 1)
+                ->where('rooms.data.0.type', 'lab')
+                ->where('filters.type', 'lab'));
+    }
+
+    #[TestDox('Cenário: Limpar filtros volta a listar todas as salas')]
+    public function test_admin_can_clear_room_filters()
+    {
+        $admin = User::factory()->admin()->create();
+        Room::factory()->create(['building' => 'CIVT', 'name' => 'A204', 'type' => 'lab']);
+        Room::factory()->create(['building' => 'nPITI', 'name' => '101', 'type' => 'study_room']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.rooms.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('admin/rooms/index')
+                ->has('rooms.data', 2)
+                ->where('filters.building', null)
+                ->where('filters.type', null));
     }
 
     #[TestDox('Cenário: Desativar uma sala')]

@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, router } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import RoomController from '@/actions/App/Http/Controllers/Admin/RoomController';
@@ -29,6 +29,29 @@ type Props = {
 export default function RoomsIndex({ rooms, filters, buildings }: Props) {
     const [editing, setEditing] = useState<AdminRoom | null>(null);
     const [formOpen, setFormOpen] = useState(false);
+
+    const applyFilters = (changed: Partial<Props['filters']>) => {
+        const nextFilters = { ...filters, ...changed };
+        const query: { building?: string; type?: string } = {};
+
+        if (nextFilters.building) {
+            query.building = nextFilters.building;
+        }
+
+        if (nextFilters.type) {
+            query.type = nextFilters.type;
+        }
+
+        router.get(
+            RoomController.index.url({ query }),
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            },
+        );
+    };
 
     const openForm = (room: AdminRoom | null) => {
         setEditing(room);
@@ -61,17 +84,15 @@ export default function RoomsIndex({ rooms, filters, buildings }: Props) {
                     </Button>
                 </div>
 
-                <Form
-                    {...RoomController.index.form()}
-                    options={{ preserveState: true, replace: true }}
-                    className="grid gap-3 md:max-w-xl md:grid-cols-2"
-                >
+                <div className="grid gap-3 md:max-w-xl md:grid-cols-2">
                     <div className="grid gap-2">
                         <Label htmlFor="building">Prédio</Label>
                         <select
                             id="building"
-                            name="building"
-                            defaultValue={filters.building ?? ''}
+                            value={filters.building ?? ''}
+                            onChange={(event) =>
+                                applyFilters({ building: event.target.value })
+                            }
                             className="h-11 rounded-md border bg-card px-3"
                         >
                             <option value="">Todos os prédios</option>
@@ -86,8 +107,10 @@ export default function RoomsIndex({ rooms, filters, buildings }: Props) {
                         <Label htmlFor="type">Tipo</Label>
                         <select
                             id="type"
-                            name="type"
-                            defaultValue={filters.type ?? ''}
+                            value={filters.type ?? ''}
+                            onChange={(event) =>
+                                applyFilters({ type: event.target.value })
+                            }
                             className="h-11 rounded-md border bg-card px-3"
                         >
                             <option value="">Todos os tipos</option>
@@ -97,7 +120,7 @@ export default function RoomsIndex({ rooms, filters, buildings }: Props) {
                             <option value="auditorium">Auditório</option>
                         </select>
                     </div>
-                </Form>
+                </div>
 
                 <div className="grid gap-3 rounded-xl border bg-card p-4 md:grid-cols-2">
                     <Form
