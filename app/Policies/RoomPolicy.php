@@ -11,6 +11,11 @@ class RoomPolicy
         return $user->isAdmin();
     }
 
+    public function view(User $user, Room $room): bool
+    {
+        return true;
+    }
+
     public function create(User $user): bool
     {
         return $user->isAdmin();

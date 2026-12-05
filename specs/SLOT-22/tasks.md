@@ -16,13 +16,13 @@
 
 ## Busca, reserva, cancelamento e concorrência
 
-- [ ] Escrever testes de autorização para professor, monitor ativo, aluno comum e outro autor.
-- [ ] Escrever testes de busca por período, capacidade, prédio, sala inativa, conflito e adjacência.
-- [ ] Escrever testes de criação futura, sala inativa, intervalo inválido, conflito e erro exato.
-- [ ] Implementar Requests, Policy, consulta de disponibilidade e Action transacional de criação.
-- [ ] Escrever testes de cancelamento, histórico preservado e bloqueio enquanto houver horário ativo.
-- [ ] Implementar Action transacional de cancelamento e rotas/controller.
-- [ ] Formatar PHP, executar testes focados e commit isolado do backend.
+- [x] Escrever testes de autorização para professor, monitor ativo, aluno comum e outro autor.
+- [x] Escrever testes de busca por período, capacidade, prédio, sala inativa, conflito e adjacência.
+- [x] Escrever testes de criação futura, sala inativa, intervalo inválido, conflito e erro exato.
+- [x] Implementar Requests, Policy, consulta de disponibilidade e Action transacional de criação.
+- [x] Escrever testes de cancelamento, histórico preservado e bloqueio enquanto houver horário ativo.
+- [x] Implementar Action transacional de cancelamento e rotas/controller.
+- [x] Formatar PHP, executar testes focados e commit isolado do backend.
 
 ## Agenda semanal e integração SLOT-11
 

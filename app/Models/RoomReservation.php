@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
  * @property CarbonImmutable $ends_at
  * @property string|null $purpose
  * @property CarbonImmutable|null $cancelled_at
+ * @property-read bool $has_active_slot
  */
 #[Fillable(['room_id', 'user_id', 'starts_at', 'ends_at', 'purpose', 'cancelled_at'])]
 class RoomReservation extends Model
