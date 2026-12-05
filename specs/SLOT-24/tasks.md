@@ -1,0 +1,19 @@
+# Tasks · SLOT-24
+
+- [ ] T1 · Exibir validações e autenticação em português.
+    - Teste primeiro: `tests/Feature/Accessibility/PortugueseValidationTest.php`, Cenário: Validação compreensível; credenciais inválidas, data final e confirmação de senha.
+    - Arquivos: `lang/`, `config/app.php`, `.env.example`.
+- [ ] T2 · Associar erros aos campos e anunciar mensagens.
+    - Teste primeiro: reproduções documentadas de login, chat e disciplina duplicada em `outputs/sprint-4-2026-12-05/validacao-previa-SLOT-24-SLOT-28.md`.
+    - Arquivos: `components/input-error.tsx`, formulários integrados de auth/settings/admin/courses/bookings/professor e chat.
+- [ ] T3 · Corrigir foco, diálogos e navegação móvel.
+    - Teste primeiro: Escape perde foco no agendamento/admin e menu permanece aberto após navegar; Cenário: Fluxo por teclado.
+    - Arquivos: `components/ui/dialog.tsx`, `components/nav-main.tsx`, `components/app-sidebar.tsx`, `components/password-input.tsx`.
+- [ ] T4 · Revisar textos visíveis e acessíveis.
+    - Teste primeiro: capturas e inspeção prévias mostram login, conta e Close em inglês.
+    - Arquivos: `pages/auth/`, `pages/settings/`, `layouts/settings/`, componentes compartilhados.
+- [ ] T5 · Conferir desktop e 375 px e registrar pendências físicas.
+    - Testes: Cenários Tela pequena e conteúdo longo e Evidência de dispositivo real; repetir roteiro dos quatro papéis, foco e erros, executar CI e build.
+    - Evidências: `outputs/sprint-4-2026-12-05/`; iPhone e Android físicos só recebem aceite após execução real.
+
+As provas de interface usam o navegador; não substituir por testes PHP que leem o código-fonte React. T5 permanece pendente se faltar aparelho. A apresentação SLOT-26 fica adiada até o sistema concluído e validado.
