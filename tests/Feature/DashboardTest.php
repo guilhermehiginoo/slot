@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Models\{Booking, ClassGroup, Course, MonitorApplication, Slot, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -33,5 +33,60 @@ class DashboardTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page->where('currentSemester', '2027.1'));
+    }
+
+    public function test_student_sees_only_own_upcoming_bookings_and_own_monitor_appointments(): void
+    {
+        $student   = User::factory()->create();
+        $professor = User::factory()->professor()->create();
+        $group     = ClassGroup::factory()->create();
+        $group->monitors()->attach($student, ['appointed_by' => $professor->id, 'appointed_at' => now()]);
+
+        $own = Booking::factory()->for($student, 'student')->create();
+        Booking::factory()->cancelled()->for($student, 'student')->create();
+        $past = Slot::factory()->create(['starts_at' => now()->subDay(), 'ends_at' => now()->subDay()->addHour()]);
+        Booking::factory()->for($student, 'student')->for($past)->create();
+        $monitored   = Slot::factory()->for($group)->for($student, 'monitor')->create();
+        $appointment = Booking::factory()->for($monitored)->create();
+        $unlinked    = Slot::factory()->for($student, 'monitor')->create();
+        Booking::factory()->for($unlinked)->create();
+
+        $this->actingAs($student)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+            ->has('upcomingBookings', 1)
+            ->where('upcomingBookings.0.id', $own->id)
+            ->has('upcomingAppointments', 1)
+            ->where('upcomingAppointments.0.classGroupId', $group->id)
+            ->where('upcomingAppointments.0.id', $appointment->id)
+            ->where('taughtClasses', null)
+            ->where('adminTotals', null));
+    }
+
+    public function test_professor_sees_pending_requests_only_for_own_classes(): void
+    {
+        $professor = User::factory()->professor()->create();
+        $class     = ClassGroup::factory()->create(['semester' => config('slot.current_semester')]);
+        $class->professors()->attach($professor->id);
+        MonitorApplication::factory()->for($class)->create();
+        MonitorApplication::factory()->approved()->for($class)->create();
+        MonitorApplication::factory()->create();
+
+        $this->actingAs($professor)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+            ->has('taughtClasses', 1)
+            ->where('taughtClasses.0.id', $class->id)
+            ->where('taughtClasses.0.pending', 1)
+            ->where('upcomingBookings', null)
+            ->where('adminTotals', null));
+    }
+
+    public function test_admin_sees_totals(): void
+    {
+        $admin  = User::factory()->admin()->create();
+        $course = Course::factory()->create();
+        ClassGroup::factory()->for($course)->create();
+
+        $this->actingAs($admin)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+            ->where('adminTotals', ['users' => 1, 'courses' => 1, 'classes' => 1])
+            ->where('upcomingBookings', null)
+            ->where('taughtClasses', null));
     }
 }

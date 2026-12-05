@@ -69,6 +69,7 @@ const spaces = {
             {
                 label: 'Espaço do professor',
                 items: [
+                    overview,
                     searchCourses,
                     searchPeople,
                     myBookings,
