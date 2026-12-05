@@ -2,7 +2,7 @@
 
 Card: https://slotgestao.atlassian.net/browse/SLOT-22
 Tipo: História · Branch: `feature/SLOT-22-reservar-sala` · Base: `develop`
-Aprovado por:
+Aprovado por: Renan Avelino
 
 ## Objetivo
 

@@ -4,7 +4,7 @@
 
 - [x] Inspecionar SLOT-21, SLOT-11, autorizações e modelagem atual.
 - [x] Escrever spec, plano e tarefas.
-- [ ] Aprovar a spec com uma pessoa do time antes de alterar código de produto.
+- [x] Aprovar a spec com uma pessoa do time antes de alterar código de produto.
 
 ## Banco e models
 
