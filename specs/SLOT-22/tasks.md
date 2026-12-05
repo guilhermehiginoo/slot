@@ -26,11 +26,11 @@
 
 ## Agenda semanal e integração SLOT-11
 
-- [ ] Escrever testes da agenda na semana selecionada, mudança de semana e payload sem e-mail.
+- [x] Escrever testes da agenda na semana selecionada, mudança de semana e payload sem e-mail.
 - [ ] Implementar página autenticada de detalhe da sala, dados semanais no fuso de Fortaleza e link na listagem SLOT-21.
-- [ ] Escrever testes de cobertura, propriedade, estado e recorrência na integração de horários.
-- [ ] Integrar reserva própria a `SaveSlot` e `SaveSlotRequest`, sem acoplar `CancelSlot`.
-- [ ] Formatar PHP, executar testes de integração e commit isolado da integração.
+- [x] Escrever testes de cobertura, propriedade, estado e recorrência na integração de horários.
+- [x] Integrar reserva própria a `SaveSlot` e `SaveSlotRequest`, sem acoplar `CancelSlot`.
+- [x] Formatar PHP, executar testes de integração e commit isolado da integração.
 
 ## Frontend
 

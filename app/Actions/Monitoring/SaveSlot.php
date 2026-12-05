@@ -2,7 +2,7 @@
 
 namespace App\Actions\Monitoring;
 
-use App\Models\{ClassGroup, Slot, User};
+use App\Models\{ClassGroup, RoomReservation, Slot, User};
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\{DB, Gate};
 use Illuminate\Validation\ValidationException;
@@ -28,6 +28,8 @@ class SaveSlot
                 throw ValidationException::withMessages(['starts_at' => 'O horário precisa começar no futuro']);
             }
 
+            $roomReservation = $this->roomReservation($monitor, $data, $startsAt, $endsAt, $weeks);
+
             if ($weeks > 1 && $endsAt->greaterThan($startsAt->addWeek())) {
                 throw ValidationException::withMessages(['starts_at' => 'Este horário se sobrepõe a outro horário seu']);
             }
@@ -40,9 +42,14 @@ class SaveSlot
                     'monitor_id'     => $monitor->id,
                     'starts_at'      => $startsAt->addWeeks($week)->utc(),
                     'ends_at'        => $endsAt->addWeeks($week)->utc(),
-                    'location'       => $data['location'],
-                    'room_id'        => $data['room_id'] ?? null,
-                    'capacity'       => $data['capacity'],
+                    'location'       => $roomReservation === null
+                        ? $data['location']
+                        : "{$roomReservation->room->building} {$roomReservation->room->name}",
+                    'room_id' => $roomReservation === null
+                        ? ($data['room_id'] ?? null)
+                        : $roomReservation->room_id,
+                    'room_reservation_id' => $roomReservation?->id,
+                    'capacity'            => $data['capacity'],
                 ];
             }
 
@@ -75,5 +82,46 @@ class SaveSlot
 
             return $weeks;
         }, attempts: 3);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function roomReservation(
+        User $monitor,
+        array $data,
+        CarbonImmutable $startsAt,
+        CarbonImmutable $endsAt,
+        int $weeks,
+    ): ?RoomReservation {
+        if (empty($data['room_reservation_id'])) {
+            return null;
+        }
+
+        $reservation = RoomReservation::query()
+            ->active()
+            ->with('room')
+            ->lockForUpdate()
+            ->find((int) $data['room_reservation_id']);
+
+        if ($reservation === null || $reservation->user_id !== $monitor->id) {
+            throw ValidationException::withMessages([
+                'room_reservation_id' => 'Selecione uma reserva ativa sua',
+            ]);
+        }
+
+        if ($startsAt->lessThan($reservation->starts_at) || $endsAt->greaterThan($reservation->ends_at)) {
+            throw ValidationException::withMessages([
+                'room_reservation_id' => 'A reserva precisa cobrir todo o horário de monitoria',
+            ]);
+        }
+
+        if ($weeks > 1) {
+            throw ValidationException::withMessages([
+                'room_reservation_id' => 'Uma reserva não pode ser usada em horários recorrentes',
+            ]);
+        }
+
+        return $reservation;
     }
 }

@@ -73,10 +73,13 @@ class RoomReservationController extends Controller
 
     public function store(CreateRoomReservationRequest $request, CreateRoomReservation $createRoomReservation): RedirectResponse
     {
-        $createRoomReservation->handle($request->user(), $request->validated());
+        $reservation = $createRoomReservation->handle($request->user(), $request->validated());
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Sala reservada com sucesso.']);
 
-        return to_route('room-reservations.index');
+        return to_route('rooms.show', [
+            'room' => $reservation->room_id,
+            'week' => $reservation->starts_at->setTimezone('America/Fortaleza')->startOfWeek()->format('Y-m-d'),
+        ]);
     }
 
     public function destroy(RoomReservation $roomReservation, CancelRoomReservation $cancelRoomReservation): RedirectResponse

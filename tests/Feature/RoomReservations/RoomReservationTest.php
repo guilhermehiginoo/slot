@@ -50,7 +50,10 @@ class RoomReservationTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('room-reservations.store'), $this->reservationData($room))
-            ->assertRedirect(route('room-reservations.index'));
+            ->assertRedirect(route('rooms.show', [
+                'room' => $room->id,
+                'week' => '2026-12-07',
+            ]));
 
         $this->assertDatabaseHas('room_reservations', [
             'room_id'   => $room->id,
@@ -73,7 +76,10 @@ class RoomReservationTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('room-reservations.store'), $this->reservationData($room))
-            ->assertRedirect(route('room-reservations.index'));
+            ->assertRedirect(route('rooms.show', [
+                'room' => $room->id,
+                'week' => '2026-12-07',
+            ]));
 
         $this->assertDatabaseHas('room_reservations', [
             'room_id' => $room->id,
@@ -103,7 +109,10 @@ class RoomReservationTest extends TestCase
         $this->post(route('room-reservations.store'), $this->reservationData($room, [
             'starts_at' => '2026-12-08T15:00',
             'ends_at'   => '2026-12-08T16:00',
-        ]))->assertRedirect(route('room-reservations.index'));
+        ]))->assertRedirect(route('rooms.show', [
+            'room' => $room->id,
+            'week' => '2026-12-07',
+        ]));
 
         $this->assertDatabaseCount('room_reservations', 2);
     }

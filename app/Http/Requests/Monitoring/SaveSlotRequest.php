@@ -22,12 +22,20 @@ class SaveSlotRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
-            'ends_at'   => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
-            'location'  => ['required', 'string', 'max:255'],
-            'room_id'   => ['nullable', 'integer', Rule::exists('rooms', 'id')->where(fn (Builder $query) => $query->where('is_active', true))],
-            'capacity'  => ['required', 'integer', 'min:1', 'max:2147483647'],
-            'weeks'     => $this->isMethod('post') ? ['sometimes', 'required', 'integer', 'min:1', 'max:52'] : ['prohibited'],
+            'starts_at'           => ['required', 'date_format:Y-m-d\TH:i'],
+            'ends_at'             => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
+            'location'            => ['required', 'string', 'max:255'],
+            'room_id'             => ['nullable', 'integer', Rule::exists('rooms', 'id')->where(fn (Builder $query) => $query->where('is_active', true))],
+            'room_reservation_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('room_reservations', 'id')
+                    ->where(fn (Builder $query) => $query
+                        ->where('user_id', $this->user()->id)
+                        ->whereNull('cancelled_at')),
+            ],
+            'capacity' => ['required', 'integer', 'min:1', 'max:2147483647'],
+            'weeks'    => $this->isMethod('post') ? ['sometimes', 'required', 'integer', 'min:1', 'max:52'] : ['prohibited'],
         ];
     }
 }
