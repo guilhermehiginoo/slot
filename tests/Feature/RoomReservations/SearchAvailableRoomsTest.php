@@ -66,6 +66,7 @@ class SearchAvailableRoomsTest extends TestCase
             ]))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
+                ->component('room-reservations/index')
                 ->has('rooms.data', 1)
                 ->where('rooms.data.0.id', $available->id)
                 ->where('rooms.data.0.building', 'CIVT')
@@ -112,6 +113,7 @@ class SearchAvailableRoomsTest extends TestCase
             ->get(route('room-reservations.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
+                ->component('room-reservations/index')
                 ->has('rooms.data', 0)
                 ->has('buildings'));
     }

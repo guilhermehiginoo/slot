@@ -35,6 +35,7 @@ class SlotController extends Controller
             ->get(['id', 'room_id', 'starts_at', 'ends_at'])
             ->map(fn (RoomReservation $reservation) => [
                 'id'        => $reservation->id,
+                'room_id'   => $reservation->room_id,
                 'room'      => "{$reservation->room->building} {$reservation->room->name}",
                 'starts_at' => $reservation->starts_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),
                 'ends_at'   => $reservation->ends_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),

@@ -104,15 +104,15 @@ Cenário: Cancelar horário mantém a reserva
 
 ## Critérios de aceite
 
-- [ ] Professores e monitores ativos buscam e reservam; aluno comum recebe 403.
-- [ ] Busca filtra sala ativa, prédio, capacidade e sobreposição de reservas.
-- [ ] Reserva valida intervalo, sala ativa e conflitos sob controle de concorrência.
-- [ ] Autor cancela preservando histórico; usuário diferente recebe 403; horário ativo vinculado bloqueia cancelamento.
-- [ ] Página de sala mostra agenda semanal, navegação de semanas e nome do responsável sem e-mail.
-- [ ] Lista administrativa de salas contém acesso ao detalhe semanal.
-- [ ] Horário de monitoria pode usar reserva própria que cobre integralmente o período; recorrência fica incompatível com reserva.
-- [ ] Cancelamento de horário não cancela a reserva.
-- [ ] Testes de feature cobrem cada cenário, incluindo sobreposição, adjacência e acesso.
+- [x] Professores e monitores ativos buscam e reservam; aluno comum recebe 403.
+- [x] Busca filtra sala ativa, prédio, capacidade e sobreposição de reservas.
+- [x] Reserva valida intervalo, sala ativa e conflitos sob controle de concorrência.
+- [x] Autor cancela preservando histórico; usuário diferente recebe 403; horário ativo vinculado bloqueia cancelamento.
+- [x] Página de sala mostra agenda semanal, navegação de semanas e nome do responsável sem e-mail.
+- [x] Lista administrativa de salas contém acesso ao detalhe semanal.
+- [x] Horário de monitoria pode usar reserva própria que cobre integralmente o período; recorrência fica incompatível com reserva.
+- [x] Cancelamento de horário não cancela a reserva.
+- [x] Testes de feature cobrem cada cenário, incluindo sobreposição, adjacência e acesso.
 - [ ] Páginas de busca, sala e monitoria são utilizáveis em 375px.
 
 ## Fora do escopo

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import SlotController from '@/actions/App/Http/Controllers/Monitoring/SlotController';
 import { SlotForm } from '@/components/monitoring/slot-form';
 import type { MonitorSlot, SlotGroup } from '@/components/monitoring/slot-form';
+import type { RoomReservationOption } from '@/types';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,9 +26,11 @@ function dateLabel(value: string) {
 export default function SlotsIndex({
     groups,
     slots,
+    reservations,
 }: {
     groups: SlotGroup[];
     slots: Paginated<MonitorSlot>;
+    reservations: RoomReservationOption[];
 }) {
     const [editing, setEditing] = useState<MonitorSlot | null>(null);
     const [formOpen, setFormOpen] = useState(false);
@@ -168,6 +171,7 @@ export default function SlotsIndex({
                     {formOpen && (
                         <SlotForm
                             groups={groups}
+                            reservations={reservations}
                             slot={editing}
                             onClose={() => setFormOpen(false)}
                         />

@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import type { RoomReservationOption } from '@/types';
 
 export type SlotGroup = { id: number; label: string };
 
@@ -17,6 +18,7 @@ export type MonitorSlot = {
     starts_at: string;
     ends_at: string;
     location: string;
+    room_reservation_id: number | null;
     capacity: number;
     cancelled: boolean;
     editable: boolean;
@@ -31,10 +33,12 @@ const fields = [
 
 export function SlotForm({
     groups,
+    reservations,
     slot,
     onClose,
 }: {
     groups: SlotGroup[];
+    reservations: RoomReservationOption[];
     slot: MonitorSlot | null;
     onClose: () => void;
 }) {
@@ -43,17 +47,62 @@ export function SlotForm({
         starts_at: slot?.starts_at ?? '',
         ends_at: slot?.ends_at ?? '',
         location: slot?.location ?? '',
+        room_reservation_id: slot?.room_reservation_id?.toString() ?? '',
         capacity: slot ? String(slot.capacity) : '1',
         repeat: false,
         weeks: '2',
     });
 
+    const selectedReservation = reservations.find(
+        (reservation) =>
+            reservation.id.toString() === form.data.room_reservation_id,
+    );
+    const eligibleReservations = reservations.filter(
+        (reservation) =>
+            reservation.starts_at <= form.data.starts_at &&
+            reservation.ends_at >= form.data.ends_at,
+    );
+
+    function updateDate(name: 'starts_at' | 'ends_at', value: string) {
+        const startsAt = name === 'starts_at' ? value : form.data.starts_at;
+        const endsAt = name === 'ends_at' ? value : form.data.ends_at;
+
+        form.setData(name, value);
+
+        if (
+            selectedReservation &&
+            (!startsAt ||
+                !endsAt ||
+                selectedReservation.starts_at > startsAt ||
+                selectedReservation.ends_at < endsAt)
+        ) {
+            form.setData('room_reservation_id', '');
+            form.setData('location', '');
+        }
+    }
+
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        const { starts_at, ends_at, location, capacity, repeat, weeks } =
-            form.data;
-        const data = { starts_at, ends_at, location, capacity };
+        const {
+            starts_at,
+            ends_at,
+            location,
+            capacity,
+            repeat,
+            weeks,
+            room_reservation_id,
+        } = form.data;
+        const data = {
+            starts_at,
+            ends_at,
+            location: selectedReservation?.room ?? location,
+            room_id: selectedReservation?.room_id ?? null,
+            room_reservation_id: room_reservation_id
+                ? Number(room_reservation_id)
+                : null,
+            capacity,
+        };
 
         form.transform(() => (slot || !repeat ? data : { ...data, weeks }));
         form.submit(
@@ -97,7 +146,9 @@ export function SlotForm({
                             type={type}
                             value={form.data[name]}
                             onChange={(event) =>
-                                form.setData(name, event.target.value)
+                                name === 'starts_at' || name === 'ends_at'
+                                    ? updateDate(name, event.target.value)
+                                    : form.setData(name, event.target.value)
                             }
                             min={type === 'number' ? 1 : undefined}
                             maxLength={type === 'text' ? 255 : undefined}
@@ -106,6 +157,10 @@ export function SlotForm({
                                 form.errors[name] ? `${name}-error` : undefined
                             }
                             className="h-11 min-w-0"
+                            readOnly={
+                                name === 'location' &&
+                                selectedReservation !== undefined
+                            }
                             required
                         />
                         <InputError
@@ -115,12 +170,54 @@ export function SlotForm({
                     </div>
                 ))}
             </div>
+            <div className="space-y-2">
+                <Label htmlFor="slot-room-reservation">
+                    Reserva de sala (opcional)
+                </Label>
+                <select
+                    id="slot-room-reservation"
+                    value={form.data.room_reservation_id}
+                    onChange={(event) => {
+                        const reservationId = event.target.value;
+                        const reservation = eligibleReservations.find(
+                            (option) => option.id.toString() === reservationId,
+                        );
+
+                        form.setData('room_reservation_id', reservationId);
+                        form.setData('location', reservation?.room ?? '');
+                        if (reservationId) {
+                            form.setData('repeat', false);
+                        }
+                    }}
+                    aria-invalid={Boolean(form.errors.room_reservation_id)}
+                    aria-describedby={
+                        form.errors.room_reservation_id
+                            ? 'room-reservation-error'
+                            : undefined
+                    }
+                    className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                    <option value="">
+                        Sem reserva · informar local abaixo
+                    </option>
+                    {eligibleReservations.map((reservation) => (
+                        <option key={reservation.id} value={reservation.id}>
+                            {reservation.room} · {reservation.starts_at}
+                        </option>
+                    ))}
+                </select>
+                <InputError
+                    id="room-reservation-error"
+                    message={form.errors.room_reservation_id}
+                />
+            </div>
             {!slot && (
                 <div className="space-y-3">
                     <div className="flex min-h-11 items-center gap-2">
                         <Checkbox
                             id="slot-repeat"
                             checked={form.data.repeat}
+                            disabled={form.data.room_reservation_id !== ''}
                             onCheckedChange={(checked) =>
                                 form.setData('repeat', checked === true)
                             }
@@ -129,6 +226,12 @@ export function SlotForm({
                             Repetir semanalmente
                         </Label>
                     </div>
+                    {form.data.room_reservation_id && (
+                        <p className="text-sm text-muted-foreground">
+                            Uma reserva cobre um único horário. Remova a reserva
+                            para repetir semanalmente.
+                        </p>
+                    )}
                     {form.data.repeat && (
                         <div className="space-y-2">
                             <Label htmlFor="slot-weeks">Total de semanas</Label>

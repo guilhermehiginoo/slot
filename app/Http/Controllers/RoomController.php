@@ -29,12 +29,14 @@ class RoomController extends Controller
             ->orderBy('starts_at')
             ->get()
             ->map(fn (RoomReservation $reservation) => [
-                'id'          => $reservation->id,
-                'starts_at'   => $reservation->starts_at->setTimezone('America/Fortaleza')->format('Y-m-d\TH:i'),
-                'ends_at'     => $reservation->ends_at->setTimezone('America/Fortaleza')->format('Y-m-d\TH:i'),
-                'purpose'     => $reservation->purpose,
-                'responsible' => $reservation->user->name,
-                'can_cancel'  => $reservation->user_id === $request->user()->id && !$reservation->has_active_slot,
+                'id'              => $reservation->id,
+                'starts_at'       => $reservation->starts_at->setTimezone('America/Fortaleza')->format('Y-m-d\TH:i'),
+                'ends_at'         => $reservation->ends_at->setTimezone('America/Fortaleza')->format('Y-m-d\TH:i'),
+                'purpose'         => $reservation->purpose,
+                'responsible'     => $reservation->user->name,
+                'is_owner'        => $reservation->user_id === $request->user()->id,
+                'has_active_slot' => $reservation->has_active_slot,
+                'can_cancel'      => $reservation->user_id === $request->user()->id && !$reservation->has_active_slot,
             ]);
 
         return Inertia::render('rooms/show', [

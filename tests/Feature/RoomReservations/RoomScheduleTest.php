@@ -35,6 +35,7 @@ class RoomScheduleTest extends TestCase
             ->get(route('rooms.show', ['room' => $room, 'week' => '2026-12-07']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
+                ->component('rooms/show')
                 ->where('week.start', '2026-12-07')
                 ->where('week.previous', '2026-11-30')
                 ->where('week.next', '2026-12-14')
@@ -43,6 +44,7 @@ class RoomScheduleTest extends TestCase
                 ->where('reservations.0.starts_at', '2026-12-08T14:00')
                 ->where('reservations.0.ends_at', '2026-12-08T15:00')
                 ->where('reservations.0.responsible', 'Joana Silva')
+                ->where('reservations.0.is_owner', false)
                 ->missing('reservations.0.email'));
     }
 
@@ -68,6 +70,7 @@ class RoomScheduleTest extends TestCase
             ->get(route('rooms.show', ['room' => $room, 'week' => '2026-12-07']))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
+                ->component('rooms/show')
                 ->has('reservations', 1)
                 ->where('week.start', '2026-12-07'));
     }

@@ -27,23 +27,24 @@
 ## Agenda semanal e integração SLOT-11
 
 - [x] Escrever testes da agenda na semana selecionada, mudança de semana e payload sem e-mail.
-- [ ] Implementar página autenticada de detalhe da sala, dados semanais no fuso de Fortaleza e link na listagem SLOT-21.
+- [x] Implementar página autenticada de detalhe da sala, dados semanais no fuso de Fortaleza e link na listagem SLOT-21.
 - [x] Escrever testes de cobertura, propriedade, estado e recorrência na integração de horários.
 - [x] Integrar reserva própria a `SaveSlot` e `SaveSlotRequest`, sem acoplar `CancelSlot`.
 - [x] Formatar PHP, executar testes de integração e commit isolado da integração.
 
 ## Frontend
 
-- [ ] Implementar busca e reserva responsivas com filtros de período, capacidade e prédio.
-- [ ] Implementar agenda responsiva com navegação semanal e cancelamento pelo autor.
-- [ ] Adicionar seleção de reserva ao formulário de horário; impedir repetição com reserva selecionada.
-- [ ] Conferir acessibilidade, estados vazios e layout em 375px; gerar Wayfinder.
-- [ ] Executar build e checagem de tipos e commit isolado do frontend.
+- [x] Implementar busca e reserva responsivas com filtros de período, capacidade e prédio.
+- [x] Implementar agenda responsiva com navegação semanal e cancelamento pelo autor.
+- [x] Adicionar seleção de reserva ao formulário de horário; impedir repetição com reserva selecionada.
+- [x] Conferir acessibilidade, estados vazios e layout mobile-first; gerar Wayfinder.
+- [ ] Validar visualmente em 375px; `http://slot.test` recusou conexão nesta sessão.
+- [x] Executar build e checagem de tipos.
 
 ## Cobertura e validação final
 
-- [ ] Completar testes de feature para todos os cenários e critérios de aceite.
-- [ ] Executar `php vendor/laravel/pint/builds/pint --format=txt`.
-- [ ] Executar `npm run build`.
-- [ ] Executar `php artisan test`.
-- [ ] Executar verificações de CI e commit isolado dos testes finais.
+- [x] Completar testes de feature para todos os cenários e critérios de aceite.
+- [x] Executar `php vendor/laravel/pint/builds/pint --format=txt`.
+- [x] Executar `npm run build`.
+- [x] Executar `php artisan test`.
+- [x] Executar `composer ci:check` antes do commit final.
