@@ -8,11 +8,11 @@
 
 ## Banco e models
 
-- [ ] Escrever testes de relações e persistência de reservas.
-- [ ] Criar migration `room_reservations` com índices de conflito e agenda.
-- [ ] Adicionar `room_reservation_id` nullable a `slots`.
-- [ ] Criar `RoomReservation` com casts UTC, relações, factory e relações inversas em `Room`, `User` e `Slot`.
-- [ ] Formatar PHP, validar migrações e commit isolado de banco/models.
+- [x] Escrever testes de relações e persistência de reservas.
+- [x] Criar migration `room_reservations` com índices de conflito e agenda.
+- [x] Adicionar `room_reservation_id` nullable a `slots`.
+- [x] Criar `RoomReservation` com casts UTC, relações, factory e relações inversas em `Room`, `User` e `Slot`.
+- [x] Formatar PHP, validar migrações e commit isolado de banco/models.
 
 ## Busca, reserva, cancelamento e concorrência
 
