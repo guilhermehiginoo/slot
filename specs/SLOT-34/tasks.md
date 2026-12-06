@@ -1,6 +1,6 @@
 # Tasks · SLOT-34
 
-- [ ] T1 · Extrair da SLOT-33 a gravação do recibo e da avaliação para `RecordMonitorReview`, sem mudar o comportamento
+- [x] T1 · Extrair da SLOT-33 a gravação do recibo e da avaliação para `RecordMonitorReview`, sem mudar o comportamento
     - Teste: `tests/Feature/Monitoring/SubmitMonitorReviewTest` continua verde (refatoração)
     - Arquivos: `app/Actions/Monitoring/RecordMonitorReview.php`, `app/Actions/Monitoring/CreateMonitorReview.php`
 - [ ] T2 · O aluno avalia pela conversa o monitor que respondeu no mês, escolhendo uma turma dele, com o recibo mensal compartilhado

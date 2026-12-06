@@ -2,13 +2,16 @@
 
 namespace App\Actions\Monitoring;
 
-use App\Models\{Booking, ClassMonitor, MonitorReview, Slot, User};
-use Carbon\CarbonImmutable;
+use App\Models\{Booking, ClassMonitor, MonitorReview, User};
 use Illuminate\Support\Facades\{DB, Gate};
 use Illuminate\Validation\ValidationException;
 
 class CreateMonitorReview
 {
+    public function __construct(private RecordMonitorReview $recordMonitorReview)
+    {
+    }
+
     /**
      * @throws ValidationException
      */
@@ -24,32 +27,8 @@ class CreateMonitorReview
                 ->where('class_group_id', $slot->class_group_id)
                 ->where('user_id', $slot->monitor_id)
                 ->firstOrFail();
-            $month = CarbonImmutable::now(Slot::TIMEZONE)->format('Y-m');
 
-            $hasReceipt = DB::table('monitor_review_receipts')
-                ->where('user_id', $student->id)
-                ->where('class_monitor_id', $classMonitor->id)
-                ->where('month', $month)
-                ->exists();
-
-            if ($hasReceipt) {
-                throw ValidationException::withMessages([
-                    'rating' => 'Você já avaliou esta monitoria este mês',
-                ]);
-            }
-
-            DB::table('monitor_review_receipts')->insert([
-                'user_id'          => $student->id,
-                'class_monitor_id' => $classMonitor->id,
-                'month'            => $month,
-            ]);
-
-            return MonitorReview::query()->create([
-                'class_monitor_id' => $classMonitor->id,
-                'month'            => $month,
-                'rating'           => $rating,
-                'comment'          => $comment,
-            ]);
+            return $this->recordMonitorReview->handle($student, $classMonitor, $rating, $comment);
         }, attempts: 3);
     }
 }
