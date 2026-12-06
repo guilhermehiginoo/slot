@@ -18,6 +18,41 @@ class PortugueseValidationTest extends TestCase
         return ['pt_BR' => ['pt_BR'], 'ambiente legado en' => ['en']];
     }
 
+    #[TestDox('Cenário: Interface em português identifica seu idioma para leitura assistiva')]
+    public function test_document_language_is_portuguese_for_legacy_environment(): void
+    {
+        app()->setLocale('en');
+
+        $this->get(route('login'))->assertSee('<html lang="pt-BR"', false);
+    }
+
+    #[DataProvider('locales')]
+    #[TestDox('Cenário: Confirmação de perfil em português')]
+    public function test_profile_confirmation_is_portuguese(string $locale): void
+    {
+        app()->setLocale($locale);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch(route('profile.update'), [
+            'name'  => 'Aluno de teste',
+            'email' => $user->email,
+        ])->assertInertiaFlash('toast.message', 'Perfil atualizado.');
+    }
+
+    #[DataProvider('locales')]
+    #[TestDox('Cenário: Confirmação de senha em português')]
+    public function test_password_confirmation_is_portuguese(string $locale): void
+    {
+        app()->setLocale($locale);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->put(route('user-password.update'), [
+            'current_password'      => 'password',
+            'password'              => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])->assertInertiaFlash('toast.message', 'Senha atualizada.');
+    }
+
     #[DataProvider('locales')]
     #[TestDox('Cenário: Validação compreensível nas credenciais inválidas')]
     public function test_invalid_credentials_are_explained_in_portuguese(string $locale): void

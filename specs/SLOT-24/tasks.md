@@ -9,7 +9,7 @@
 - [x] T3 · Corrigir foco, diálogos e navegação móvel.
     - Teste primeiro: Escape perde foco no agendamento/admin e menu permanece aberto após navegar; Cenário: Fluxo por teclado.
     - Arquivos: `components/ui/dialog.tsx`, `components/nav-main.tsx`, `components/app-sidebar.tsx`, `components/password-input.tsx`.
-- [ ] T4 · Revisar textos visíveis e acessíveis.
+- [x] T4 · Revisar textos visíveis e acessíveis.
     - Teste primeiro: capturas e inspeção prévias mostram login, conta e Close em inglês.
     - Arquivos: `pages/auth/`, `pages/settings/`, `layouts/settings/`, componentes compartilhados.
 - [ ] T5 · Conferir desktop e 375 px e registrar pendências físicas.
