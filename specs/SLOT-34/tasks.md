@@ -9,6 +9,6 @@
 - [x] T3 · A conversa diz se mostra o botão e quais turmas oferecer
     - Teste: `tests/Feature/Monitoring/ConversationMonitorReviewTest` (props `reviewableClassGroups` com e sem o botão)
     - Arquivos: `app/Http/Controllers/ConversationController.php`
-- [ ] T4 · Botão "Avaliar monitor" e modal na conversa, conferidos em 375px
+- [x] T4 · Botão "Avaliar monitor" e modal na conversa, conferidos em 375px
     - Teste: `npm run types:check`, `npx vp check` e conferência no navegador
     - Arquivos: `resources/js/components/conversations/conversation-review-dialog.tsx`, `resources/js/pages/conversations/show.tsx`, `resources/js/types/conversations.ts`
