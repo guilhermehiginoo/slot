@@ -15,5 +15,7 @@
 - [ ] T5 · Conferir desktop e 375 px e registrar pendências físicas.
     - Testes: Cenários Tela pequena e conteúdo longo e Evidência de dispositivo real; repetir roteiro dos quatro papéis, foco e erros, executar CI e build.
     - Evidências: `outputs/sprint-4-2026-12-05/`; iPhone e Android físicos só recebem aceite após execução real.
+    - Navegador: amostra dos quatro papéis conferida em desktop/375 px em 06/12; correção do caminho Configurações no menu móvel da conta incluída. Ver `qa.md`.
+    - Pendente: Safari/iPhone e Chrome/Android físicos, com evidência por aparelho.
 
 As provas de interface usam o navegador; não substituir por testes PHP que leem o código-fonte React. T5 permanece pendente se faltar aparelho. A apresentação SLOT-26 fica adiada até o sistema concluído e validado.

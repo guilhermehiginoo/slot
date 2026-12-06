@@ -49,10 +49,10 @@ Cenário: Evidência de dispositivo real
 ## Critérios de aceite
 
 - [ ] Fluxos integrados testados em Android e iOS reais, com problemas corrigidos e evidências registradas.
-- [ ] Formulários exibem erros de servidor junto aos campos e com associação acessível.
-- [ ] Busca, agendamento e chat utilizáveis por teclado.
-- [ ] Textos visíveis e acessíveis revisados para consistência em português.
-- [ ] CI, build e inspeção manual em desktop/375 px aprovados; limitações de dispositivo documentadas.
+- [x] Formulários exibem erros de servidor junto aos campos e com associação acessível.
+- [x] Busca, agendamento e chat utilizáveis por teclado.
+- [x] Textos visíveis e acessíveis revisados para consistência em português.
+- [x] CI, build e inspeção manual em desktop/375 px aprovados; limitações de dispositivo documentadas.
 
 ## Fora do escopo
 
