@@ -2,6 +2,7 @@ import { useForm, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import RoomImportController from '@/actions/App/Http/Controllers/Admin/RoomImportController';
+import RoomImportPreviewController from '@/actions/App/Http/Controllers/Admin/RoomImportPreviewController';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -30,7 +31,7 @@ export function RoomImport() {
 
     const handlePreview = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        previewForm.submit(RoomImportController.preview(), {
+        previewForm.submit(RoomImportPreviewController.store(), {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => setPreviewed(true),
@@ -39,7 +40,7 @@ export function RoomImport() {
 
     const handleConfirm = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        confirmForm.submit(RoomImportController.confirm(), {
+        confirmForm.submit(RoomImportController.store(), {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => {

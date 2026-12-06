@@ -12,7 +12,7 @@ class RoomManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    #[TestDox('Cenário: Quem não é admin não acessa o catálogo')]
+    #[TestDox('Cenário: Quem não é admin não acessa')]
     public function test_only_admins_can_manage_rooms()
     {
         $this->get(route('admin.rooms.index'))->assertRedirect(route('login'));
