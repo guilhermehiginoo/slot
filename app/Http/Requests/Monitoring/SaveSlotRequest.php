@@ -35,6 +35,14 @@ class SaveSlotRequest extends FormRequest
                     ->where('is_active', true)
                     ->when($currentRoomId, fn (Builder $query, int $roomId) => $query->orWhere('id', $roomId))),
             ],
+            'room_reservation_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('room_reservations', 'id')
+                    ->where(fn (Builder $query) => $query
+                        ->where('user_id', $this->user()->id)
+                        ->whereNull('cancelled_at')),
+            ],
             'capacity' => ['required', 'integer', 'min:1', 'max:2147483647'],
             'weeks'    => $this->isMethod('post') ? ['sometimes', 'required', 'integer', 'min:1', 'max:52'] : ['prohibited'],
         ];

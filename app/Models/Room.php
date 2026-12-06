@@ -46,4 +46,10 @@ class Room extends Model
     {
         return $this->hasMany(Slot::class);
     }
+
+    /** @return HasMany<RoomReservation, $this> */
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(RoomReservation::class);
+    }
 }

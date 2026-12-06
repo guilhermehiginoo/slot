@@ -15,6 +15,7 @@ declare module '@inertiajs/core' {
             auth: Auth;
             sidebarOpen: boolean;
             canManageSlots: boolean;
+            canReserveRooms: boolean;
             canViewMonitorReviews: boolean;
             canViewAppointments: boolean;
             unreadMessages: number;

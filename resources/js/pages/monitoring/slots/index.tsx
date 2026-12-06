@@ -4,6 +4,7 @@ import { useState } from 'react';
 import SlotController from '@/actions/App/Http/Controllers/Monitoring/SlotController';
 import { SlotForm } from '@/components/monitoring/slot-form';
 import type { MonitorSlot, SlotGroup } from '@/components/monitoring/slot-form';
+import type { RoomReservationOption } from '@/types';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,10 +27,12 @@ export default function SlotsIndex({
     groups,
     slots,
     rooms,
+    reservations,
 }: {
     groups: SlotGroup[];
     slots: Paginated<MonitorSlot>;
     rooms: RoomOption[];
+    reservations: RoomReservationOption[];
 }) {
     const [editing, setEditing] = useState<MonitorSlot | null>(null);
     const [formOpen, setFormOpen] = useState(false);
@@ -183,6 +186,7 @@ export default function SlotsIndex({
                         <SlotForm
                             groups={groups}
                             rooms={rooms}
+                            reservations={reservations}
                             slot={editing}
                             onClose={() => setFormOpen(false)}
                         />

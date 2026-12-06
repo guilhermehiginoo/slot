@@ -116,6 +116,14 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * @return HasMany<RoomReservation, $this>
+     */
+    public function roomReservations(): HasMany
+    {
+        return $this->hasMany(RoomReservation::class);
+    }
+
+    /**
      * @param  Builder<User>  $query
      */
     #[Scope]
