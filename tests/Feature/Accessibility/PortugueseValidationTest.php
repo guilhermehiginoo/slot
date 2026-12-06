@@ -4,6 +4,7 @@ namespace Tests\Feature\Accessibility;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use PHPUnit\Framework\Attributes\{DataProvider, TestDox};
 use Tests\TestCase;
@@ -88,5 +89,19 @@ class PortugueseValidationTest extends TestCase
         $this->assertSame('O campo data de término deve ser posterior ao campo data de início.', $validator->errors()->first('ends_at'));
         $this->assertSame('O campo capacidade deve ser no mínimo 1.', $validator->errors()->first('capacity'));
         $this->assertSame('A confirmação do campo senha não confere.', $validator->errors()->first('password'));
+    }
+
+    #[DataProvider('locales')]
+    #[TestDox('Cenário: Validação compreensível nas salas e no arquivo de levantamento')]
+    public function test_room_and_import_errors_are_explained_in_portuguese(string $locale): void
+    {
+        app()->setLocale($locale);
+        $this->actingAs(User::factory()->admin()->create())->post(route('admin.rooms.store'), [
+            'building' => 'CIVT', 'name' => 'Sala QA', 'floor' => 'andar', 'capacity' => 40, 'type' => 'classroom',
+        ])->assertSessionHasErrors(['floor' => 'O campo andar deve ser um número inteiro.']);
+
+        $this->post(route('admin.rooms.import-preview'), [
+            'csv' => UploadedFile::fake()->create('levantamento.pdf', 1, 'application/pdf'),
+        ])->assertSessionHasErrors(['csv' => 'O campo arquivo CSV deve ser um arquivo do tipo: text/plain, text/csv, application/csv, application/vnd.ms-excel.']);
     }
 }

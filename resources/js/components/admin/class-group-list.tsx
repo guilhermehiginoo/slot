@@ -15,6 +15,16 @@ const professorNames = (classGroup: AdminClassGroup) =>
 const courseLabel = (classGroup: AdminClassGroup) =>
     `${classGroup.course.code} · ${classGroup.course.name}`;
 
+const roomLabel = (classGroup: AdminClassGroup) => {
+    if (!classGroup.room) {
+        return null;
+    }
+
+    return `${classGroup.room.building} ${classGroup.room.name}${
+        classGroup.room.is_active === false ? ' (inativa)' : ''
+    }`;
+};
+
 type Props = {
     classGroups: AdminClassGroup[];
     onEdit: (classGroup: AdminClassGroup) => void;
@@ -41,6 +51,8 @@ export function ClassGroupList({ classGroups, onEdit }: Props) {
                         <p className="text-sm">{professorNames(classGroup)}</p>
                         <p className="text-sm text-muted-foreground">
                             {classGroup.semester} · {classGroup.schedule}
+                            {roomLabel(classGroup) &&
+                                ` · ${roomLabel(classGroup)}`}
                         </p>
                         <Button
                             variant="outline"
@@ -66,6 +78,7 @@ export function ClassGroupList({ classGroups, onEdit }: Props) {
                                 Professores
                             </th>
                             <th className="px-4 py-3 font-medium">Horário</th>
+                            <th className="px-4 py-3 font-medium">Sala</th>
                             <th className="px-4 py-3 font-medium">Ações</th>
                         </tr>
                     </thead>
@@ -86,6 +99,9 @@ export function ClassGroupList({ classGroups, onEdit }: Props) {
                                 </td>
                                 <td className="px-4 py-4">
                                     {classGroup.schedule}
+                                </td>
+                                <td className="px-4 py-4">
+                                    {roomLabel(classGroup) ?? '—'}
                                 </td>
                                 <td className="px-4 py-4">
                                     <Button

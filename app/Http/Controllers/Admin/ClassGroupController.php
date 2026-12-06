@@ -6,7 +6,7 @@ use App\Actions\Admin\{CreateClassGroup, UpdateClassGroup};
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveClassGroupRequest;
-use App\Models\{ClassGroup, Course, User};
+use App\Models\{ClassGroup, Course, Room, User};
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\Support\Facades\Gate;
@@ -23,9 +23,10 @@ class ClassGroupController extends Controller
         $semester        = $request->string('semester')->trim()->value() ?: $currentSemester;
 
         $classGroups = ClassGroup::query()
-            ->select(['id', 'course_id', 'semester', 'number', 'schedule'])
+            ->select(['id', 'course_id', 'room_id', 'semester', 'number', 'schedule'])
             ->with([
                 'course:id,code,name',
+                'room:id,building,name,is_active',
                 'professors' => fn (BelongsToMany $query) => $query->select(['users.id', 'users.name'])->orderBy('users.name'),
             ])
             ->where('semester', $semester)
@@ -40,6 +41,7 @@ class ClassGroupController extends Controller
                 'number'     => $classGroup->number,
                 'schedule'   => $classGroup->schedule,
                 'course'     => $classGroup->course->only(['id', 'code', 'name']),
+                'room'       => $classGroup->room?->only(['id', 'building', 'name', 'is_active']),
                 'professors' => $classGroup->professors->map->only(['id', 'name'])->all(),
             ]);
 
@@ -50,6 +52,7 @@ class ClassGroupController extends Controller
             'hasClassGroups'  => ClassGroup::query()->exists(),
             'courses'         => Course::query()->select(['id', 'code', 'name'])->active()->orderBy('code')->get(),
             'professors'      => User::query()->select(['id', 'name'])->where('role', Role::Professor)->orderBy('name')->get(),
+            'rooms'           => Room::query()->select(['id', 'building', 'name'])->where('is_active', true)->orderBy('building')->orderBy('name')->get(),
             'semesters'       => ClassGroup::query()->distinct()->pluck('semester')
                 ->push($currentSemester, $semester)->unique()->sortDesc()->values(),
         ]);

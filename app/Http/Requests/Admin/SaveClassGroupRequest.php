@@ -68,6 +68,13 @@ class SaveClassGroupRequest extends FormRequest
                 Rule::exists('users', 'id')->where('role', Role::Professor->value),
             ],
             'schedule' => ['required', 'string', 'max:50'],
+            'room_id'  => [
+                'nullable',
+                'integer',
+                Rule::exists('rooms', 'id')->where(fn (Builder $query) => $query
+                    ->where('is_active', true)
+                    ->when($this->editedClassGroup()?->room_id, fn (Builder $query, int $roomId) => $query->orWhere('id', $roomId))),
+            ],
         ];
     }
 
