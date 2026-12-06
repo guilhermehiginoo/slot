@@ -1,6 +1,6 @@
 # Tasks · SLOT-38
 
-- [ ] T1 · Reproduzir o bug e recusar no servidor a edição de horário com agendamento ativo, mantendo a edição sem agendamentos
+- [x] T1 · Reproduzir o bug e recusar no servidor a edição de horário com agendamento ativo, mantendo a edição sem agendamentos
     - Teste: `tests/Feature/Monitoring/EditBookedSlotTest` (Cenários: Horário com agendamentos não pode ser editado; Data e local também ficam bloqueados; Horário só com agendamentos cancelados continua editável)
     - Arquivos: `app/Actions/Monitoring/SaveSlot.php`
 - [ ] T2 · "Meus horários" só oferece "Editar" sem agendamento e mostra "Com agendamentos", conferido em 375px
