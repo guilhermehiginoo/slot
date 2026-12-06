@@ -12,3 +12,6 @@
 - [x] T4 · Conferir integração, teclado e tela em 375 px.
     - Testes: CI e build; marcar, corrigir, recarregar e conferir o total do professor no navegador, preservando a lista futura e avaliações anônimas.
     - Arquivos: qa.md e critérios de aceite; evidências fora do repositório de produto.
+- [x] T5 · Integrar a base SLOT-24 atualizada com develop e revalidar a combinação.
+    - Conferir resolução dos seeds, rotas e navegação preservando salas, reservas e presenças; rodar build e CI, e abrir lista/turma em 375 px.
+    - Arquivos: conflitos da integração e qa.md, sem alterar as regras aprovadas de presença.

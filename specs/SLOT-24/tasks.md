@@ -18,4 +18,8 @@
     - Navegador: amostra dos quatro papéis conferida em desktop/375 px em 06/12; correção do caminho Configurações no menu móvel da conta incluída. Ver `qa.md`.
     - Pendente: Safari/iPhone e Chrome/Android físicos, com evidência por aparelho.
 
+- [x] T6 · Sincronizar a develop atualizada e conferir salas, reservas e dashboard.
+    - Teste primeiro: conferir os novos formulários e seus erros no navegador em 375 px; corrigir associações e alvos de toque que falharem, preservando as regras dos cards integrados.
+    - Arquivos: formulários de salas, reserva e horário, navegação e QA; integrar a develop antes da SLOT-28, conforme regra de PR empilhada.
+
 As provas de interface usam o navegador; não substituir por testes PHP que leem o código-fonte React. T5 permanece pendente se faltar aparelho. A apresentação SLOT-26 fica adiada até o sistema concluído e validado.

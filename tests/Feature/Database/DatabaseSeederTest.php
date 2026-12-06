@@ -3,8 +3,8 @@
 namespace Tests\Feature\Database;
 
 use App\Enums\{BookingStatus, MonitorApplicationStatus, Role};
-use App\Models\{Booking, ClassGroup, ClassMonitor, Conversation, Course, Message, MonitorApplication, MonitorInvitation, MonitorReview, Slot, User};
-use Database\Seeders\{BookingSeeder, ClassGroupSeeder, ConversationSeeder, CourseSeeder, MonitorReviewSeeder, MonitorSeeder, SlotSeeder};
+use App\Models\{Booking, ClassGroup, ClassMonitor, Conversation, Course, Message, MonitorApplication, MonitorInvitation, MonitorReview, Room, Slot, User};
+use Database\Seeders\{BookingSeeder, ClassGroupSeeder, ConversationSeeder, CourseSeeder, MonitorReviewSeeder, MonitorSeeder, RoomSeeder, SlotSeeder};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\TestDox;
@@ -38,6 +38,25 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame($slotCount, Slot::query()->count());
         $this->assertSame($bookingCount, Booking::query()->count());
         $this->assertSame(BookingStatus::NoShow, $marked->refresh()->status);
+    }
+
+    #[TestDox('Cenário: Seeder cria salas realistas')]
+    public function test_room_seeder_creates_realistic_rooms()
+    {
+        $this->seed(RoomSeeder::class);
+
+        $this->assertDatabaseHas('rooms', ['building' => 'CIVT', 'name' => 'A204', 'capacity' => 40]);
+        $this->assertDatabaseHas('rooms', ['building' => 'nPITI', 'name' => 'Sala 101', 'capacity' => 20]);
+        $this->assertSame(4, Room::count());
+    }
+
+    #[TestDox('Cenário: Seeder de salas é idempotente')]
+    public function test_running_room_seeder_twice_does_not_duplicate_rooms()
+    {
+        $this->seed(RoomSeeder::class);
+        $this->seed(RoomSeeder::class);
+
+        $this->assertSame(4, Room::count());
     }
 
     public function test_seeder_creates_the_users_of_each_role()
@@ -289,7 +308,7 @@ class DatabaseSeederTest extends TestCase
     #[TestDox('Cenário: Rodar o seed de novo')]
     public function test_running_the_whole_seeder_twice_does_not_fail_or_duplicate_anything()
     {
-        $tables = ['users', 'courses', 'class_groups', 'class_monitor', 'monitor_invitations', 'monitor_applications', 'slots', 'bookings', 'monitor_reviews', 'monitor_review_receipts'];
+        $tables = ['users', 'rooms', 'courses', 'class_groups', 'class_monitor', 'monitor_invitations', 'monitor_applications', 'slots', 'bookings', 'monitor_reviews', 'monitor_review_receipts', 'conversations', 'messages'];
 
         $this->seed();
         $counts = array_map(fn (string $table) => DB::table($table)->count(), $tables);

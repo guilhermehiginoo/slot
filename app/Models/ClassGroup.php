@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $course_id
+ * @property int|null $room_id
  * @property string $semester
  * @property string $number
  * @property string $schedule
@@ -19,7 +20,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read int|null $monitors_count
  */
-#[Fillable(['course_id', 'semester', 'number', 'schedule'])]
+#[Fillable(['course_id', 'room_id', 'semester', 'number', 'schedule'])]
 class ClassGroup extends Model
 {
     /** @use HasFactory<ClassGroupFactory> */
@@ -31,6 +32,12 @@ class ClassGroup extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    /** @return BelongsTo<Room, $this> */
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
     }
 
     /**

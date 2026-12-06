@@ -9,8 +9,10 @@ import UserController from '@/actions/App/Http/Controllers/Admin/UserController'
 import MonitorReviewController from '@/actions/App/Http/Controllers/Monitoring/MonitorReviewController';
 import AppointmentController from '@/actions/App/Http/Controllers/Monitoring/AppointmentController';
 import AttendanceController from '@/actions/App/Http/Controllers/Monitoring/AttendanceController';
+import RoomReservationController from '@/actions/App/Http/Controllers/RoomReservationController';
 import SlotController from '@/actions/App/Http/Controllers/Monitoring/SlotController';
 import ProfessorClassGroupController from '@/actions/App/Http/Controllers/Professor/ClassGroupController';
+import RoomController from '@/actions/App/Http/Controllers/Admin/RoomController';
 import { dashboard } from '@/routes';
 import type { NavItem, NavSpace } from '@/types';
 
@@ -34,6 +36,11 @@ const myBookings: NavItem = {
 const mySlots: NavItem = {
     title: 'Meus horários',
     href: SlotController.index(),
+};
+
+const reserveRoom: NavItem = {
+    title: 'Reservar sala',
+    href: RoomReservationController.index(),
 };
 
 const myReviews: NavItem = {
@@ -67,6 +74,7 @@ const spaces = {
                         href: AdminCourseController.index(),
                     },
                     { title: 'Turmas', href: ClassGroupController.index() },
+                    { title: 'Salas', href: RoomController.index() },
                 ],
             },
         ],
@@ -76,9 +84,11 @@ const spaces = {
             {
                 label: 'Espaço do professor',
                 items: [
+                    overview,
                     searchCourses,
                     searchPeople,
                     myBookings,
+                    reserveRoom,
                     {
                         title: 'Minhas turmas',
                         href: ProfessorClassGroupController.index(),
@@ -101,6 +111,7 @@ export function useNavSpace(): NavSpace {
     const {
         auth,
         canManageSlots,
+        canReserveRooms,
         canViewMonitorReviews,
         canViewAppointments,
         unreadMessages,
@@ -115,7 +126,12 @@ export function useNavSpace(): NavSpace {
         items: [...group.items, messages],
     }));
 
-    if (!canManageSlots && !canViewMonitorReviews && !canViewAppointments) {
+    if (
+        !canManageSlots &&
+        !canReserveRooms &&
+        !canViewMonitorReviews &&
+        !canViewAppointments
+    ) {
         return { groups };
     }
 
@@ -125,6 +141,7 @@ export function useNavSpace(): NavSpace {
             {
                 label: 'Espaço do monitor',
                 items: [
+                    ...(canReserveRooms ? [reserveRoom] : []),
                     ...(canManageSlots ? [mySlots] : []),
                     ...(canViewAppointments
                         ? [myAppointments, myAttendance]

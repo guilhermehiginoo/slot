@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Monitoring;
 use App\Actions\Monitoring\{CancelSlot, SaveSlot};
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Monitoring\SaveSlotRequest;
-use App\Models\{ClassGroup, Slot};
+use App\Models\{ClassGroup, Room, RoomReservation, Slot};
 use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\Support\Facades\Gate;
 use Inertia\{Inertia, Response};
@@ -20,7 +20,26 @@ class SlotController extends Controller
         $groups  = $monitor->monitoredClassGroups()->with('course:id,code,name')
             ->orderBy('semester', 'desc')->orderBy('class_groups.id')->get();
         $slots = Slot::query()->where('monitor_id', $monitor->id)
-            ->with('classGroup.course:id,code,name')->orderByDesc('starts_at')->paginate(20);
+            ->with([
+                'classGroup.course:id,code,name',
+                'room:id,building,name,is_active',
+            ])
+            ->orderByDesc('starts_at')
+            ->paginate(20);
+        $reservations = RoomReservation::query()
+            ->active()
+            ->where('user_id', $monitor->id)
+            ->where('ends_at', '>', now()->utc())
+            ->with('room:id,building,name')
+            ->orderBy('starts_at')
+            ->get(['id', 'room_id', 'starts_at', 'ends_at'])
+            ->map(fn (RoomReservation $reservation) => [
+                'id'        => $reservation->id,
+                'room_id'   => $reservation->room_id,
+                'room'      => "{$reservation->room->building} {$reservation->room->name}",
+                'starts_at' => $reservation->starts_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),
+                'ends_at'   => $reservation->ends_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),
+            ]);
 
         return Inertia::render('monitoring/slots/index', [
             'groups' => $groups->map(fn (ClassGroup $group) => [
@@ -28,16 +47,20 @@ class SlotController extends Controller
                 'label' => "{$group->course->code} {$group->number} · {$group->semester}",
             ]),
             'slots' => $slots->through(fn (Slot $slot) => [
-                'id'        => $slot->id,
-                'group'     => "{$slot->classGroup->course->code} {$slot->classGroup->number}",
-                'group_id'  => $slot->class_group_id,
-                'starts_at' => $slot->starts_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),
-                'ends_at'   => $slot->ends_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),
-                'location'  => $slot->location,
-                'capacity'  => $slot->capacity,
-                'cancelled' => $slot->cancelled_at !== null,
-                'editable'  => $slot->cancelled_at === null && $groups->contains('id', $slot->class_group_id),
+                'id'                  => $slot->id,
+                'group'               => "{$slot->classGroup->course->code} {$slot->classGroup->number}",
+                'group_id'            => $slot->class_group_id,
+                'starts_at'           => $slot->starts_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),
+                'ends_at'             => $slot->ends_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),
+                'location'            => $slot->location,
+                'room'                => $slot->room?->only(['id', 'building', 'name', 'is_active']),
+                'room_reservation_id' => $slot->room_reservation_id,
+                'capacity'            => $slot->capacity,
+                'cancelled'           => $slot->cancelled_at !== null,
+                'editable'            => $slot->cancelled_at === null && $groups->contains('id', $slot->class_group_id),
             ]),
+            'reservations' => $reservations,
+            'rooms'        => Room::query()->select(['id', 'building', 'name'])->where('is_active', true)->orderBy('building')->orderBy('name')->get(),
         ]);
     }
 

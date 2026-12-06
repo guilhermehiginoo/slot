@@ -32,4 +32,12 @@ Capturas locais em outputs/sprint-4-2026-12-06/previews: presencas-375.jpg, tota
 - Esta é a validação de implementação, não uma revisão independente. Revisão formal por outra pessoa, publicação dos PRs e CI do GitHub ainda pendentes.
 - A SLOT-24 mantém pendentes iPhone/Safari, Android/Chrome e leitores de tela em dispositivos físicos. Viewport de navegador não substitui esses testes.
 - Herd/Insights indisponíveis por bloqueio do PHP no Device Guard. Nenhuma proteção desativada. Relações passaram com modo estrito; a contagem usa uma subquery agregada, sem consultas dentro de loops. Não foi feita medição de carga em produção.
-- Nenhum card declarado concluído, PR publicado ou merge realizado nesta execução. A apresentação SLOT-26 continua adiada conforme orientação de Marcos.
+- Nenhum card declarado concluído, PR publicado ou merge remoto realizado nesta execução. A apresentação SLOT-26 continua adiada conforme orientação de Marcos.
+
+## Sincronização com salas, reservas e dashboard
+
+A SLOT-24 foi sincronizada com develop 2be4cec no commit local ae62489, com 316 testes aprovados. Essa base foi trazida para a SLOT-28. Os quatro conflitos em rotas, navegação, DatabaseSeeder e seus testes foram conciliados preservando salas/reservas e presenças, inclusive os testes de idempotência de ambos e os 13 agendamentos de demonstração.
+
+Build da combinação aprovado. Após recarregar os assets no navegador, Reservar sala e Presenças aparecem juntos no menu; a navegação móvel fecha o menu e abre a lista em 375 px, com controles de 44 px e marcações persistidas. A turma do professor mantém João com uma presença e Marina com zero em 375 px, sem transbordamento nas amostras. Não houve merge remoto; a integração descrita aqui é local nas branches de trabalho.
+
+CI final da combinação aprovado: 334 testes, 3 ignorados e 2.690 asserções. Os números de 287 testes acima documentam a execução antes de atualizar a base. Revisão independente e publicação permanecem pendentes.

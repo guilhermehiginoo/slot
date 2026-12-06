@@ -2,7 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\{Booking, Message, MonitorReview, Slot};
+use App\Models\{Booking, Message, MonitorReview, RoomReservation, Slot};
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -45,6 +45,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'canViewMonitorReviews' => fn () => $request->user()?->can('viewAny', MonitorReview::class) ?? false,
             'canManageSlots'        => fn () => $request->user()?->can('viewAny', Slot::class) ?? false,
+            'canReserveRooms'       => fn () => $request->user()?->can('search', RoomReservation::class) ?? false,
             'canViewAppointments'   => fn () => $request->user()?->can('viewUpcoming', Booking::class) ?? false,
             'unreadMessages'        => fn () => $request->user() ? Message::query()
                 ->unreadFor($request->user())

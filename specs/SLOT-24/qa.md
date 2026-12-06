@@ -34,3 +34,18 @@ Não houve transbordamento horizontal nas amostras inspecionadas de 375 px. Isso
 - Revisão formal por outra pessoa e publicação de PR continuam pendentes. Não declarar SLOT-24 concluída enquanto o aceite físico faltar.
 
 O Herd permaneceu bloqueado pelo Device Guard; nenhuma proteção foi desativada. O servidor de QA é acessível apenas em 127.0.0.1:8765 e não pode ser aberto diretamente no iPhone.
+
+## Integração da develop atualizada
+
+Em 06/12 a develop avançou para 2be4cec, integrando salas, reservas e dashboard (SLOT-21, SLOT-22 e SLOT-27). O merge local nesta branch base entrou sem conflitos; a integração será trazida em seguida para a SLOT-28. O build atualizado passou.
+
+- Antes da correção, sala duplicada exibia mensagem sem aria-invalid/aria-describedby no campo e o seletor de tipo media 36 px. Após correção, o campo recebeu aria-invalid=true e room-name-error, com seletor de 44 px; duplicidade continuou rejeitada, sem criar sala.
+- Busca de salas em 375 px rejeitou período inválido em português, com role=alert e search-ends-error associado ao término. Documento de 360 px, sem transbordamento.
+- Formulário de horário em 375 px manteve a rejeição do término anterior ao início, com ends_at-error associado; os novos seletores de sala e reserva mediram 44 px. Nenhum horário inválido foi criado.
+- Dashboard administrativo conferido em 375 px com os quatro atalhos de cadastro; documento de 375 px sem transbordamento. Dashboard do monitor manteve busca, mensagens e atendimentos.
+- Dois casos HTTP novos (pt_BR/en legado) reproduziram floor sem tradução e MIME de CSV em inglês; passaram após tradução de campo e regra. Arquivo inválido testado apenas no banco em memória; nenhum levantamento real enviado ou importado no navegador.
+- Associações de erro acrescentadas também aos campos novos de sala da turma e à importação/confirmação CSV. A interação completa de importação pelo navegador não foi executada; não declarar esse fluxo integralmente homologado.
+
+Evidências adicionais: sala-erro-associado-375.jpg e reserva-periodo-375.jpg em outputs/sprint-4-2026-12-06/previews. Testes físicos e revisão independente continuam pendentes.
+
+CI da integração aprovado: 316 testes, 3 ignorados e 2.408 asserções. Este é o resultado atual da SLOT-24 sobre a develop 2be4cec; os resultados de 269 testes acima documentam a execução anterior à integração.

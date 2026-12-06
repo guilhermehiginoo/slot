@@ -31,3 +31,7 @@ O projeto não possui runner de testes de componentes. As provas de foco, tamanh
 - Dialog sem Trigger precisa preservar o elemento ativo ao abrir, sem interferir no perfil que já retorna foco corretamente.
 - Tradução não altera chaves de validação nem mensagens de negócio.
 - R7: iPhone e Android reais continuam necessários; Herd bloqueado e QA em Docker não equivalem a validação física.
+
+## Integração em 06/12
+
+A develop avançou para 2be4cec com salas (SLOT-21), reservas (SLOT-22) e dashboard (SLOT-27). Integrar primeiro nesta branch base e depois na SLOT-28. Conferir os formulários recém-integrados em 375 px antes de corrigir erros sem associação ou alvos menores que 44 px, preservando regras de reserva, notificações e permissões. Reexecutar build e CI antes de salvar a integração. Validação física permanece pendente.
