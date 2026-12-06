@@ -9,6 +9,6 @@
 - [x] T3 · Exibir os totais por monitor na turma do professor.
     - Teste primeiro: AttendanceTotalsTest para isolamento, zero, correção, cancelamento e acesso negado.
     - Arquivos: ClassMonitor, Professor/ClassGroupController, tipo ClassMonitor e página da turma.
-- [ ] T4 · Conferir integração, teclado e tela em 375 px.
+- [x] T4 · Conferir integração, teclado e tela em 375 px.
     - Testes: CI e build; marcar, corrigir, recarregar e conferir o total do professor no navegador, preservando a lista futura e avaliações anônimas.
     - Arquivos: qa.md e critérios de aceite; evidências fora do repositório de produto.

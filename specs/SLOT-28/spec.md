@@ -52,9 +52,11 @@ Cenário: Preservar a avaliação antes da marcação
 
 ## Aceite
 
-- [ ] Monitor marca cada agendamento após o término como attended ou no_show.
-- [ ] Professor vê o total de presenças por monitor na página da turma (SLOT-9).
-- [ ] Estado persiste, controles funcionam em 375 px e testes de autorização/isolamento passam.
+- [x] Monitor marca cada agendamento após o término como attended ou no_show.
+- [x] Professor vê o total de presenças por monitor na página da turma (SLOT-9).
+- [x] Estado persiste, controles funcionam em 375 px e testes de autorização/isolamento passam.
+
+Implementação validada conforme qa.md em 06/12/2026. Revisão independente, publicação e integração ainda pendentes; estas marcações não representam conclusão do card no Jira.
 
 ## Fora do escopo
 
