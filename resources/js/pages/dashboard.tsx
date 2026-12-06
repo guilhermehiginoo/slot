@@ -1,8 +1,10 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import AdminClassGroupController from '@/actions/App/Http/Controllers/Admin/ClassGroupController';
 import AdminCourseController from '@/actions/App/Http/Controllers/Admin/CourseController';
+import RoomController from '@/actions/App/Http/Controllers/Admin/RoomController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import BookingController from '@/actions/App/Http/Controllers/BookingController';
+import ConversationController from '@/actions/App/Http/Controllers/ConversationController';
 import CourseController from '@/actions/App/Http/Controllers/CourseController';
 import AppointmentController from '@/actions/App/Http/Controllers/Monitoring/AppointmentController';
 import ClassGroupController from '@/actions/App/Http/Controllers/Professor/ClassGroupController';
@@ -23,7 +25,12 @@ type Props = {
     taughtClasses:
         | { id: number; number: string; course: string; pending: number }[]
         | null;
-    adminTotals: { users: number; courses: number; classes: number } | null;
+    adminTotals: {
+        users: number;
+        courses: number;
+        classes: number;
+        rooms: number;
+    } | null;
 };
 
 export default function Dashboard({
@@ -33,6 +40,8 @@ export default function Dashboard({
     taughtClasses,
     adminTotals,
 }: Props) {
+    const { unreadMessages } = usePage().props;
+
     return (
         <>
             <Head title="Visão geral" />
@@ -66,6 +75,21 @@ export default function Dashboard({
                                     Buscar
                                 </Button>
                             </Form>
+                        </DashboardSection>
+                        <DashboardSection
+                            title="Mensagens"
+                            action={{
+                                title: 'Abrir mensagens',
+                                href: ConversationController.index(),
+                            }}
+                        >
+                            <p className="text-sm text-muted-foreground">
+                                {unreadMessages === 0
+                                    ? 'Você não tem mensagens não lidas.'
+                                    : unreadMessages === 1
+                                      ? '1 mensagem não lida'
+                                      : `${unreadMessages} mensagens não lidas`}
+                            </p>
                         </DashboardSection>
                         <Upcoming
                             bookings={upcomingBookings}
@@ -137,7 +161,7 @@ export default function Dashboard({
                 )}
                 {adminTotals !== null && (
                     <DashboardSection title="Cadastros">
-                        <ul className="grid gap-3 sm:grid-cols-3">
+                        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                             {[
                                 {
                                     label: 'Usuários',
@@ -153,6 +177,11 @@ export default function Dashboard({
                                     label: 'Turmas',
                                     total: adminTotals.classes,
                                     href: AdminClassGroupController.index(),
+                                },
+                                {
+                                    label: 'Salas',
+                                    total: adminTotals.rooms,
+                                    href: RoomController.index(),
                                 },
                             ].map(({ label, total, href }) => (
                                 <li key={label}>

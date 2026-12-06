@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\{BookingStatus, Role};
-use App\Models\{Booking, ClassGroup, Course, MonitorInvitation, Slot, User};
+use App\Models\{Booking, ClassGroup, Course, MonitorInvitation, Room, Slot, User};
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\{Inertia, Response};
@@ -45,6 +45,7 @@ class DashboardController extends Controller
                 'users'   => User::query()->count(),
                 'courses' => Course::query()->count(),
                 'classes' => ClassGroup::query()->count(),
+                'rooms'   => Room::query()->count(),
             ] : null,
         ]);
     }

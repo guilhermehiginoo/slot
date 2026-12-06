@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\{Booking, ClassGroup, Course, MonitorApplication, Slot, User};
+use App\Models\{Booking, ClassGroup, Conversation, Course, Message, MonitorApplication, Room, Slot, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -51,7 +51,12 @@ class DashboardTest extends TestCase
         $unlinked    = Slot::factory()->for($student, 'monitor')->create();
         Booking::factory()->for($unlinked)->create();
 
+        $conversation = Conversation::factory()->between($student, $professor)->create();
+        Message::factory()->for($conversation)->for($professor, 'sender')->create();
+        Message::factory()->for($conversation)->for($student, 'sender')->create();
+
         $this->actingAs($student)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
+            ->where('unreadMessages', 1)
             ->has('upcomingBookings', 1)
             ->where('upcomingBookings.0.id', $own->id)
             ->has('upcomingAppointments', 1)
@@ -83,9 +88,11 @@ class DashboardTest extends TestCase
         $admin  = User::factory()->admin()->create();
         $course = Course::factory()->create();
         ClassGroup::factory()->for($course)->create();
+        Room::factory()->create();
+        Room::factory()->create(['is_active' => false]);
 
         $this->actingAs($admin)->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
-            ->where('adminTotals', ['users' => 1, 'courses' => 1, 'classes' => 1])
+            ->where('adminTotals', ['users' => 1, 'courses' => 1, 'classes' => 1, 'rooms' => 2])
             ->where('upcomingBookings', null)
             ->where('taughtClasses', null));
     }
