@@ -8,4 +8,5 @@ export type * from './navigation';
 export type * from './pagination';
 export type * from './people';
 export type * from './professor';
+export type * from './room-reservations';
 export type * from './ui';

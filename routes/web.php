@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\{BookingController, ConversationController, CourseController, DashboardController, MessageController, MonitorApplicationController, MonitorInvitationController, PersonController};
+use App\Http\Controllers\{BookingController, ConversationController, CourseController, DashboardController, MessageController, MonitorApplicationController, MonitorInvitationController, PersonController, RoomController, RoomReservationController};
 use App\Http\Controllers\Monitoring\{AppointmentController, MonitorReviewController, SlotController};
 use Illuminate\Support\Facades\Route;
 
@@ -8,6 +8,10 @@ Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('visao-geral', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('salas-disponiveis', [RoomReservationController::class, 'index'])->name('room-reservations.index');
+    Route::post('reservas-de-salas', [RoomReservationController::class, 'store'])->name('room-reservations.store');
+    Route::delete('reservas-de-salas/{roomReservation}', [RoomReservationController::class, 'destroy'])->name('room-reservations.destroy');
+    Route::get('salas/{room}', [RoomController::class, 'show'])->name('rooms.show');
 
     Route::resource('disciplinas', CourseController::class)
         ->only(['index', 'show'])
@@ -20,6 +24,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->parameters(['pessoas' => 'user']);
 
     Route::post('pessoas/{user}/conversas', [ConversationController::class, 'store'])->name('people.conversations.store');
+    Route::get('mensagens', [ConversationController::class, 'index'])->name('conversations.index');
     Route::get('mensagens/{conversation}', [ConversationController::class, 'show'])->name('conversations.show');
     Route::post('mensagens/{conversation}/mensagens', [MessageController::class, 'store'])->name('conversations.messages.store');
 

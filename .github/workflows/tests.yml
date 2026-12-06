@@ -5,6 +5,10 @@ on:
     branches:
       - main
       - develop
+      - 'feature/*'
+      - 'enhancement/*'
+      - 'bugfix/*'
+      - 'chore/*'
 
 permissions:
   contents: read
