@@ -6,7 +6,7 @@
 - [x] T2 · Listar atendimentos encerrados com marcação por item e dados fictícios idempotentes.
     - Teste primeiro: PastAttendanceTest para filtro, privacidade e paginação; DatabaseSeederTest para exemplos e idempotência.
     - Arquivos: AttendanceController@index, página/card de presença, tipos, navegação e AttendanceSeeder.
-- [ ] T3 · Exibir os totais por monitor na turma do professor.
+- [x] T3 · Exibir os totais por monitor na turma do professor.
     - Teste primeiro: AttendanceTotalsTest para isolamento, zero, correção, cancelamento e acesso negado.
     - Arquivos: ClassMonitor, Professor/ClassGroupController, tipo ClassMonitor e página da turma.
 - [ ] T4 · Conferir integração, teclado e tela em 375 px.

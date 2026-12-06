@@ -31,6 +31,7 @@ export type ClassMonitor = {
     id: number;
     name: string;
     appointed_at: string;
+    attendance_count: number;
     reviews: { average: number; count: number } | null;
 };
 

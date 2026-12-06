@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BookingStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany, Pivot};
 /**
  * @property int $id
  * @property int $reviews_count
+ * @property int $attendance_count
  * @property numeric-string|float|null $reviews_avg_rating
  * @property int $class_group_id
  * @property int $user_id
@@ -53,6 +55,21 @@ class ClassMonitor extends Pivot
         $months ??= MonitorReview::recentMonths();
         $recent = fn (Builder $reviews) => $reviews->whereBetween('month', $months);
         $query->withCount(['reviews' => $recent])->withAvg(['reviews' => $recent], 'rating');
+    }
+
+    /** @param Builder<ClassMonitor> $query */
+    #[Scope]
+    protected function withAttendanceCount(Builder $query): void
+    {
+        $query->addSelect(['attendance_count' => Booking::query()
+            ->selectRaw('count(*)')
+            ->join('slots', 'slots.id', '=', 'bookings.slot_id')
+            ->whereColumn('slots.monitor_id', 'class_monitor.user_id')
+            ->whereColumn('slots.class_group_id', 'class_monitor.class_group_id')
+            ->where('bookings.status', BookingStatus::Attended)
+            ->whereNull('slots.cancelled_at')
+            ->where('slots.ends_at', '<=', now()),
+        ]);
     }
 
     /** @return array{average: float, count: int}|null */

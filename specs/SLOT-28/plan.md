@@ -28,6 +28,7 @@ R7: reaproveitar Booking.status e BookingStatus. Sem tabela de presença paralel
 - components/monitoring/attendance-card.tsx: aluno, disciplina/turma, horário, local, assunto, estado e formulário por agendamento. Select com Pendente, Atendido e Faltou; Pendente apenas indica a ausência de marcação, sem ser um valor aceito no servidor. Botão Salvar, processamento/erros por item.
 - R4: link Presenças no espaço do monitor, usando a permissão já existente canViewAppointments; rotas via Wayfinder. Reaproveitar perfil do aluno, Button, InputError, Select e Pagination corrigidos na SLOT-24.
 - R5: acrescentar coluna/detalhe Presenças em PeopleSection da turma e attendance_count no tipo ClassMonitor. Manter avaliações e ações existentes.
+- Na conferência com a nova coluna, a tabela cortou ações em 768 px. PeopleSection mantém cartões até o breakpoint lg (1024 px), preservando tabela nas larguras maiores.
 - R7: cartões e ações utilizáveis em 375 px, textos longos quebráveis, rótulos exclusivos, erro associado ao Select e alvo de toque de 44 px.
 
 ## Testes
