@@ -4,6 +4,7 @@ namespace Tests\Feature\Monitoring;
 
 use App\Models\{Booking, ClassGroup, Slot, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
@@ -75,6 +76,29 @@ class EditBookedSlotTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame(2, $this->slot->fresh()->capacity);
+    }
+
+    #[TestDox('Cenário: A tela não oferece editar horário agendado')]
+    public function test_the_slot_list_only_offers_edit_without_bookings(): void
+    {
+        Booking::factory()->for($this->slot)->create();
+        Booking::factory()->cancelled()->for($this->slot)->create();
+        $free = Slot::factory()->for($this->slot->classGroup)->for($this->monitor, 'monitor')->create([
+            'starts_at' => '2026-12-08 17:00:00',
+            'ends_at'   => '2026-12-08 19:00:00',
+        ]);
+        Booking::factory()->cancelled()->for($free)->create();
+
+        $this->actingAs($this->monitor)
+            ->get(route('monitor.slots.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('slots.data.0.id', $free->id)
+                ->where('slots.data.0.editable', true)
+                ->where('slots.data.0.booked_seats', 0)
+                ->where('slots.data.1.id', $this->slot->id)
+                ->where('slots.data.1.editable', false)
+                ->where('slots.data.1.booked_seats', 1));
     }
 
     /**
