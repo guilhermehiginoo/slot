@@ -2,7 +2,7 @@
 
 namespace App\Actions\RoomReservations;
 
-use App\Models\{Room, RoomReservation, User};
+use App\Models\{Room, RoomReservation, Slot, User};
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -14,11 +14,11 @@ class CreateRoomReservation
     /** @param array{room_id: int|string, starts_at: string, ends_at: string, purpose?: string|null} $data */
     public function handle(User $user, array $data): RoomReservation
     {
-        $startsAt = CarbonImmutable::parse($data['starts_at'], 'America/Fortaleza');
-        $endsAt   = CarbonImmutable::parse($data['ends_at'], 'America/Fortaleza');
+        $startsAt = CarbonImmutable::parse($data['starts_at'], Slot::TIMEZONE);
+        $endsAt   = CarbonImmutable::parse($data['ends_at'], Slot::TIMEZONE);
         $roomId   = (int) $data['room_id'];
 
-        if ($startsAt->lessThanOrEqualTo(now('America/Fortaleza'))) {
+        if ($startsAt->lessThanOrEqualTo(now(Slot::TIMEZONE))) {
             throw ValidationException::withMessages(['starts_at' => 'O horário precisa começar no futuro']);
         }
 
@@ -65,8 +65,7 @@ class CreateRoomReservation
     {
         return RoomReservation::query()->active()
             ->where('room_id', $roomId)
-            ->where('starts_at', '<', $endsAt->utc())
-            ->where('ends_at', '>', $startsAt->utc())
+            ->overlapping($startsAt, $endsAt)
             ->exists();
     }
 

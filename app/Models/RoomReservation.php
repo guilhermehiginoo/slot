@@ -59,4 +59,11 @@ class RoomReservation extends Model
     {
         $query->whereNull('cancelled_at');
     }
+
+    /** @param Builder<RoomReservation> $query */
+    #[Scope]
+    protected function overlapping(Builder $query, CarbonImmutable $startsAt, CarbonImmutable $endsAt): void
+    {
+        $query->where('starts_at', '<', $endsAt->utc())->where('ends_at', '>', $startsAt->utc());
+    }
 }

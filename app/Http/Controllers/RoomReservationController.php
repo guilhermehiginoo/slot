@@ -4,12 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Actions\RoomReservations\{CancelRoomReservation, CreateRoomReservation};
 use App\Http\Requests\RoomReservations\{CreateRoomReservationRequest, SearchAvailableRoomsRequest};
-use App\Models\{Room, RoomReservation};
+use App\Models\{Room, RoomReservation, Slot};
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 use Inertia\{Inertia, Response};
 
 class RoomReservationController extends Controller
@@ -19,17 +19,11 @@ class RoomReservationController extends Controller
         $filters   = $request->validated();
         $hasPeriod = isset($filters['starts_at'], $filters['ends_at'], $filters['capacity']);
         $startsAt  = $hasPeriod
-            ? CarbonImmutable::parse($filters['starts_at'], 'America/Fortaleza')
+            ? CarbonImmutable::parse($filters['starts_at'], Slot::TIMEZONE)
             : null;
         $endsAt = $hasPeriod
-            ? CarbonImmutable::parse($filters['ends_at'], 'America/Fortaleza')
+            ? CarbonImmutable::parse($filters['ends_at'], Slot::TIMEZONE)
             : null;
-
-        if ($startsAt !== null && $startsAt->lessThanOrEqualTo(now('America/Fortaleza'))) {
-            throw ValidationException::withMessages([
-                'starts_at' => 'O horário precisa começar no futuro',
-            ]);
-        }
 
         $query = Room::query()
             ->select(['id', 'building', 'floor', 'name', 'type', 'capacity', 'is_active'])
@@ -40,19 +34,12 @@ class RoomReservationController extends Controller
                     ->where('capacity', '>=', (int) $filters['capacity'])
                     ->whereDoesntHave('reservations', fn (Builder $reservations) => $reservations
                         ->active()
-                        ->where('starts_at', '<', $endsAt?->utc())
-                        ->where('ends_at', '>', $startsAt?->utc()));
+                        ->overlapping($startsAt, $endsAt));
             });
 
-        if (!$hasPeriod) {
-            $query->whereRaw('1 = 0');
-        }
-
-        $rooms = $query
-            ->orderBy('building')
-            ->orderBy('name')
-            ->paginate(15)
-            ->withQueryString();
+        $rooms = $hasPeriod
+            ? $query->orderBy('building')->orderBy('name')->paginate(15)->withQueryString()
+            : new LengthAwarePaginator([], 0, 15);
 
         return Inertia::render('room-reservations/index', [
             'rooms'     => $rooms,
@@ -78,7 +65,7 @@ class RoomReservationController extends Controller
 
         return to_route('rooms.show', [
             'room' => $reservation->room_id,
-            'week' => $reservation->starts_at->setTimezone('America/Fortaleza')->startOfWeek()->format('Y-m-d'),
+            'week' => $reservation->starts_at->setTimezone(Slot::TIMEZONE)->startOfWeek(CarbonImmutable::MONDAY)->format('Y-m-d'),
         ]);
     }
 
@@ -90,7 +77,7 @@ class RoomReservationController extends Controller
 
         return to_route('rooms.show', [
             'room' => $roomReservation->room_id,
-            'week' => $roomReservation->starts_at->setTimezone('America/Fortaleza')->startOfWeek()->format('Y-m-d'),
+            'week' => $roomReservation->starts_at->setTimezone(Slot::TIMEZONE)->startOfWeek(CarbonImmutable::MONDAY)->format('Y-m-d'),
         ]);
     }
 }
