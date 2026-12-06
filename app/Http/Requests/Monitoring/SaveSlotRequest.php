@@ -18,14 +18,23 @@ class SaveSlotRequest extends FormRequest
             : $this->user()->can('update', $slot);
     }
 
-    /** @return array<string, list<string>> */
+    /** @return array<string, list<mixed>> */
     public function rules(): array
     {
+        $slot          = $this->route('slot');
+        $currentRoomId = $slot instanceof Slot ? $slot->room_id : null;
+
         return [
-            'starts_at'           => ['required', 'date_format:Y-m-d\TH:i'],
-            'ends_at'             => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
-            'location'            => ['required', 'string', 'max:255'],
-            'room_id'             => ['nullable', 'integer', Rule::exists('rooms', 'id')->where(fn (Builder $query) => $query->where('is_active', true))],
+            'starts_at' => ['required', 'date_format:Y-m-d\TH:i'],
+            'ends_at'   => ['required', 'date_format:Y-m-d\TH:i', 'after:starts_at'],
+            'location'  => ['required', 'string', 'max:255'],
+            'room_id'   => [
+                'nullable',
+                'integer',
+                Rule::exists('rooms', 'id')->where(fn (Builder $query) => $query
+                    ->where('is_active', true)
+                    ->when($currentRoomId, fn (Builder $query, int $roomId) => $query->orWhere('id', $roomId))),
+            ],
             'room_reservation_id' => [
                 'nullable',
                 'integer',

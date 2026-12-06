@@ -12,7 +12,7 @@ class RoomManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    #[TestDox('Cenário: Quem não é admin não acessa o catálogo')]
+    #[TestDox('Cenário: Quem não é admin não acessa')]
     public function test_only_admins_can_manage_rooms()
     {
         $this->get(route('admin.rooms.index'))->assertRedirect(route('login'));
@@ -64,6 +64,41 @@ class RoomManagementTest extends TestCase
             ->assertSessionHasErrors(['name']);
 
         $this->assertDatabaseCount('rooms', 1);
+    }
+
+    #[TestDox('Cenário: Prédio e nome duplicados com caixa e acento diferentes')]
+    public function test_normalized_room_key_prevents_case_and_accent_duplicates()
+    {
+        $admin = User::factory()->admin()->create();
+        $room  = Room::factory()->create(['building' => 'CIVT', 'name' => 'A204']);
+
+        foreach ([
+            ['building' => 'civt', 'name' => 'a204'],
+            ['building' => ' Cívt ', 'name' => ' á204 '],
+        ] as $duplicate) {
+            $this->actingAs($admin)
+                ->post(route('admin.rooms.store'), [
+                    'building' => $duplicate['building'],
+                    'floor'    => 2,
+                    'name'     => $duplicate['name'],
+                    'type'     => 'lab',
+                    'capacity' => 30,
+                ])
+                ->assertSessionHasErrors(['name' => 'Já existe uma sala com este prédio e nome']);
+        }
+
+        $this->actingAs($admin)
+            ->patch(route('admin.rooms.update', $room), [
+                'building' => 'CIVT',
+                'floor'    => 2,
+                'name'     => 'A204',
+                'type'     => 'classroom',
+                'capacity' => 50,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('rooms', 1);
+        $this->assertSame(50, $room->fresh()->capacity);
     }
 
     #[TestDox('Cenário: Filtrar por prédio e tipo')]
@@ -145,7 +180,7 @@ class RoomManagementTest extends TestCase
         $room  = Room::factory()->create(['building' => 'CIVT', 'name' => 'A204']);
 
         $this->actingAs($admin)
-            ->patch(route('admin.rooms.deactivate', $room))
+            ->delete(route('admin.rooms.activation.destroy', $room))
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('admin.rooms.index'));
 
@@ -159,7 +194,7 @@ class RoomManagementTest extends TestCase
         $room  = Room::factory()->create(['is_active' => false]);
 
         $this->actingAs($admin)
-            ->patch(route('admin.rooms.activate', $room))
+            ->post(route('admin.rooms.activation.store', $room))
             ->assertSessionHasNoErrors();
 
         $this->assertTrue($room->fresh()->is_active);
@@ -179,7 +214,7 @@ class RoomManagementTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->patch(route('admin.rooms.deactivate', $room))
+            ->delete(route('admin.rooms.activation.destroy', $room))
             ->assertSessionHasNoErrors();
 
         $this->assertFalse($room->fresh()->is_active);

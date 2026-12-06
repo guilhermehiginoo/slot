@@ -241,6 +241,41 @@ class ManageSlotsTest extends TestCase
         $this->post(route('monitor.slots.store', $this->group), $this->data(['weeks' => 2]))->assertForbidden();
     }
 
+    #[TestDox('Cenário: Editar horário com sala desativada preserva referência e oculta inativas das opções')]
+    public function test_editing_slot_with_deactivated_room_is_allowed_while_only_active_rooms_are_offered(): void
+    {
+        $activeRoom   = Room::factory()->create(['building' => 'CIVT', 'name' => 'A204', 'is_active' => true]);
+        $inactiveRoom = Room::factory()->create(['building' => 'CIVT', 'name' => 'A205', 'is_active' => false]);
+        $otherInact   = Room::factory()->create(['building' => 'nPITI', 'name' => '101', 'is_active' => false]);
+
+        $slot = Slot::factory()->create([
+            'class_group_id' => $this->group->id,
+            'monitor_id'     => $this->monitor->id,
+            'room_id'        => $inactiveRoom->id,
+            'starts_at'      => '2026-12-01 17:00:00',
+            'ends_at'        => '2026-12-01 18:00:00',
+        ]);
+
+        $this->actingAs($this->monitor)
+            ->get(route('monitor.slots.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('rooms', 1)
+                ->where('rooms.0.id', $activeRoom->id)
+                ->where('slots.data.0.room.id', $inactiveRoom->id)
+                ->where('slots.data.0.room.is_active', false));
+
+        $this->actingAs($this->monitor)
+            ->patch(route('monitor.slots.update', $slot), $this->data(['room_id' => $inactiveRoom->id, 'capacity' => 6]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame($inactiveRoom->id, $slot->fresh()->room_id);
+        $this->assertSame(6, $slot->fresh()->capacity);
+
+        $this->actingAs($this->monitor)
+            ->patch(route('monitor.slots.update', $slot), $this->data(['room_id' => $otherInact->id]))
+            ->assertSessionHasErrors(['room_id']);
+    }
+
     /** @param array<string, int|string|null> $overrides */
     private function data(array $overrides = []): array
     {

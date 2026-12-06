@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Admin\{ClassGroupController, CourseArchiveController, CourseController, RoomController, UserController};
+use App\Http\Controllers\Admin\{ClassGroupController, CourseArchiveController, CourseController, RoomActivationController, RoomController, RoomImportController, RoomImportPreviewController, UserController};
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -28,12 +28,13 @@ Route::middleware(['auth', 'verified', 'can:viewAny,' . User::class])
             ->only(['index', 'store', 'update'])
             ->names('rooms')
             ->parameters(['salas' => 'room']);
-        Route::patch('salas/{room}/desativar', [RoomController::class, 'deactivate'])
-            ->name('rooms.deactivate');
-        Route::patch('salas/{room}/reativar', [RoomController::class, 'activate'])
-            ->name('rooms.activate');
-        Route::post('salas/importacao', [RoomController::class, 'importPreview'])
+        Route::singleton('salas.ativacao', RoomActivationController::class)
+            ->creatable()
+            ->only(['store', 'destroy'])
+            ->names('rooms.activation')
+            ->parameters(['salas' => 'room']);
+        Route::post('salas/importacao', [RoomImportPreviewController::class, 'store'])
             ->name('rooms.import-preview');
-        Route::post('salas/importacao/confirmar', [RoomController::class, 'importConfirm'])
+        Route::post('salas/importacao/confirmar', [RoomImportController::class, 'store'])
             ->name('rooms.import-confirm');
     });

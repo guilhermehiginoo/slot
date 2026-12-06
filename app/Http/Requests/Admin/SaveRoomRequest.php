@@ -2,7 +2,11 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\RoomType;
 use App\Models\Room;
+use App\Support\RoomCsvParser;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -44,11 +48,20 @@ class SaveRoomRequest extends FormRequest
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('rooms', 'name')
-                    ->where('building', $this->input('building'))
-                    ->ignore($room instanceof Room ? $room : null),
+                function (string $attribute, mixed $value, Closure $fail) use ($room): void {
+                    $key = RoomCsvParser::comparisonKey((string) $this->input('building'), (string) $value);
+
+                    $exists = Room::query()
+                        ->when($room instanceof Room, fn (Builder $query) => $query->whereKeyNot($room->id))
+                        ->get(['id', 'building', 'name'])
+                        ->contains(fn (Room $existing): bool => RoomCsvParser::comparisonKey($existing->building, $existing->name) === $key);
+
+                    if ($exists) {
+                        $fail('Já existe uma sala com este prédio e nome');
+                    }
+                },
             ],
-            'type'     => ['required', Rule::in(['classroom', 'lab', 'study_room', 'auditorium'])],
+            'type'     => ['required', Rule::enum(RoomType::class)],
             'capacity' => ['required', 'integer', 'between:1,1000'],
         ];
     }
@@ -62,7 +75,6 @@ class SaveRoomRequest extends FormRequest
             'building.required' => 'Informe o prédio.',
             'floor.required'    => 'Informe o andar.',
             'name.required'     => 'Informe o nome ou número da sala.',
-            'name.unique'       => 'Já existe uma sala com este prédio e nome',
             'type.required'     => 'Selecione o tipo da sala.',
             'capacity.required' => 'Informe a capacidade.',
         ];
