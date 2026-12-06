@@ -43,6 +43,20 @@ class ClassMonitor extends Pivot
         $query->whereNull('removed_at');
     }
 
+    /** @param Builder<ClassMonitor> $query */
+    #[Scope]
+    protected function currentSemester(Builder $query): void
+    {
+        $query->whereIn('class_group_id', ClassGroup::query()->currentSemester()->select('id'));
+    }
+
+    /** @param Builder<ClassMonitor> $query */
+    #[Scope]
+    protected function reviewableFor(Builder $query, int $monitorId): void
+    {
+        $query->active()->currentSemester()->where('user_id', $monitorId);
+    }
+
     /**
      * @param Builder<ClassMonitor> $query
      * @param array{string, string}|null $months

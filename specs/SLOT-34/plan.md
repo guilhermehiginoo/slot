@@ -4,7 +4,7 @@
 
 - Sem migration: usa `monitor_reviews` e `monitor_review_receipts` da SLOT-33 e `messages` da SLOT-20.
 - `Conversation::otherParticipantId(User)`: o id da outra pessoa, sem carregar o usuário.
-- `ClassMonitor`: scope `currentSemester()` (turma do semestre atual) para as opções e a validação (R2).
+- `ClassMonitor`: scopes `currentSemester()` (turma do semestre atual) e `reviewableFor(monitorId)` (monitoria ativa no semestre atual) para a policy, as opções e a validação (R1, R2).
 
 ## Backend
 
