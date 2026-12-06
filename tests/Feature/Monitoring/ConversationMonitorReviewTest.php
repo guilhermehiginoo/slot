@@ -5,6 +5,7 @@ namespace Tests\Feature\Monitoring;
 use App\Models\{ClassGroup, ClassMonitor, Conversation, Course, MonitorReview, User};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
@@ -126,6 +127,27 @@ class ConversationMonitorReviewTest extends TestCase
             ->assertSessionHasErrors(['class_group_id' => 'Selecione uma turma em que a pessoa é monitora.']);
 
         $this->assertSame(0, MonitorReview::count());
+    }
+
+    public function test_the_conversation_offers_the_review_only_when_allowed(): void
+    {
+        $this->message($this->conversation, $this->joao, '2026-12-05 14:00:00');
+
+        $this->actingAs($this->joao)
+            ->get(route('conversations.show', $this->conversation))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->where('reviewableClassGroups', null));
+
+        $this->message($this->conversation, $this->ana, '2026-12-05 15:00:00');
+
+        $this->get(route('conversations.show', $this->conversation))
+            ->assertInertia(fn (Assert $page) => $page->where('reviewableClassGroups', [
+                ['id' => $this->t01->id, 'code' => 'IMD0030', 'number' => 'T01', 'name' => 'Linguagem de Programação I'],
+            ]));
+
+        $this->actingAs($this->ana)
+            ->get(route('conversations.show', $this->conversation))
+            ->assertInertia(fn (Assert $page) => $page->where('reviewableClassGroups', null));
     }
 
     public function test_only_students_in_the_conversation_with_a_monitor_review(): void

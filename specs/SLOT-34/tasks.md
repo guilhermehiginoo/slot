@@ -6,7 +6,7 @@
 - [x] T2 · O aluno avalia pela conversa o monitor que respondeu no mês, escolhendo uma turma dele, com o recibo mensal compartilhado
     - Teste: `tests/Feature/Monitoring/ConversationMonitorReviewTest` (Cenários: Avaliar depois de uma conversa; O monitor não respondeu; Já avaliei pelo atendimento; Só as turmas da monitora), mais 403 para quem não participa, professor e conversa com quem não é monitor
     - Arquivos: `routes/web.php`, `app/Http/Controllers/Monitoring/ConversationMonitorReviewController.php`, `app/Http/Requests/Monitoring/StoreConversationMonitorReviewRequest.php`, `app/Actions/Monitoring/CreateMonitorReviewFromConversation.php`, `app/Policies/MonitorReviewPolicy.php`, `app/Models/Conversation.php`, `app/Models/ClassMonitor.php`
-- [ ] T3 · A conversa diz se mostra o botão e quais turmas oferecer
+- [x] T3 · A conversa diz se mostra o botão e quais turmas oferecer
     - Teste: `tests/Feature/Monitoring/ConversationMonitorReviewTest` (props `reviewableClassGroups` com e sem o botão)
     - Arquivos: `app/Http/Controllers/ConversationController.php`
 - [ ] T4 · Botão "Avaliar monitor" e modal na conversa, conferidos em 375px

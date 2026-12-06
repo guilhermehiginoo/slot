@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Conversations\{MarkConversationRead, StartConversation};
-use App\Models\{Conversation, Message, Slot, User};
+use App\Models\{ClassGroup, ClassMonitor, Conversation, Course, Message, MonitorReview, Slot, User};
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\Support\Facades\Gate;
@@ -82,6 +82,33 @@ class ConversationController extends Controller
                 'mine'    => $message->user_id === $viewer->id,
                 'sent_at' => $message->created_at?->setTimezone(Slot::TIMEZONE)->toIso8601String(),
             ]),
+            'reviewableClassGroups' => fn () => $this->reviewableClassGroups($viewer, $conversation),
         ]);
+    }
+
+    /**
+     * @return list<array{id: int, code: string, number: string, name: string}>|null
+     */
+    private function reviewableClassGroups(User $viewer, Conversation $conversation): ?array
+    {
+        if ($viewer->cannot('createFromConversation', [MonitorReview::class, $conversation])) {
+            return null;
+        }
+
+        return ClassGroup::query()
+            ->select(['id', 'course_id', 'number'])
+            ->whereIn('id', ClassMonitor::query()->reviewableFor($conversation->otherParticipantId($viewer))->select('class_group_id'))
+            ->with('course:id,code,name')
+            ->orderBy(Course::select('code')->whereColumn('courses.id', 'class_groups.course_id'))
+            ->orderBy('number')
+            ->get()
+            ->map(fn (ClassGroup $classGroup) => [
+                'id'     => $classGroup->id,
+                'code'   => $classGroup->course->code,
+                'number' => $classGroup->number,
+                'name'   => $classGroup->course->name,
+            ])
+            ->values()
+            ->all();
     }
 }
