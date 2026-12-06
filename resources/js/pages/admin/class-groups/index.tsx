@@ -14,6 +14,7 @@ import type {
     CourseOption,
     Paginated,
     ProfessorOption,
+    RoomOption,
 } from '@/types';
 
 type Props = {
@@ -26,6 +27,7 @@ type Props = {
     hasClassGroups: boolean;
     courses: CourseOption[];
     professors: ProfessorOption[];
+    rooms: RoomOption[];
     semesters: string[];
 };
 
@@ -36,6 +38,7 @@ export default function ClassGroupsIndex({
     hasClassGroups,
     courses,
     professors,
+    rooms,
     semesters,
 }: Props) {
     const [formOpen, setFormOpen] = useState(false);
@@ -130,6 +133,7 @@ export default function ClassGroupsIndex({
                 classGroup={editing}
                 courses={courses}
                 professors={professors}
+                rooms={rooms}
                 currentSemester={currentSemester}
                 onClose={() => setFormOpen(false)}
             />

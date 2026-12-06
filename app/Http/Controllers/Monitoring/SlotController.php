@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Monitoring;
 use App\Actions\Monitoring\{CancelSlot, SaveSlot};
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Monitoring\SaveSlotRequest;
-use App\Models\{ClassGroup, Slot};
+use App\Models\{ClassGroup, Room, Slot};
 use Illuminate\Http\{RedirectResponse, Request};
 use Illuminate\Support\Facades\Gate;
 use Inertia\{Inertia, Response};
@@ -20,7 +20,12 @@ class SlotController extends Controller
         $groups  = $monitor->monitoredClassGroups()->with('course:id,code,name')
             ->orderBy('semester', 'desc')->orderBy('class_groups.id')->get();
         $slots = Slot::query()->where('monitor_id', $monitor->id)
-            ->with('classGroup.course:id,code,name')->orderByDesc('starts_at')->paginate(20);
+            ->with([
+                'classGroup.course:id,code,name',
+                'room:id,building,name,is_active',
+            ])
+            ->orderByDesc('starts_at')
+            ->paginate(20);
 
         return Inertia::render('monitoring/slots/index', [
             'groups' => $groups->map(fn (ClassGroup $group) => [
@@ -34,10 +39,12 @@ class SlotController extends Controller
                 'starts_at' => $slot->starts_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),
                 'ends_at'   => $slot->ends_at->setTimezone(Slot::TIMEZONE)->format('Y-m-d\TH:i'),
                 'location'  => $slot->location,
+                'room'      => $slot->room?->only(['id', 'building', 'name', 'is_active']),
                 'capacity'  => $slot->capacity,
                 'cancelled' => $slot->cancelled_at !== null,
                 'editable'  => $slot->cancelled_at === null && $groups->contains('id', $slot->class_group_id),
             ]),
+            'rooms' => Room::query()->select(['id', 'building', 'name'])->where('is_active', true)->orderBy('building')->orderBy('name')->get(),
         ]);
     }
 
