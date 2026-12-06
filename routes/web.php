@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\{BookingController, ConversationController, CourseController, DashboardController, MessageController, MonitorApplicationController, MonitorInvitationController, PersonController};
-use App\Http\Controllers\Monitoring\{AppointmentController, MonitorReviewController, SlotController};
+use App\Http\Controllers\Monitoring\{AppointmentController, AttendanceController, MonitorReviewController, SlotController};
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -26,6 +26,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('monitorias/avaliacoes', [MonitorReviewController::class, 'index'])->name('monitor.reviews.index');
     Route::get('monitorias/atendimentos', [AppointmentController::class, 'index'])->name('monitor.appointments.index');
+    Route::patch('monitorias/presencas/{booking}', [AttendanceController::class, 'update'])->name('monitor.attendance.update');
     Route::post('meus-agendamentos/{booking}/avaliacoes', [MonitorReviewController::class, 'store'])->name('monitor.reviews.store');
 
     Route::prefix('monitorias/horarios')->name('monitor.slots.')->group(function () {

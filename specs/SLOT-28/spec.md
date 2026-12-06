@@ -4,6 +4,8 @@ Card: https://slotgestao.atlassian.net/browse/SLOT-28
 Tipo: História · Branch: `feature/SLOT-28-controle-presenca` · Base: `enhancement/SLOT-24-mobile-acessibilidade` (PR empilhada)
 Aprovado por: Marcos Souza
 
+Confirmação nominal explícita recebida no chat em 06/12/2026, incluindo autorização para registrar o nome e continuar a implementação das duas especificações SLOT-24 e SLOT-28.
+
 ## Objetivo
 
 Permitir que o monitor registre o comparecimento após o término do atendimento e que o professor acompanhe o total de presenças na página de sua turma.
