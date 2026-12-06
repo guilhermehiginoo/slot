@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\{BookingStatus, Role};
+use App\Enums\{BookingStatus, MonitorApplicationStatus, Role};
 use App\Models\{Booking, ClassGroup, Course, MonitorInvitation, Room, Slot, User};
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -89,7 +89,7 @@ class DashboardController extends Controller
             ->currentSemester()
             ->taughtBy($professor)
             ->with('course:id,code')
-            ->withCount(['monitorApplications' => fn (Builder $query) => $query->where('status', \App\Enums\MonitorApplicationStatus::Pending)])
+            ->withCount(['monitorApplications' => fn (Builder $query) => $query->where('status', MonitorApplicationStatus::Pending)])
             ->orderBy(Course::select('code')->whereColumn('courses.id', 'class_groups.course_id'))
             ->orderBy('number')
             ->orderBy('id')

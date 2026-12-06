@@ -1,6 +1,6 @@
 import type { NavItem } from '@/types';
 import { formatSlotPeriod } from '@/lib/dates';
-import { DashboardSection } from './section';
+import { DashboardSection } from '@/components/dashboard/section';
 
 export type UpcomingBooking = {
     id: number;
