@@ -73,6 +73,14 @@ export function ConversationReviewDialog({
                                     id="conversation-review-class-group"
                                     name="class_group_id"
                                     defaultValue={onlyClassGroup?.id ?? ''}
+                                    aria-invalid={Boolean(
+                                        errors.class_group_id,
+                                    )}
+                                    aria-describedby={
+                                        errors.class_group_id
+                                            ? 'conversation-review-class-group-error'
+                                            : undefined
+                                    }
                                     required
                                     className={selectClassName}
                                 >
@@ -90,7 +98,11 @@ export function ConversationReviewDialog({
                                         </option>
                                     ))}
                                 </select>
-                                <InputError message={errors.class_group_id} />
+                                <InputError
+                                    id="conversation-review-class-group-error"
+                                    role="alert"
+                                    message={errors.class_group_id}
+                                />
                             </div>
 
                             <div className="grid gap-2">
@@ -101,6 +113,12 @@ export function ConversationReviewDialog({
                                     id="conversation-review-rating"
                                     name="rating"
                                     defaultValue=""
+                                    aria-invalid={Boolean(errors.rating)}
+                                    aria-describedby={
+                                        errors.rating
+                                            ? 'conversation-review-rating-error'
+                                            : undefined
+                                    }
                                     required
                                     className={selectClassName}
                                 >
@@ -113,7 +131,11 @@ export function ConversationReviewDialog({
                                         </option>
                                     ))}
                                 </select>
-                                <InputError message={errors.rating} />
+                                <InputError
+                                    id="conversation-review-rating-error"
+                                    role="alert"
+                                    message={errors.rating}
+                                />
                             </div>
 
                             <div className="grid gap-2">
@@ -123,10 +145,20 @@ export function ConversationReviewDialog({
                                 <Textarea
                                     id="conversation-review-comment"
                                     name="comment"
+                                    aria-invalid={Boolean(errors.comment)}
+                                    aria-describedby={
+                                        errors.comment
+                                            ? 'conversation-review-comment-error'
+                                            : undefined
+                                    }
                                     maxLength={500}
                                     rows={4}
                                 />
-                                <InputError message={errors.comment} />
+                                <InputError
+                                    id="conversation-review-comment-error"
+                                    role="alert"
+                                    message={errors.comment}
+                                />
                             </div>
 
                             <div className="space-y-3 rounded-lg border bg-muted/40 p-3">
@@ -138,6 +170,14 @@ export function ConversationReviewDialog({
                                     <input
                                         id="conversation-review-confirmation"
                                         name="confirm_anonymity"
+                                        aria-invalid={Boolean(
+                                            errors.confirm_anonymity,
+                                        )}
+                                        aria-describedby={
+                                            errors.confirm_anonymity
+                                                ? 'conversation-review-confirmation-error'
+                                                : undefined
+                                        }
                                         type="checkbox"
                                         value="yes"
                                         required
@@ -152,6 +192,8 @@ export function ConversationReviewDialog({
                                     </Label>
                                 </div>
                                 <InputError
+                                    id="conversation-review-confirmation-error"
+                                    role="alert"
                                     message={errors.confirm_anonymity}
                                 />
                             </div>

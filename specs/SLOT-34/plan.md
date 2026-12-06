@@ -48,3 +48,7 @@ Apoio: quem não participa, professor e conversa com quem não é monitor recebe
 
 - A extração mexe na Action da SLOT-33: os testes dela cobrem o comportamento antigo.
 - Fuso: mensagem às 22h do último dia do mês anterior em Natal já é do mês seguinte em UTC; o teste usa esse horário.
+
+## Correção de acessibilidade do review
+
+Dar IDs estáveis às mensagens de erro de turma, nota, comentário e confirmação; ligar cada controle com aria-describedby quando inválido e informar aria-invalid. Anunciar as mensagens com role=alert nas instâncias de InputError deste formulário, compatível com o componente compartilhado acessível da SLOT-24. Conferir a reprodução da avaliação mensal repetida em 375 px; não alterar regras, permissões ou limite mensal.

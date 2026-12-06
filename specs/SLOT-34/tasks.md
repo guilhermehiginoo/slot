@@ -12,3 +12,7 @@
 - [x] T4 · Botão "Avaliar monitor" e modal na conversa, conferidos em 375px
     - Teste: `npm run types:check`, `npx vp check` e conferência no navegador
     - Arquivos: `resources/js/components/conversations/conversation-review-dialog.tsx`, `resources/js/pages/conversations/show.tsx`, `resources/js/types/conversations.ts`
+- [x] T5 · Review: associar e anunciar erros de validação no formulário da conversa.
+    - Reprodução: avaliação repetida exibe erro de nota sem aria-invalid, aria-describedby ou anúncio; evidência em outputs/review-prs-2026-12-06/PR33-erro-nao-associado-375.jpg.
+    - Validação: avaliação repetida em 375 px marca a nota com aria-invalid=true e aria-describedby apontando para a mensagem com role=alert; os outros três campos ficam sem referência a erro e a página não tem rolagem horizontal. Build e composer ci:check aprovados (308 testes, 3 ignorados). Anúncio em leitor de tela físico ainda não conferido.
+    - Arquivo: resources/js/components/conversations/conversation-review-dialog.tsx.
