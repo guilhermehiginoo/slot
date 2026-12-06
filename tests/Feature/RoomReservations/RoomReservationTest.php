@@ -16,7 +16,7 @@ class RoomReservationTest extends TestCase
     {
         parent::setUp();
 
-        $this->travelTo(CarbonImmutable::parse('2026-12-05 12:00', 'America/Fortaleza'));
+        $this->travelTo(CarbonImmutable::parse('2026-12-05 12:00', Slot::TIMEZONE));
     }
 
     #[TestDox('Cenário: Reserva mantém relações e persiste horário em UTC')]
@@ -24,7 +24,7 @@ class RoomReservationTest extends TestCase
     {
         $room  = Room::factory()->create();
         $owner = User::factory()->professor()->create();
-        $start = CarbonImmutable::parse('2030-01-08 14:00', 'America/Fortaleza');
+        $start = CarbonImmutable::parse('2030-01-08 14:00', Slot::TIMEZONE);
 
         $reservation = RoomReservation::factory()
             ->for($room)
@@ -87,17 +87,16 @@ class RoomReservationTest extends TestCase
         ]);
     }
 
-    #[TestDox('Cenário: Conflito de reserva retorna mensagem específica')]
-    public function test_overlapping_reservation_is_rejected_but_adjacent_reservation_is_allowed(): void
+    #[TestDox('Cenário: Reservas sobrepostas entram em conflito')]
+    public function test_overlapping_reservation_is_rejected(): void
     {
         $room = Room::factory()->create(['building' => 'CIVT', 'name' => 'A204']);
         RoomReservation::factory()->for($room)->create([
             'starts_at' => $this->utc('2026-12-08T14:00'),
             'ends_at'   => $this->utc('2026-12-08T15:00'),
         ]);
-        $user = User::factory()->professor()->create();
 
-        $this->actingAs($user)
+        $this->actingAs(User::factory()->professor()->create())
             ->post(route('room-reservations.store'), $this->reservationData($room, [
                 'starts_at' => '2026-12-08T14:30',
                 'ends_at'   => '2026-12-08T15:30',
@@ -106,13 +105,27 @@ class RoomReservationTest extends TestCase
                 'starts_at' => 'A CIVT A204 já está reservada neste horário',
             ]);
 
-        $this->post(route('room-reservations.store'), $this->reservationData($room, [
-            'starts_at' => '2026-12-08T15:00',
-            'ends_at'   => '2026-12-08T16:00',
-        ]))->assertRedirect(route('rooms.show', [
-            'room' => $room->id,
-            'week' => '2026-12-07',
-        ]));
+        $this->assertDatabaseCount('room_reservations', 1);
+    }
+
+    #[TestDox('Cenário: Reservas adjacentes são permitidas')]
+    public function test_adjacent_reservation_is_allowed(): void
+    {
+        $room = Room::factory()->create(['building' => 'CIVT', 'name' => 'A204']);
+        RoomReservation::factory()->for($room)->create([
+            'starts_at' => $this->utc('2026-12-08T14:00'),
+            'ends_at'   => $this->utc('2026-12-08T15:00'),
+        ]);
+
+        $this->actingAs(User::factory()->professor()->create())
+            ->post(route('room-reservations.store'), $this->reservationData($room, [
+                'starts_at' => '2026-12-08T15:00',
+                'ends_at'   => '2026-12-08T16:00',
+            ]))
+            ->assertRedirect(route('rooms.show', [
+                'room' => $room->id,
+                'week' => '2026-12-07',
+            ]));
 
         $this->assertDatabaseCount('room_reservations', 2);
     }
@@ -153,27 +166,49 @@ class RoomReservationTest extends TestCase
         $this->assertDatabaseCount('room_reservations', 0);
     }
 
-    #[TestDox('Cenário: Autor cancela e outro usuário não cancela reserva')]
-    public function test_only_reservation_owner_can_cancel_and_cancellation_preserves_history(): void
+    #[TestDox('Cenário: Autor cancela sua reserva')]
+    public function test_owner_cancels_reservation_preserving_history(): void
     {
-        $reservation = RoomReservation::factory()->for(
-            User::factory()->professor()->create(),
-        )->create();
-        $anotherUser = User::factory()->professor()->create();
-
-        $this->actingAs($anotherUser)
-            ->delete(route('room-reservations.destroy', $reservation))
-            ->assertForbidden();
+        $reservation = RoomReservation::factory()->for(User::factory()->professor()->create())->create([
+            'starts_at' => $this->utc('2026-12-08T14:00'),
+            'ends_at'   => $this->utc('2026-12-08T15:00'),
+        ]);
 
         $this->actingAs($reservation->user)
             ->delete(route('room-reservations.destroy', $reservation))
             ->assertRedirect(route('rooms.show', [
                 'room' => $reservation->room_id,
-                'week' => $reservation->starts_at->setTimezone('America/Fortaleza')->startOfWeek()->format('Y-m-d'),
+                'week' => '2026-12-07',
             ]));
 
         $this->assertNotNull($reservation->fresh()->cancelled_at);
         $this->assertDatabaseCount('room_reservations', 1);
+    }
+
+    #[TestDox('Cenário: Outro usuário não cancela a reserva')]
+    public function test_another_user_cannot_cancel_reservation(): void
+    {
+        $reservation = RoomReservation::factory()->for(User::factory()->professor()->create())->create();
+
+        $this->actingAs(User::factory()->professor()->create())
+            ->delete(route('room-reservations.destroy', $reservation))
+            ->assertForbidden();
+
+        $this->assertNull($reservation->fresh()->cancelled_at);
+    }
+
+    #[TestDox('Usuário com reserva consegue excluir a própria conta')]
+    public function test_user_with_reservation_can_delete_account(): void
+    {
+        $owner = User::factory()->professor()->create();
+        RoomReservation::factory()->for($owner)->create();
+
+        $this->actingAs($owner)
+            ->delete(route('profile.destroy'), ['password' => 'password'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($owner->fresh());
+        $this->assertDatabaseCount('room_reservations', 0);
     }
 
     #[TestDox('Cenário: Reserva vinculada a horário ativo não pode ser cancelada')]
@@ -211,6 +246,6 @@ class RoomReservationTest extends TestCase
 
     private function utc(string $dateTime): CarbonImmutable
     {
-        return CarbonImmutable::parse($dateTime, 'America/Fortaleza')->utc();
+        return CarbonImmutable::parse($dateTime, Slot::TIMEZONE)->utc();
     }
 }

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\RoomReservations;
 
-use App\Models\{ClassGroup, Room, RoomReservation, User};
+use App\Models\{ClassGroup, Room, RoomReservation, Slot, User};
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -18,10 +18,10 @@ class SearchAvailableRoomsTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        $this->travelTo(CarbonImmutable::parse('2026-12-05 12:00', 'America/Fortaleza'));
+        $this->travelTo(CarbonImmutable::parse('2026-12-05 12:00', Slot::TIMEZONE));
     }
 
-    #[TestDox('Cenário: Busca retorna somente salas livres compatíveis')]
+    #[TestDox('Cenário: Encontrar sala livre')]
     public function test_search_filters_building_capacity_activity_and_reservations(): void
     {
         $professor = User::factory()->professor()->create();
@@ -74,7 +74,7 @@ class SearchAvailableRoomsTest extends TestCase
                 ->where('filters.building', 'CIVT'));
     }
 
-    #[TestDox('Cenário: Aluno comum não pode buscar salas')]
+    #[TestDox('Cenário: Aluno comum não pode buscar nem reservar')]
     public function test_student_without_active_monitor_assignment_cannot_search_or_reserve(): void
     {
         $student = User::factory()->create();
@@ -120,6 +120,6 @@ class SearchAvailableRoomsTest extends TestCase
 
     private function utc(string $dateTime): CarbonImmutable
     {
-        return CarbonImmutable::parse($dateTime, 'America/Fortaleza')->utc();
+        return CarbonImmutable::parse($dateTime, Slot::TIMEZONE)->utc();
     }
 }

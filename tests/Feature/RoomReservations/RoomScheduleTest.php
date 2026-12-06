@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\RoomReservations;
 
-use App\Models\{Room, RoomReservation, User};
+use App\Models\{Room, RoomReservation, Slot, User};
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -18,10 +18,10 @@ class RoomScheduleTest extends TestCase
         parent::setUp();
 
         $this->withoutVite();
-        $this->travelTo(CarbonImmutable::parse('2026-12-05 12:00', 'America/Fortaleza'));
+        $this->travelTo(CarbonImmutable::parse('2026-12-05 12:00', Slot::TIMEZONE));
     }
 
-    #[TestDox('Cenário: Agenda mostra reservas da semana no fuso local sem e-mail')]
+    #[TestDox('Cenário: Consultar agenda semanal')]
     public function test_weekly_schedule_shows_local_times_and_responsible_name_only(): void
     {
         $room        = Room::factory()->create(['building' => 'CIVT', 'name' => 'A204']);
@@ -77,6 +77,6 @@ class RoomScheduleTest extends TestCase
 
     private function utc(string $dateTime): CarbonImmutable
     {
-        return CarbonImmutable::parse($dateTime, 'America/Fortaleza')->utc();
+        return CarbonImmutable::parse($dateTime, Slot::TIMEZONE)->utc();
     }
 }

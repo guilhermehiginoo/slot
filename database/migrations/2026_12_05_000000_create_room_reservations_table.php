@@ -10,7 +10,7 @@ return new class () extends Migration {
         Schema::create('room_reservations', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('room_id')->constrained()->restrictOnDelete();
-            $table->foreignId('user_id')->constrained()->restrictOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->dateTime('starts_at');
             $table->dateTime('ends_at');
             $table->string('purpose', 255)->nullable();
