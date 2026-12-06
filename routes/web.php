@@ -26,6 +26,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('monitorias/avaliacoes', [MonitorReviewController::class, 'index'])->name('monitor.reviews.index');
     Route::get('monitorias/atendimentos', [AppointmentController::class, 'index'])->name('monitor.appointments.index');
+    Route::get('monitorias/presencas', [AttendanceController::class, 'index'])->name('monitor.attendance.index');
     Route::patch('monitorias/presencas/{booking}', [AttendanceController::class, 'update'])->name('monitor.attendance.update');
     Route::post('meus-agendamentos/{booking}/avaliacoes', [MonitorReviewController::class, 'store'])->name('monitor.reviews.store');
 

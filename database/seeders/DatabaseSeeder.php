@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->demoUser(User::factory()->professor(), 'Professor', 'professor@slot.test');
         $this->demoUser(User::factory(), 'Aluno', 'student@slot.test');
 
-        $this->call([CourseSeeder::class, ClassGroupSeeder::class, MonitorSeeder::class, SlotSeeder::class, BookingSeeder::class, MonitorReviewSeeder::class, ConversationSeeder::class]);
+        $this->call([CourseSeeder::class, ClassGroupSeeder::class, MonitorSeeder::class, SlotSeeder::class, BookingSeeder::class, MonitorReviewSeeder::class, AttendanceSeeder::class, ConversationSeeder::class]);
     }
 
     private function demoUser(UserFactory $factory, string $name, string $email): void

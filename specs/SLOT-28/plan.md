@@ -2,7 +2,7 @@
 
 ## Banco
 
-R7: reaproveitar Booking.status e BookingStatus. Sem tabela de presença paralela e sem alterar avaliações/recibos. As relações e índices de agendamento, horário, turma e monitor já existem.
+R7: reaproveitar Booking.status e BookingStatus. Sem tabela de presença paralela e sem alterar avaliações/recibos. Reaproveitar índices de agendamento/turma/monitor. A inspeção das migrations identificou que os índices de horários cobrem início, mas não término: acrescentar índice composto monitor_id/cancelled_at/ends_at para a nova consulta de encerrados, conforme a regra de indexação do AGENTS.md.
 
 ## Backend
 
@@ -18,7 +18,7 @@ R7: reaproveitar Booking.status e BookingStatus. Sem tabela de presença paralel
 
 ## Queries
 
-- R4: lista encerrada com 15 agendamentos por página, apenas horários do monitor ativo e não cancelados, término menor/igual ao momento atual e estados Confirmed/Attended/NoShow. Ordenar por término decrescente e id para estabilidade. Eager loading de aluno, horário, turma e disciplina; props mínimas sem e-mail. A lista futura da SLOT-17 permanece separada.
+- R4: lista encerrada com join de slots e 15 agendamentos por página, apenas horários do monitor ativo e não cancelados, término menor/igual ao momento atual e estados Confirmed/Attended/NoShow. Usar o índice de monitor/cancelamento/término e o índice existente bookings(slot_id,status). Ordenar por término decrescente e id para estabilidade. Eager loading de aluno, horário, turma e disciplina; props mínimas sem e-mail. A lista futura da SLOT-17 permanece separada.
 - R5: ClassMonitor.withAttendanceCount usa subquery de contagem correlacionada por user_id e class_group_id, somando apenas BookingStatus.Attended em horários encerrados/não cancelados. Aplicar na consulta existente dos monitores atuais do professor, sem query em loop. Campo attendance_count com zero quando não houver registros. Não alterar o limiar de anonimato das avaliações.
 - R7: AttendanceSeeder acrescenta exemplos encerrados dos monitores já existentes. Chaves estáveis para execução repetida não duplicar dados. Testar a idempotência com o seed completo.
 

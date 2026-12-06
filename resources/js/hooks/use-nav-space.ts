@@ -8,6 +8,7 @@ import PersonController from '@/actions/App/Http/Controllers/PersonController';
 import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
 import MonitorReviewController from '@/actions/App/Http/Controllers/Monitoring/MonitorReviewController';
 import AppointmentController from '@/actions/App/Http/Controllers/Monitoring/AppointmentController';
+import AttendanceController from '@/actions/App/Http/Controllers/Monitoring/AttendanceController';
 import SlotController from '@/actions/App/Http/Controllers/Monitoring/SlotController';
 import ProfessorClassGroupController from '@/actions/App/Http/Controllers/Professor/ClassGroupController';
 import { dashboard } from '@/routes';
@@ -43,6 +44,11 @@ const myReviews: NavItem = {
 const myAppointments: NavItem = {
     title: 'Atendimentos',
     href: AppointmentController.index(),
+};
+
+const myAttendance: NavItem = {
+    title: 'Presenças',
+    href: AttendanceController.index(),
 };
 
 const spaces = {
@@ -120,7 +126,9 @@ export function useNavSpace(): NavSpace {
                 label: 'Espaço do monitor',
                 items: [
                     ...(canManageSlots ? [mySlots] : []),
-                    ...(canViewAppointments ? [myAppointments] : []),
+                    ...(canViewAppointments
+                        ? [myAppointments, myAttendance]
+                        : []),
                     ...(canViewMonitorReviews ? [myReviews] : []),
                 ],
             },
