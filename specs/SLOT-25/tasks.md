@@ -9,5 +9,5 @@
 - [x] T3 · Conversas com avaliação pelo chat e mensagem não lida
     - Teste: `DatabaseSeederTest` (Cenário: Conversas mostram avaliação e mensagens não lidas)
     - Arquivos: `database/seeders/ConversationSeeder.php`
-- [ ] T4 · README com funcionalidades entregues e contas de demonstração
+- [x] T4 · README com funcionalidades entregues e contas de demonstração
     - Arquivos: `README.md`
