@@ -113,6 +113,14 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame('linguagem de programacao i', $course->search_name);
     }
 
+    #[TestDox('Cenário: Códigos das disciplinas do seed seguem o formato do cadastro')]
+    public function test_seeded_course_codes_follow_the_course_code_format(): void
+    {
+        $this->seed(CourseSeeder::class);
+
+        $this->assertSame([], Course::query()->pluck('code')->reject(fn (string $code) => preg_match('/^[A-Z]{3}\d{4}$/', $code) === 1)->values()->all());
+    }
+
     public function test_running_the_seeder_twice_does_not_duplicate_courses()
     {
         $this->seed(CourseSeeder::class);
