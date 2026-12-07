@@ -30,8 +30,12 @@ export function SlotPeriodFilter({ courseCode, filters }: Props) {
                             type="date"
                             defaultValue={filters.from ?? ''}
                             className="h-11 bg-card"
+                            aria-invalid={Boolean(errors.from)}
+                            aria-describedby={
+                                errors.from ? 'from-error' : undefined
+                            }
                         />
-                        <InputError message={errors.from} />
+                        <InputError id="from-error" message={errors.from} />
                     </div>
 
                     <div className="grid gap-2 md:w-48">
@@ -42,8 +46,12 @@ export function SlotPeriodFilter({ courseCode, filters }: Props) {
                             type="date"
                             defaultValue={filters.to ?? ''}
                             className="h-11 bg-card"
+                            aria-invalid={Boolean(errors.to)}
+                            aria-describedby={
+                                errors.to ? 'to-error' : undefined
+                            }
                         />
-                        <InputError message={errors.to} />
+                        <InputError id="to-error" message={errors.to} />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 md:mt-[22px] md:flex">

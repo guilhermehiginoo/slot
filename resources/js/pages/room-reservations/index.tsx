@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
 import RoomReservationController from '@/actions/App/Http/Controllers/RoomReservationController';
 import RoomScheduleController from '@/actions/App/Http/Controllers/RoomController';
+import InputError from '@/components/input-error';
 import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -50,12 +51,19 @@ export default function RoomReservationsIndex({
                                     name="starts_at"
                                     type="datetime-local"
                                     defaultValue={filters.starts_at ?? ''}
+                                    aria-invalid={Boolean(errors.starts_at)}
+                                    aria-describedby={
+                                        errors.starts_at
+                                            ? 'search-starts-error'
+                                            : undefined
+                                    }
                                     className="h-11 min-w-0"
                                     required
                                 />
-                                <p className="text-sm text-destructive">
-                                    {errors.starts_at}
-                                </p>
+                                <InputError
+                                    id="search-starts-error"
+                                    message={errors.starts_at}
+                                />
                             </div>
                             <div className="grid min-w-0 gap-2">
                                 <Label htmlFor="ends_at">Fim</Label>
@@ -64,12 +72,19 @@ export default function RoomReservationsIndex({
                                     name="ends_at"
                                     type="datetime-local"
                                     defaultValue={filters.ends_at ?? ''}
+                                    aria-invalid={Boolean(errors.ends_at)}
+                                    aria-describedby={
+                                        errors.ends_at
+                                            ? 'search-ends-error'
+                                            : undefined
+                                    }
                                     className="h-11 min-w-0"
                                     required
                                 />
-                                <p className="text-sm text-destructive">
-                                    {errors.ends_at}
-                                </p>
+                                <InputError
+                                    id="search-ends-error"
+                                    message={errors.ends_at}
+                                />
                             </div>
                             <div className="grid min-w-0 gap-2">
                                 <Label htmlFor="capacity">
@@ -81,12 +96,19 @@ export default function RoomReservationsIndex({
                                     type="number"
                                     min={1}
                                     defaultValue={filters.capacity ?? ''}
+                                    aria-invalid={Boolean(errors.capacity)}
+                                    aria-describedby={
+                                        errors.capacity
+                                            ? 'search-capacity-error'
+                                            : undefined
+                                    }
                                     className="h-11"
                                     required
                                 />
-                                <p className="text-sm text-destructive">
-                                    {errors.capacity}
-                                </p>
+                                <InputError
+                                    id="search-capacity-error"
+                                    message={errors.capacity}
+                                />
                             </div>
                             <div className="grid min-w-0 gap-2">
                                 <Label htmlFor="building">Prédio</Label>
@@ -94,6 +116,12 @@ export default function RoomReservationsIndex({
                                     id="building"
                                     name="building"
                                     defaultValue={filters.building ?? ''}
+                                    aria-invalid={Boolean(errors.building)}
+                                    aria-describedby={
+                                        errors.building
+                                            ? 'search-building-error'
+                                            : undefined
+                                    }
                                     className="h-11 rounded-md border bg-background px-3 text-sm"
                                 >
                                     <option value="">Todos os prédios</option>
@@ -103,6 +131,10 @@ export default function RoomReservationsIndex({
                                         </option>
                                     ))}
                                 </select>
+                                <InputError
+                                    id="search-building-error"
+                                    message={errors.building}
+                                />
                             </div>
                             <Button
                                 type="submit"
@@ -179,20 +211,37 @@ export default function RoomReservationsIndex({
                                                 />
                                                 <Input
                                                     name="purpose"
+                                                    aria-invalid={Boolean(
+                                                        errors.purpose,
+                                                    )}
+                                                    aria-describedby={
+                                                        errors.purpose
+                                                            ? `reserve-${room.id}-error`
+                                                            : undefined
+                                                    }
                                                     placeholder="Finalidade (opcional)"
                                                     aria-label={`Finalidade da reserva de ${room.building} ${room.name}`}
                                                     maxLength={255}
                                                     className="h-11"
                                                 />
-                                                <p className="text-sm text-destructive">
-                                                    {errors.starts_at ??
+                                                <InputError
+                                                    id={`reserve-${room.id}-error`}
+                                                    message={
+                                                        errors.starts_at ??
                                                         errors.ends_at ??
                                                         errors.room_id ??
-                                                        errors.purpose}
-                                                </p>
+                                                        errors.purpose
+                                                    }
+                                                />
                                                 <Button
                                                     type="submit"
                                                     className="min-h-11 w-full"
+                                                    aria-describedby={
+                                                        Object.keys(errors)
+                                                            .length
+                                                            ? `reserve-${room.id}-error`
+                                                            : undefined
+                                                    }
                                                     disabled={processing}
                                                 >
                                                     Reservar

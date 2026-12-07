@@ -196,8 +196,11 @@ export function SlotForm({
                 >
                     <SelectTrigger
                         id="slot-room"
-                        className="h-11 w-full"
+                        className="min-h-11 w-full"
                         aria-invalid={Boolean(form.errors.room_id)}
+                        aria-describedby={
+                            form.errors.room_id ? 'room_id-error' : undefined
+                        }
                     >
                         <SelectValue placeholder="Selecione uma sala" />
                     </SelectTrigger>
@@ -277,7 +280,7 @@ export function SlotForm({
                 >
                     <SelectTrigger
                         id="slot-room-reservation"
-                        className="h-11 w-full"
+                        className="min-h-11 w-full"
                         aria-invalid={Boolean(form.errors.room_reservation_id)}
                         aria-describedby={
                             form.errors.room_reservation_id

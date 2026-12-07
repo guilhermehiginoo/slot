@@ -55,8 +55,13 @@ export function CourseFormDialog({ open, course, onClose }: Props) {
                                     name="code"
                                     defaultValue={course?.code}
                                     placeholder="Ex.: IMD0030"
-                                    aria-describedby="code-hint"
                                     required
+                                    aria-invalid={Boolean(errors.code)}
+                                    aria-describedby={
+                                        errors.code
+                                            ? 'code-hint code-error'
+                                            : 'code-hint'
+                                    }
                                 />
                                 <p
                                     id="code-hint"
@@ -64,7 +69,10 @@ export function CourseFormDialog({ open, course, onClose }: Props) {
                                 >
                                     Identificador oficial da disciplina no IMD.
                                 </p>
-                                <InputError message={errors.code} />
+                                <InputError
+                                    id="code-error"
+                                    message={errors.code}
+                                />
                             </div>
 
                             <div className="grid gap-2">
@@ -75,8 +83,15 @@ export function CourseFormDialog({ open, course, onClose }: Props) {
                                     defaultValue={course?.name}
                                     placeholder="Ex.: Linguagem de Programação I"
                                     required
+                                    aria-invalid={Boolean(errors.name)}
+                                    aria-describedby={
+                                        errors.name ? 'name-error' : undefined
+                                    }
                                 />
-                                <InputError message={errors.name} />
+                                <InputError
+                                    id="name-error"
+                                    message={errors.name}
+                                />
                             </div>
 
                             <div className="grid gap-2">
@@ -90,8 +105,17 @@ export function CourseFormDialog({ open, course, onClose }: Props) {
                                     placeholder="Do que a disciplina trata, em poucas linhas."
                                     maxLength={500}
                                     rows={4}
+                                    aria-invalid={Boolean(errors.description)}
+                                    aria-describedby={
+                                        errors.description
+                                            ? 'description-error'
+                                            : undefined
+                                    }
                                 />
-                                <InputError message={errors.description} />
+                                <InputError
+                                    id="description-error"
+                                    message={errors.description}
+                                />
                             </div>
 
                             <DialogFooter className="gap-2">

@@ -85,9 +85,18 @@ export function RoomFormDialog({ open, room, onClose }: Props) {
                                             }
                                             placeholder={placeholder}
                                             className="h-11"
+                                            aria-invalid={Boolean(errors[name])}
+                                            aria-describedby={
+                                                errors[name]
+                                                    ? `room-${name}-error`
+                                                    : undefined
+                                            }
                                             required
                                         />
-                                        <InputError message={errors[name]} />
+                                        <InputError
+                                            id={`room-${name}-error`}
+                                            message={errors[name]}
+                                        />
                                     </div>
                                 ),
                             )}
@@ -100,8 +109,13 @@ export function RoomFormDialog({ open, room, onClose }: Props) {
                                 >
                                     <SelectTrigger
                                         id="room-type"
-                                        className="h-11 w-full"
+                                        className="min-h-11 w-full"
                                         aria-invalid={errors.type !== undefined}
+                                        aria-describedby={
+                                            errors.type
+                                                ? 'room-type-error'
+                                                : undefined
+                                        }
                                     >
                                         <SelectValue />
                                     </SelectTrigger>
@@ -118,7 +132,10 @@ export function RoomFormDialog({ open, room, onClose }: Props) {
                                         )}
                                     </SelectContent>
                                 </Select>
-                                <InputError message={errors.type} />
+                                <InputError
+                                    id="room-type-error"
+                                    message={errors.type}
+                                />
                             </div>
 
                             <DialogFooter className="grid grid-cols-2 gap-2 sm:flex">

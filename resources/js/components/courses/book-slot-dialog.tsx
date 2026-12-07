@@ -61,8 +61,17 @@ export function BookSlotDialog({ slot, onClose }: Props) {
                                         placeholder="Ex.: Ponteiros em C ou dúvidas da lista"
                                         maxLength={500}
                                         rows={4}
+                                        aria-invalid={Boolean(errors.subject)}
+                                        aria-describedby={
+                                            errors.subject
+                                                ? 'booking-subject-error'
+                                                : undefined
+                                        }
                                     />
-                                    <InputError message={errors.subject} />
+                                    <InputError
+                                        id="booking-subject-error"
+                                        message={errors.subject}
+                                    />
                                 </div>
 
                                 <DialogFooter className="gap-2">

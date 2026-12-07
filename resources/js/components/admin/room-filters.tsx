@@ -57,7 +57,7 @@ export function RoomFilters({ filters, buildings }: Props) {
                 >
                     <SelectTrigger
                         id="building-filter"
-                        className="h-11 w-full bg-card"
+                        className="min-h-11 w-full bg-card"
                     >
                         <SelectValue />
                     </SelectTrigger>
@@ -84,7 +84,7 @@ export function RoomFilters({ filters, buildings }: Props) {
                 >
                     <SelectTrigger
                         id="type-filter"
-                        className="h-11 w-full bg-card"
+                        className="min-h-11 w-full bg-card"
                     >
                         <SelectValue />
                     </SelectTrigger>

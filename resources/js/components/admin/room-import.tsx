@@ -57,6 +57,14 @@ export function RoomImport() {
                 <div className="flex flex-col gap-3 md:flex-row md:items-center">
                     <Input
                         id="csv-preview"
+                        aria-invalid={Boolean(
+                            previewForm.errors.csv ?? confirmForm.errors.csv,
+                        )}
+                        aria-describedby={
+                            previewForm.errors.csv || confirmForm.errors.csv
+                                ? 'csv-preview-error'
+                                : undefined
+                        }
                         name="csv"
                         type="file"
                         accept=".csv,text/csv"
@@ -79,11 +87,8 @@ export function RoomImport() {
                     </Button>
                 </div>
                 <InputError
-                    message={
-                        previewForm.errors.csv ??
-                        confirmForm.errors.csv ??
-                        confirmForm.errors.confirm
-                    }
+                    id="csv-preview-error"
+                    message={previewForm.errors.csv ?? confirmForm.errors.csv}
                 />
             </form>
 
@@ -148,6 +153,14 @@ export function RoomImport() {
                                     <div className="flex min-h-11 items-center gap-2">
                                         <Checkbox
                                             id="confirm-import"
+                                            aria-invalid={Boolean(
+                                                confirmForm.errors.confirm,
+                                            )}
+                                            aria-describedby={
+                                                confirmForm.errors.confirm
+                                                    ? 'confirm-import-error'
+                                                    : undefined
+                                            }
                                             checked={confirmChecked}
                                             onCheckedChange={(checked) => {
                                                 const next = checked === true;
@@ -166,6 +179,10 @@ export function RoomImport() {
                                                 : ''}
                                         </Label>
                                     </div>
+                                    <InputError
+                                        id="confirm-import-error"
+                                        message={confirmForm.errors.confirm}
+                                    />
                                     <Button
                                         type="submit"
                                         className="h-11 md:w-fit"

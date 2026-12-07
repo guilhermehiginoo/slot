@@ -6,12 +6,14 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    useSidebar,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
 
 export function NavMain({ items, label }: { items: NavItem[]; label: string }) {
     const { isCurrentUrl } = useCurrentUrl();
+    const { setOpenMobile } = useSidebar();
 
     return (
         <SidebarGroup className="gap-6 p-0">
@@ -29,6 +31,7 @@ export function NavMain({ items, label }: { items: NavItem[]; label: string }) {
                             <Link
                                 href={item.href}
                                 prefetch={item.unreadCount === undefined}
+                                onClick={() => setOpenMobile(false)}
                             >
                                 <span>{item.title}</span>
                                 {!!item.unreadCount && (
