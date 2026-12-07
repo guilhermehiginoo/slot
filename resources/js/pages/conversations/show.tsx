@@ -88,52 +88,56 @@ export default function ConversationShow({
             <Head title={`Conversa com ${participant.name}`} />
 
             <div className="flex flex-1 flex-col">
-                <header className="flex flex-wrap items-center gap-3 border-b px-4 py-4 md:flex-nowrap md:px-11">
-                    <Link
-                        href={ConversationController.index()}
-                        aria-label="Voltar para Mensagens"
-                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-muted"
-                    >
-                        <ArrowLeft className="size-5" aria-hidden />
-                    </Link>
-                    <Avatar className="size-10 shrink-0">
-                        <AvatarFallback className="bg-primary/10 font-semibold text-primary">
-                            {getInitials(participant.name)}
-                        </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0">
-                        <p className="text-xs text-muted-foreground">
-                            Conversa com
-                        </p>
-                        <h1 className="truncate text-lg font-semibold tracking-tight md:text-xl">
-                            {participant.profile_visible ? (
-                                <Link
-                                    href={PersonController.show(participant.id)}
-                                    className="underline-offset-4 hover:underline"
-                                >
-                                    {participant.name}
-                                </Link>
-                            ) : (
-                                participant.name
-                            )}
-                        </h1>
-                    </div>
-                    {reviewableClassGroups && (
-                        <div className="w-full md:ml-auto md:w-auto">
-                            <ConversationReviewDialog
-                                conversationId={conversation.id}
-                                monitorName={participant.name}
-                                classGroups={reviewableClassGroups}
-                            />
+                <header className="border-b px-4 py-3 md:px-11">
+                    <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-3 md:flex-nowrap">
+                        <Link
+                            href={ConversationController.index()}
+                            aria-label="Voltar para Mensagens"
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-muted"
+                        >
+                            <ArrowLeft className="size-5" aria-hidden />
+                        </Link>
+                        <Avatar className="size-10 shrink-0">
+                            <AvatarFallback className="bg-primary/10 font-semibold text-primary">
+                                {getInitials(participant.name)}
+                            </AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0">
+                            <p className="text-xs text-muted-foreground">
+                                Conversa com
+                            </p>
+                            <h1 className="truncate text-lg font-semibold tracking-tight md:text-xl">
+                                {participant.profile_visible ? (
+                                    <Link
+                                        href={PersonController.show(
+                                            participant.id,
+                                        )}
+                                        className="underline-offset-4 hover:underline"
+                                    >
+                                        {participant.name}
+                                    </Link>
+                                ) : (
+                                    participant.name
+                                )}
+                            </h1>
                         </div>
-                    )}
+                        {reviewableClassGroups && (
+                            <div className="w-full md:ml-auto md:w-auto">
+                                <ConversationReviewDialog
+                                    conversationId={conversation.id}
+                                    monitorName={participant.name}
+                                    classGroups={reviewableClassGroups}
+                                />
+                            </div>
+                        )}
+                    </div>
                 </header>
 
                 <section
                     aria-label="Histórico da conversa"
-                    className="flex flex-1 flex-col gap-4 px-4 py-6 md:px-11"
+                    className="flex flex-1 flex-col gap-4 bg-muted/40 px-4 py-6 md:px-11"
                 >
-                    <div className="flex w-full max-w-3xl flex-1 flex-col gap-4">
+                    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4">
                         {messages.next_page_url && (
                             <Link
                                 href={messages.next_page_url}
@@ -174,7 +178,7 @@ export default function ConversationShow({
                 </section>
 
                 <div className="sticky bottom-0 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-background/80 md:px-11">
-                    <div className="max-w-3xl">
+                    <div className="mx-auto max-w-3xl">
                         <MessageForm conversationId={conversation.id} />
                     </div>
                 </div>
