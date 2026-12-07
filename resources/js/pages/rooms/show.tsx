@@ -1,6 +1,8 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
+import { CalendarX, ChevronLeft, ChevronRight } from 'lucide-react';
 import RoomScheduleController from '@/actions/App/Http/Controllers/RoomController';
 import RoomReservationController from '@/actions/App/Http/Controllers/RoomReservationController';
+import { EmptyState } from '@/components/empty-state';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import type { RoomSchedule, RoomScheduleReservation } from '@/types';
@@ -60,24 +62,33 @@ export default function RoomShow({ room, week, reservations }: Props) {
                 </header>
 
                 <section className="grid gap-4">
-                    <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-                        <Button
-                            asChild
-                            variant="outline"
-                            className="min-h-11 w-full"
-                        >
-                            <Link href={weekLink(week.previous)}>
-                                Semana anterior
-                            </Link>
-                        </Button>
-                        <div className="grid gap-2 text-center">
+                    <div className="flex flex-col gap-3 rounded-xl border bg-card p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+                        <div className="min-w-0 px-1">
                             <h2 className="font-semibold">Agenda semanal</h2>
                             <p className="text-sm text-muted-foreground">
                                 Semana de {dayLabel(week.start)}
                             </p>
+                        </div>
+                        <nav
+                            aria-label="Navegar entre semanas"
+                            className="grid grid-cols-[auto_1fr_auto] gap-2 sm:flex"
+                        >
                             <Button
                                 asChild
-                                variant="ghost"
+                                variant="outline"
+                                size="icon"
+                                className="size-11"
+                            >
+                                <Link
+                                    href={weekLink(week.previous)}
+                                    aria-label="Semana anterior"
+                                >
+                                    <ChevronLeft aria-hidden />
+                                </Link>
+                            </Button>
+                            <Button
+                                asChild
+                                variant="outline"
                                 className="min-h-11"
                             >
                                 <Link
@@ -86,24 +97,28 @@ export default function RoomShow({ room, week, reservations }: Props) {
                                     Semana atual
                                 </Link>
                             </Button>
-                        </div>
-                        <Button
-                            asChild
-                            variant="outline"
-                            className="min-h-11 w-full"
-                        >
-                            <Link href={weekLink(week.next)}>
-                                Próxima semana
-                            </Link>
-                        </Button>
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="icon"
+                                className="size-11"
+                            >
+                                <Link
+                                    href={weekLink(week.next)}
+                                    aria-label="Próxima semana"
+                                >
+                                    <ChevronRight aria-hidden />
+                                </Link>
+                            </Button>
+                        </nav>
                     </div>
 
                     {reservations.length === 0 ? (
-                        <div className="rounded-xl border bg-card p-6 text-center">
-                            <h3 className="font-semibold">
-                                Nenhuma reserva nesta semana
-                            </h3>
-                        </div>
+                        <EmptyState
+                            icon={<CalendarX className="size-6 text-primary" />}
+                            title="Nenhuma reserva nesta semana"
+                            description="A sala está livre em todos os horários desta semana."
+                        />
                     ) : (
                         <ul className="grid gap-3">
                             {reservations.map((reservation) => (
@@ -172,3 +187,9 @@ export default function RoomShow({ room, week, reservations }: Props) {
         </>
     );
 }
+
+RoomShow.layout = {
+    breadcrumbs: [
+        { title: 'Agenda da sala', href: RoomReservationController.index() },
+    ],
+};

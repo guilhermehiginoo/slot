@@ -62,11 +62,15 @@ export default function PeopleIndex({ people, filters }: Props) {
                 </div>
 
                 {filters.search === null && (
-                    <EmptyState
-                        icon={<Users className="size-6 text-primary" />}
-                        title="Busque um professor ou monitor pelo nome"
-                        description={`Aparecem aqui os professores e os monitores das turmas de ${currentSemester}. Alunos que não são monitores não são listados.`}
-                    />
+                    <p className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <Users
+                            className="mt-0.5 size-4 shrink-0 text-primary"
+                            aria-hidden
+                        />
+                        Aparecem aqui os professores e os monitores das turmas
+                        de {currentSemester}. Alunos que não são monitores não
+                        são listados.
+                    </p>
                 )}
 
                 {people.total === 0 && filters.search !== null && (

@@ -37,6 +37,29 @@ class InboxTest extends TestCase
             ->where('conversations.data.1.unread', 1));
     }
 
+    #[TestDox('Cenário: Lista mostra quem mandou a última mensagem e quando')]
+    public function test_inbox_shows_who_sent_the_last_message_and_when(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 7)->setTime(19, 8));
+        $viewer = User::factory()->create();
+        $mine   = Conversation::factory()->between($viewer, User::factory()->create())->create();
+        $theirs = Conversation::factory()->between($viewer, $other = User::factory()->create())->create();
+        $empty  = Conversation::factory()->between($viewer, User::factory()->create())->create();
+
+        Message::factory()->for($mine)->for($viewer, 'sender')->create();
+        Message::factory()->for($theirs)->for($other, 'sender')->create();
+
+        $this->actingAs($viewer)->get(route('conversations.index'))->assertInertia(fn (Assert $page) => $page
+            ->where('conversations.data.0.id', $theirs->id)
+            ->where('conversations.data.0.last_message_mine', false)
+            ->where('conversations.data.0.last_message_at', '2026-12-07T16:08:00-03:00')
+            ->where('conversations.data.1.id', $mine->id)
+            ->where('conversations.data.1.last_message_mine', true)
+            ->where('conversations.data.2.id', $empty->id)
+            ->where('conversations.data.2.last_message_mine', false)
+            ->where('conversations.data.2.last_message_at', null));
+    }
+
     public function test_conversation_without_messages_is_listed_last(): void
     {
         $viewer  = User::factory()->create();
