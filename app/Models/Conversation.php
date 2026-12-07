@@ -72,6 +72,11 @@ class Conversation extends Model
         return in_array($user->id, [$this->user_one_id, $this->user_two_id], true);
     }
 
+    public function otherParticipantId(User $user): int
+    {
+        return $this->user_one_id === $user->id ? $this->user_two_id : $this->user_one_id;
+    }
+
     public function otherParticipant(User $user): User
     {
         return $this->user_one_id === $user->id ? $this->userTwo : $this->userOne;

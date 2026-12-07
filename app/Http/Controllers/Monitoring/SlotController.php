@@ -24,6 +24,7 @@ class SlotController extends Controller
                 'classGroup.course:id,code,name',
                 'room:id,building,name,is_active',
             ])
+            ->withCount('activeBookings as booked_seats')
             ->orderByDesc('starts_at')
             ->paginate(20);
         $reservations = RoomReservation::query()
@@ -57,7 +58,10 @@ class SlotController extends Controller
                 'room_reservation_id' => $slot->room_reservation_id,
                 'capacity'            => $slot->capacity,
                 'cancelled'           => $slot->cancelled_at !== null,
-                'editable'            => $slot->cancelled_at === null && $groups->contains('id', $slot->class_group_id),
+                'booked_seats'        => (int) $slot->booked_seats,
+                'editable'            => $slot->cancelled_at === null
+                    && (int) $slot->booked_seats === 0
+                    && $groups->contains('id', $slot->class_group_id),
             ]),
             'reservations' => $reservations,
             'rooms'        => Room::query()->select(['id', 'building', 'name'])->where('is_active', true)->orderBy('building')->orderBy('name')->get(),
