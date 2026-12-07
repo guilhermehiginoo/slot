@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\DB;
 
 class RemoveClassMonitor
 {
+    public function __construct(private CancelSlot $cancelSlot)
+    {
+    }
+
     public function handle(ClassGroup $classGroup, User $monitor): void
     {
         DB::transaction(function () use ($classGroup, $monitor): void {
@@ -21,7 +25,8 @@ class RemoveClassMonitor
                 ->where('class_group_id', $classGroup->id)
                 ->where('monitor_id', $monitor->id)
                 ->where('starts_at', '>', $now)
-                ->update(['cancelled_at' => $now]);
+                ->get()
+                ->each(fn (Slot $slot) => $this->cancelSlot->handle($slot));
         }, attempts: 3);
     }
 }
