@@ -49,7 +49,7 @@ class MonitorReviewSeeder extends Seeder
         }
 
         $now    = CarbonImmutable::now(Slot::TIMEZONE);
-        $endsAt = $now->subHour()->max($now->startOfMonth());
+        $endsAt = $now->subHour()->startOfHour()->max($now->startOfMonth());
         $room   = Room::query()->where(['building' => 'CIVT', 'name' => 'A204'])->firstOrFail();
         $slot   = Slot::query()->create([
             'class_group_id' => $classGroup->id,
