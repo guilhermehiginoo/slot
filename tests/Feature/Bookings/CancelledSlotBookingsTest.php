@@ -88,6 +88,23 @@ class CancelledSlotBookingsTest extends TestCase
         Notification::assertCount(2);
     }
 
+    #[TestDox('Cenário: Agendamentos antigos de horários cancelados')]
+    public function test_the_migration_cancels_confirmed_bookings_of_cancelled_slots(): void
+    {
+        $cancelledSlot = $this->slot($this->group, '2026-12-07 17:00:00');
+        $cancelledSlot->update(['cancelled_at' => now()]);
+        $stuck    = Booking::factory()->for($cancelledSlot)->create();
+        $attended = Booking::factory()->for($cancelledSlot)->create(['status' => BookingStatus::Attended]);
+        $active   = Booking::factory()->for($this->slot($this->group, '2026-12-08 17:00:00'))->create();
+
+        $migration = require database_path('migrations/2026_12_07_000000_cancel_confirmed_bookings_of_cancelled_slots.php');
+        $migration->up();
+
+        $this->assertSame(BookingStatus::Cancelled, $stuck->refresh()->status);
+        $this->assertSame(BookingStatus::Attended, $attended->refresh()->status);
+        $this->assertSame(BookingStatus::Confirmed, $active->refresh()->status);
+    }
+
     private function slot(ClassGroup $group, string $startsAt): Slot
     {
         return Slot::factory()->for($group)->for($this->monitor, 'monitor')->create([
