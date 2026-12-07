@@ -20,7 +20,11 @@ export function CancelBookingDialog({ bookingId }: { bookingId: number }) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button type="button" variant="outline" className="min-h-11">
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 whitespace-nowrap"
+                >
                     Cancelar agendamento
                 </Button>
             </DialogTrigger>

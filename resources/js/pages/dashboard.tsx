@@ -40,15 +40,21 @@ export default function Dashboard({
     taughtClasses,
     adminTotals,
 }: Props) {
-    const { unreadMessages } = usePage().props;
+    const { unreadMessages, auth } = usePage().props;
+    const firstName = auth.user.name.split(' ')[0];
 
     return (
         <>
             <Head title="Visão geral" />
             <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 md:px-11">
-                <h1 className="text-3xl font-bold tracking-tight">
-                    Visão geral
-                </h1>
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">
+                        Visão geral
+                    </h1>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Olá, {firstName}. Aqui está o que acontece no Slot hoje.
+                    </p>
+                </div>
                 {monitorInvitations.length > 0 && (
                     <InvitationList invitations={monitorInvitations} />
                 )}

@@ -106,9 +106,9 @@ export default function RoomsIndex({ rooms, filters, buildings }: Props) {
                                             options={{ preserveScroll: true }}
                                         >
                                             <Button
-                                                variant="destructive"
+                                                variant="outline"
                                                 type="submit"
-                                                className="min-h-11 w-full md:w-auto"
+                                                className="min-h-11 w-full text-destructive hover:bg-destructive/10 hover:text-destructive md:w-auto"
                                             >
                                                 Desativar
                                             </Button>
