@@ -10,3 +10,10 @@ export type ConversationMessage = {
     mine: boolean;
     sent_at: string;
 };
+
+export type ReviewableClassGroup = {
+    id: number;
+    code: string;
+    number: string;
+    name: string;
+};

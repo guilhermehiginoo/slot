@@ -142,7 +142,13 @@ export default function SlotsIndex({
                                 >
                                     {slot.cancelled ? 'Cancelado' : 'Publicado'}
                                 </Badge>
-                                <div className="flex flex-wrap gap-1">
+                                <div className="flex flex-wrap items-center gap-1">
+                                    {!slot.cancelled &&
+                                        slot.booked_seats > 0 && (
+                                            <span className="px-3 text-xs text-muted-foreground">
+                                                Com agendamentos
+                                            </span>
+                                        )}
                                     {slot.editable && (
                                         <Button
                                             variant="ghost"

@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\{BookingController, ConversationController, CourseController, DashboardController, MessageController, MonitorApplicationController, MonitorInvitationController, PersonController, RoomController, RoomReservationController};
-use App\Http\Controllers\Monitoring\{AppointmentController, MonitorReviewController, SlotController};
+use App\Http\Controllers\Monitoring\{AppointmentController, ConversationMonitorReviewController, MonitorReviewController, SlotController};
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -27,6 +27,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('mensagens', [ConversationController::class, 'index'])->name('conversations.index');
     Route::get('mensagens/{conversation}', [ConversationController::class, 'show'])->name('conversations.show');
     Route::post('mensagens/{conversation}/mensagens', [MessageController::class, 'store'])->name('conversations.messages.store');
+    Route::post('mensagens/{conversation}/avaliacoes', [ConversationMonitorReviewController::class, 'store'])->name('conversations.reviews.store');
 
     Route::get('monitorias/avaliacoes', [MonitorReviewController::class, 'index'])->name('monitor.reviews.index');
     Route::get('monitorias/atendimentos', [AppointmentController::class, 'index'])->name('monitor.appointments.index');

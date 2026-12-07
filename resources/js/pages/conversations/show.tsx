@@ -4,6 +4,7 @@ import { ArrowLeft, MessageCircle } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import ConversationController from '@/actions/App/Http/Controllers/ConversationController';
 import PersonController from '@/actions/App/Http/Controllers/PersonController';
+import { ConversationReviewDialog } from '@/components/conversations/conversation-review-dialog';
 import { MessageForm } from '@/components/conversations/message-form';
 import { MessageList } from '@/components/conversations/message-list';
 import { EmptyState } from '@/components/empty-state';
@@ -13,13 +14,17 @@ import type {
     ConversationMessage,
     ConversationParticipant,
     Paginated,
+    ReviewableClassGroup,
 } from '@/types';
 
 type Props = {
     conversation: { id: number };
     participant: ConversationParticipant;
     messages: Paginated<ConversationMessage>;
+    reviewableClassGroups: ReviewableClassGroup[] | null;
 };
+
+const livePropKeys = ['messages', 'unreadMessages', 'reviewableClassGroups'];
 
 type MessageSentPayload = { id: number; sender_id: number };
 
@@ -30,6 +35,7 @@ export default function ConversationShow({
     conversation,
     participant,
     messages,
+    reviewableClassGroups,
 }: Props) {
     const getInitials = useInitials();
     const endOfMessages = useRef<HTMLDivElement>(null);
@@ -38,7 +44,7 @@ export default function ConversationShow({
     const isLatestPage = messages.prev_page_url === null;
     const { start, stop } = usePoll(
         5000,
-        { only: ['messages', 'unreadMessages'] },
+        { only: livePropKeys },
         { autoStart: false },
     );
 
@@ -55,7 +61,7 @@ export default function ConversationShow({
         '.message.sent',
         (payload) => {
             if (isLatestPage && payload.sender_id === participant.id) {
-                router.reload({ only: ['messages', 'unreadMessages'] });
+                router.reload({ only: livePropKeys });
             }
         },
         [participant.id, isLatestPage],
@@ -82,7 +88,7 @@ export default function ConversationShow({
             <Head title={`Conversa com ${participant.name}`} />
 
             <div className="flex flex-1 flex-col">
-                <header className="flex items-center gap-3 border-b px-4 py-4 md:px-11">
+                <header className="flex flex-wrap items-center gap-3 border-b px-4 py-4 md:flex-nowrap md:px-11">
                     <Link
                         href={ConversationController.index()}
                         aria-label="Voltar para Mensagens"
@@ -112,6 +118,15 @@ export default function ConversationShow({
                             )}
                         </h1>
                     </div>
+                    {reviewableClassGroups && (
+                        <div className="w-full md:ml-auto md:w-auto">
+                            <ConversationReviewDialog
+                                conversationId={conversation.id}
+                                monitorName={participant.name}
+                                classGroups={reviewableClassGroups}
+                            />
+                        </div>
+                    )}
                 </header>
 
                 <section
