@@ -6,7 +6,36 @@ Projeto da disciplina de Gestão de Projetos e Metodologias Ágeis (UFRN/IMD), d
 
 **Board:** [Jira](https://slotgestao.atlassian.net/jira/software/projects/SLOT/boards/1) · **Backlog:** [docs/backlog.md](docs/backlog.md) · **Regras do projeto:** [AGENTS.md](AGENTS.md)
 
-## Funcionalidades planejadas
+## Funcionalidades
+
+| Papel     | O que faz                                                                               | Cards                              |
+| --------- | --------------------------------------------------------------------------------------- | ---------------------------------- |
+| Aluno     | Busca disciplinas, turmas, professores e monitores                                      | SLOT-13, SLOT-23                   |
+| Aluno     | Vê os horários disponíveis, agenda e cancela até 2h antes, com aviso por e-mail         | SLOT-14, SLOT-15, SLOT-16, SLOT-18 |
+| Aluno     | Pede para ser monitor de uma turma                                                      | SLOT-19                            |
+| Aluno     | Avalia o monitor de forma anônima, depois de um atendimento ou pelo chat                | SLOT-33, SLOT-34                   |
+| Monitor   | Publica, edita e cancela horários, em sala reservada ou online                          | SLOT-11, SLOT-22, SLOT-38, SLOT-39 |
+| Monitor   | Vê os próximos atendimentos, registra presença e lê as próprias avaliações              | SLOT-17, SLOT-28, SLOT-32          |
+| Professor | Vê suas turmas, convida e remove monitores e aprova ou recusa pedidos de monitoria      | SLOT-9, SLOT-10, SLOT-19           |
+| Professor | Acompanha avaliações e total de presenças de cada monitor                               | SLOT-28, SLOT-32                   |
+| Admin     | Muda o papel dos usuários e cadastra disciplinas, turmas e salas                        | SLOT-6, SLOT-7, SLOT-8, SLOT-21    |
+| Todos     | Conversa por mensagens diretas, com caixa de entrada e mensagens não lidas              | SLOT-20, SLOT-29                   |
+| Todos     | Dashboard com a próxima ação de cada papel, telas para celular e acessíveis por teclado | SLOT-27, SLOT-24                   |
+
+### Contas de demonstração
+
+Depois de `php artisan migrate:fresh --seed`, todas com a senha `password`:
+
+| E-mail                    | Papel     | O que mostrar                                                    |
+| ------------------------- | --------- | ---------------------------------------------------------------- |
+| `admin@slot.test`         | Admin     | Usuários, disciplinas, turmas e salas                            |
+| `professor@slot.test`     | Professor | Turmas de LP1 T01 e OAC T01, pedidos de monitoria e presenças    |
+| `student@slot.test`       | Aluno     | Agendamentos, avaliação depois do atendimento e conversas        |
+| `monitor@slot.test`       | Monitor   | Horários com sala, atendimentos, presenças e mensagens não lidas |
+| `joao.silva@slot.test`    | Monitor   | Monitor de LP1 T01, com reserva de sala e presenças              |
+| `lucas.almeida@slot.test` | Aluno     | Avaliar o monitor João pela conversa                             |
+
+## Sprints
 
 | Sprint            | Objetivo                                                |
 | ----------------- | ------------------------------------------------------- |

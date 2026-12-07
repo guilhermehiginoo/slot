@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             ClassGroupSeeder::class,
             MonitorSeeder::class,
             SlotSeeder::class,
+            RoomReservationSeeder::class,
             BookingSeeder::class,
             MonitorReviewSeeder::class,
             AttendanceSeeder::class,

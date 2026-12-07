@@ -89,7 +89,7 @@ export default function SlotsIndex({
                     <ul className="overflow-hidden rounded-xl border bg-card">
                         <li
                             aria-hidden="true"
-                            className="hidden grid-cols-[1.3fr_1.5fr_1.25fr_.45fr_.8fr_1.2fr] gap-3 border-b bg-muted/60 px-4 py-3 text-sm font-medium lg:grid"
+                            className="hidden grid-cols-[1.1fr_1.1fr_1.1fr_.4fr_.8fr_1.7fr] gap-3 border-b bg-muted/60 px-4 py-3 text-sm font-medium lg:grid"
                         >
                             <span>Dia e horário</span>
                             <span>Turma</span>
@@ -101,7 +101,7 @@ export default function SlotsIndex({
                         {slots.data.map((slot) => (
                             <li
                                 key={slot.id}
-                                className="grid gap-3 border-b px-4 py-4 text-sm last:border-b-0 sm:grid-cols-2 lg:grid-cols-[1.3fr_1.5fr_1.25fr_.45fr_.8fr_1.2fr] lg:items-center"
+                                className="grid gap-3 border-b px-4 py-4 text-sm last:border-b-0 sm:grid-cols-2 lg:grid-cols-[1.1fr_1.1fr_1.1fr_.4fr_.8fr_1.7fr] lg:items-center"
                             >
                                 <div>
                                     <span className="font-medium">
@@ -137,15 +137,23 @@ export default function SlotsIndex({
                                 </span>
                                 <Badge
                                     variant={
-                                        slot.cancelled ? 'secondary' : 'outline'
+                                        slot.cancelled || slot.ended
+                                            ? 'secondary'
+                                            : 'outline'
                                     }
+                                    className="w-fit"
                                 >
-                                    {slot.cancelled ? 'Cancelado' : 'Publicado'}
+                                    {slot.cancelled
+                                        ? 'Cancelado'
+                                        : slot.ended
+                                          ? 'Encerrado'
+                                          : 'Publicado'}
                                 </Badge>
-                                <div className="flex flex-wrap items-center gap-1">
+                                <div className="flex flex-wrap items-center gap-1 lg:flex-nowrap">
                                     {!slot.cancelled &&
+                                        !slot.ended &&
                                         slot.booked_seats > 0 && (
-                                            <span className="px-3 text-xs text-muted-foreground">
+                                            <span className="px-3 text-xs whitespace-nowrap text-muted-foreground">
                                                 Com agendamentos
                                             </span>
                                         )}
@@ -159,7 +167,7 @@ export default function SlotsIndex({
                                             Editar
                                         </Button>
                                     )}
-                                    {!slot.cancelled && (
+                                    {!slot.cancelled && !slot.ended && (
                                         <Button
                                             variant="ghost"
                                             size="sm"

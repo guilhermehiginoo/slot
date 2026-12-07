@@ -59,7 +59,9 @@ class SlotController extends Controller
                 'capacity'            => $slot->capacity,
                 'cancelled'           => $slot->cancelled_at !== null,
                 'booked_seats'        => (int) $slot->booked_seats,
+                'ended'               => $slot->ends_at->isPast(),
                 'editable'            => $slot->cancelled_at === null
+                    && $slot->starts_at->isFuture()
                     && (int) $slot->booked_seats === 0
                     && $groups->contains('id', $slot->class_group_id),
             ]),

@@ -126,29 +126,22 @@ export function useNavSpace(): NavSpace {
         items: [...group.items, messages],
     }));
 
-    if (
-        !canManageSlots &&
-        !canReserveRooms &&
-        !canViewMonitorReviews &&
-        !canViewAppointments
-    ) {
+    const listed = groups.flatMap((group) => group.items);
+    const monitorItems = [
+        ...(canReserveRooms ? [reserveRoom] : []),
+        ...(canManageSlots ? [mySlots] : []),
+        ...(canViewAppointments ? [myAppointments, myAttendance] : []),
+        ...(canViewMonitorReviews ? [myReviews] : []),
+    ].filter((item) => !listed.includes(item));
+
+    if (monitorItems.length === 0) {
         return { groups };
     }
 
     return {
         groups: [
             ...groups,
-            {
-                label: 'Espaço do monitor',
-                items: [
-                    ...(canReserveRooms ? [reserveRoom] : []),
-                    ...(canManageSlots ? [mySlots] : []),
-                    ...(canViewAppointments
-                        ? [myAppointments, myAttendance]
-                        : []),
-                    ...(canViewMonitorReviews ? [myReviews] : []),
-                ],
-            },
+            { label: 'Espaço do monitor', items: monitorItems },
         ],
     };
 }
