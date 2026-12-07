@@ -20,8 +20,8 @@ class SaveSlot
             User::query()->lockForUpdate()->findOrFail($monitor->id);
             Gate::forUser($monitor)->authorize('create', [Slot::class, $classGroup]);
 
-            if ($slot !== null && $slot->refresh()->cancelled_at !== null) {
-                throw ValidationException::withMessages(['starts_at' => 'Este horário já foi cancelado']);
+            if ($slot !== null) {
+                $this->ensureEditable($slot);
             }
 
             if ($startsAt->lessThanOrEqualTo(now())) {
@@ -82,6 +82,24 @@ class SaveSlot
 
             return $weeks;
         }, attempts: 3);
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    private function ensureEditable(Slot $slot): void
+    {
+        $lockedSlot = Slot::query()->lockForUpdate()->findOrFail($slot->id);
+
+        if ($lockedSlot->cancelled_at !== null) {
+            throw ValidationException::withMessages(['starts_at' => 'Este horário já foi cancelado']);
+        }
+
+        if ($lockedSlot->activeBookings()->exists()) {
+            throw ValidationException::withMessages([
+                'starts_at' => 'Este horário já tem agendamentos e não pode ser editado. Para mudar, cancele o horário.',
+            ]);
+        }
     }
 
     /**

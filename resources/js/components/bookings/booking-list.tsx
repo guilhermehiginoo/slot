@@ -5,7 +5,7 @@ import { CancelBookingDialog } from '@/components/bookings/cancel-booking-dialog
 import { MonitorReviewDialog } from '@/components/bookings/monitor-review-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { bookingStatusMeta } from '@/lib/booking-status';
+import { bookingStatusOf } from '@/lib/booking-status';
 import { formatSlotPeriod } from '@/lib/dates';
 import type { StudentBooking } from '@/types';
 
@@ -23,7 +23,7 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
         <>
             <ul className="grid gap-3 md:grid-cols-2 lg:hidden">
                 {bookings.map((booking) => {
-                    const status = bookingStatusMeta[booking.status];
+                    const status = bookingStatusOf(booking);
 
                     return (
                         <li
@@ -103,7 +103,7 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                     </thead>
                     <tbody className="divide-y">
                         {bookings.map((booking) => {
-                            const status = bookingStatusMeta[booking.status];
+                            const status = bookingStatusOf(booking);
 
                             return (
                                 <tr key={booking.id}>
