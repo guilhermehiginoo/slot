@@ -34,6 +34,7 @@ export type MonitorSlot = {
     room_reservation_id: number | null;
     capacity: number;
     cancelled: boolean;
+    booked_seats: number;
     editable: boolean;
 };
 
