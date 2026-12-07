@@ -1,8 +1,8 @@
 # Tasks · SLOT-25
 
-- [ ] T1 · Horários presenciais do seed ligados às salas
+- [x] T1 · Horários presenciais do seed ligados às salas
     - Teste: `DatabaseSeederTest` (Cenário: Horários presenciais usam as salas cadastradas)
-    - Arquivos: `database/seeders/SlotSeeder.php`
+    - Arquivos: `database/seeders/SlotSeeder.php`, `MonitorReviewSeeder.php`, `AttendanceSeeder.php`
 - [ ] T2 · Reservas de sala de demonstração
     - Teste: `DatabaseSeederTest` (Cenário: Reservas de sala de demonstração)
     - Arquivos: `database/seeders/RoomReservationSeeder.php`, `database/seeders/DatabaseSeeder.php`

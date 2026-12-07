@@ -369,4 +369,24 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame($conversations, Conversation::count());
         $this->assertSame($messages, Message::count());
     }
+
+    #[TestDox('Cenário: Horários presenciais usam as salas cadastradas')]
+    public function test_in_person_slots_use_the_registered_rooms(): void
+    {
+        $this->seed();
+
+        $a204       = Room::firstWhere(['building' => 'CIVT', 'name' => 'A204']);
+        $monitorT02 = Slot::query()
+            ->whereRelation('monitor', 'email', 'monitor@slot.test')
+            ->whereHas('classGroup', fn ($query) => $query->where('number', 'T02')->whereRelation('course', 'code', 'IMD0030'))
+            ->get();
+        $online = Slot::query()->whereRelation('monitor', 'email', 'marina.santos@slot.test')->get();
+
+        $this->assertNotEmpty($monitorT02);
+        $this->assertSame([$a204->id], $monitorT02->pluck('room_id')->unique()->values()->all());
+        $this->assertSame(['CIVT A204'], $monitorT02->pluck('location')->unique()->values()->all());
+        $this->assertNotEmpty($online);
+        $this->assertSame([null], $online->pluck('room_id')->unique()->values()->all());
+        $this->assertSame(['Google Meet'], $online->pluck('location')->unique()->values()->all());
+    }
 }
