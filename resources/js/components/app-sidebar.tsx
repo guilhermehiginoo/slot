@@ -24,6 +24,7 @@ export function AppSidebar() {
                 <Link
                     href={dashboard()}
                     prefetch
+                    onClick={() => setOpenMobile(false)}
                     className="flex items-center gap-3"
                 >
                     <AppLogo />

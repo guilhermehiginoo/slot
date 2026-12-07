@@ -50,16 +50,17 @@ class ClassGroupController extends Controller
         ]);
 
         $monitors = ClassMonitor::query()->active()
-            ->select(['id', 'user_id', 'appointed_at'])->withReviewStats()
+            ->select(['id', 'user_id', 'appointed_at'])->withReviewStats()->withAttendanceCount()
             ->where('class_group_id', $classGroup->id)
             ->with('monitor:id,name')
             ->orderBy(User::select('name')->whereColumn('users.id', 'class_monitor.user_id'))
             ->get()
             ->map(fn (ClassMonitor $classMonitor) => [
-                'id'           => $classMonitor->user_id,
-                'name'         => $classMonitor->monitor->name,
-                'appointed_at' => $classMonitor->appointed_at->toIso8601String(),
-                'reviews'      => $classMonitor->reviewSummary(),
+                'id'               => $classMonitor->user_id,
+                'name'             => $classMonitor->monitor->name,
+                'appointed_at'     => $classMonitor->appointed_at->toIso8601String(),
+                'attendance_count' => (int) $classMonitor->attendance_count,
+                'reviews'          => $classMonitor->reviewSummary(),
             ]);
 
         $invitations = $classGroup->monitorInvitations()

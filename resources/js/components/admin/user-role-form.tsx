@@ -59,7 +59,16 @@ export function UserRoleForm({ user, isCurrentUser }: Props) {
                         }}
                         disabled={isCurrentUser || form.processing}
                     >
-                        <SelectTrigger id={selectId} className="flex-1 md:w-40">
+                        <SelectTrigger
+                            id={selectId}
+                            className="flex-1 md:w-40"
+                            aria-invalid={Boolean(form.errors.role)}
+                            aria-describedby={
+                                form.errors.role
+                                    ? `${selectId}-error`
+                                    : undefined
+                            }
+                        >
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -79,7 +88,10 @@ export function UserRoleForm({ user, isCurrentUser }: Props) {
                         Salvar
                     </Button>
                 </div>
-                <InputError message={form.errors.role} />
+                <InputError
+                    id={`${selectId}-error`}
+                    message={form.errors.role}
+                />
             </form>
         </li>
     );

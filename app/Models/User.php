@@ -6,16 +6,19 @@ use App\Enums\Role;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Attributes\{Fillable, Hidden};
+use Illuminate\Database\Eloquent\Attributes\{Fillable, Hidden, Scope};
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\{BelongsToMany, HasMany};
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\{Carbon, Str};
 
 /**
  * @property int $id
  * @property string $name
+ * @property string $search_name
  * @property string $email
  * @property Role $role
  * @property CarbonImmutable|null $admin_since
@@ -56,6 +59,22 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    public static function normalizeName(string $name): string
+    {
+        return Str::lower(Str::ascii($name));
+    }
+
+    /**
+     * @return Attribute<string, string>
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::set(fn (string $value) => [
+            'name'        => $value,
+            'search_name' => self::normalizeName($value),
+        ]);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === Role::Admin;
@@ -94,5 +113,53 @@ class User extends Authenticatable implements MustVerifyEmail
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+
+    /**
+     * @return HasMany<RoomReservation, $this>
+     */
+    public function roomReservations(): HasMany
+    {
+        return $this->hasMany(RoomReservation::class);
+    }
+
+    /**
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function teaching(Builder $query): void
+    {
+        $query->where('role', Role::Professor)
+            ->whereHas('taughtClassGroups', fn (Builder $query) => $query->offered());
+    }
+
+    /**
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function monitoring(Builder $query): void
+    {
+        $query->where('role', Role::Student)
+            ->whereHas('monitoredClassGroups', fn (Builder $query) => $query->offered());
+    }
+
+    /**
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function listedInDirectory(Builder $query): void
+    {
+        $query->where(fn (Builder $query) => $query->teaching()->orWhere(fn (Builder $query) => $query->monitoring()));
+    }
+
+    /**
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function searchName(Builder $query, ?string $term): void
+    {
+        if ($term !== null) {
+            $query->whereLike('search_name', '%' . self::normalizeName($term) . '%');
+        }
     }
 }

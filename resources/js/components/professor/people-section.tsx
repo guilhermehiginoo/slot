@@ -29,7 +29,7 @@ export function PeopleSection({ title, columns, rows, emptyMessage }: Props) {
 
             {rows.length > 0 && (
                 <>
-                    <ul className="grid gap-3 md:hidden">
+                    <ul className="grid gap-3 lg:hidden">
                         {rows.map((row) => (
                             <li
                                 key={row.id}
@@ -53,7 +53,7 @@ export function PeopleSection({ title, columns, rows, emptyMessage }: Props) {
                         ))}
                     </ul>
 
-                    <div className="hidden overflow-hidden rounded-xl border bg-card md:block">
+                    <div className="hidden overflow-hidden rounded-xl border bg-card lg:block">
                         <table className="w-full text-sm">
                             <thead className="bg-muted/50 text-left text-xs text-muted-foreground uppercase">
                                 <tr>

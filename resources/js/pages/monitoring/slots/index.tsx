@@ -4,6 +4,7 @@ import { useState } from 'react';
 import SlotController from '@/actions/App/Http/Controllers/Monitoring/SlotController';
 import { SlotForm } from '@/components/monitoring/slot-form';
 import type { MonitorSlot, SlotGroup } from '@/components/monitoring/slot-form';
+import type { RoomReservationOption } from '@/types';
 import { Pagination } from '@/components/pagination';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import type { Paginated } from '@/types';
+import type { Paginated, RoomOption } from '@/types';
 
 function dateLabel(value: string) {
     const [year, month, day] = value.slice(0, 10).split('-');
@@ -25,9 +26,13 @@ function dateLabel(value: string) {
 export default function SlotsIndex({
     groups,
     slots,
+    rooms,
+    reservations,
 }: {
     groups: SlotGroup[];
     slots: Paginated<MonitorSlot>;
+    rooms: RoomOption[];
+    reservations: RoomReservationOption[];
 }) {
     const [editing, setEditing] = useState<MonitorSlot | null>(null);
     const [formOpen, setFormOpen] = useState(false);
@@ -111,8 +116,20 @@ export default function SlotsIndex({
                                     </div>
                                 </div>
                                 <span>{slot.group}</span>
-                                <span className="break-all">
-                                    {slot.location}
+                                <span className="break-words">
+                                    {slot.room
+                                        ? `${slot.room.building} ${slot.room.name}${
+                                              slot.room.is_active === false
+                                                  ? ' (inativa)'
+                                                  : ''
+                                          }${
+                                              slot.location &&
+                                              slot.location !==
+                                                  `${slot.room.building} ${slot.room.name}`
+                                                  ? ` · ${slot.location}`
+                                                  : ''
+                                          }`
+                                        : slot.location}
                                 </span>
                                 <span>
                                     {slot.capacity}
@@ -125,7 +142,13 @@ export default function SlotsIndex({
                                 >
                                     {slot.cancelled ? 'Cancelado' : 'Publicado'}
                                 </Badge>
-                                <div className="flex flex-wrap gap-1">
+                                <div className="flex flex-wrap items-center gap-1">
+                                    {!slot.cancelled &&
+                                        slot.booked_seats > 0 && (
+                                            <span className="px-3 text-xs text-muted-foreground">
+                                                Com agendamentos
+                                            </span>
+                                        )}
                                     {slot.editable && (
                                         <Button
                                             variant="ghost"
@@ -168,6 +191,8 @@ export default function SlotsIndex({
                     {formOpen && (
                         <SlotForm
                             groups={groups}
+                            rooms={rooms}
+                            reservations={reservations}
                             slot={editing}
                             onClose={() => setFormOpen(false)}
                         />

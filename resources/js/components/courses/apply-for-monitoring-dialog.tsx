@@ -61,8 +61,17 @@ export function ApplyForMonitoringDialog({
                                     rows={4}
                                     maxLength={500}
                                     placeholder="Conte por que você quer ser monitor desta turma."
+                                    aria-invalid={Boolean(errors.message)}
+                                    aria-describedby={
+                                        errors.message
+                                            ? `${messageId}-error`
+                                            : undefined
+                                    }
                                 />
-                                <InputError message={errors.message} />
+                                <InputError
+                                    id={`${messageId}-error`}
+                                    message={errors.message}
+                                />
                                 <InputError message={errors.application} />
                             </div>
 

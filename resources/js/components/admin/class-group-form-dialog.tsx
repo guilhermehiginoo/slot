@@ -21,13 +21,21 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import type { AdminClassGroup, CourseOption, ProfessorOption } from '@/types';
+import type {
+    AdminClassGroup,
+    CourseOption,
+    ProfessorOption,
+    RoomOption,
+} from '@/types';
+
+const noRoom = 'none';
 
 type Props = {
     open: boolean;
     classGroup: AdminClassGroup | null;
     courses: CourseOption[];
     professors: ProfessorOption[];
+    rooms: RoomOption[];
     currentSemester: string;
     onClose: () => void;
 };
@@ -37,6 +45,7 @@ export function ClassGroupFormDialog({
     classGroup,
     courses,
     professors,
+    rooms,
     currentSemester,
     onClose,
 }: Props) {
@@ -50,6 +59,13 @@ export function ClassGroupFormDialog({
         courses.some((course) => course.id === classGroup.course.id)
             ? courses
             : [classGroup.course, ...courses];
+
+    const roomOptions =
+        classGroup === null ||
+        classGroup.room === null ||
+        rooms.some((room) => room.id === classGroup.room?.id)
+            ? rooms
+            : [classGroup.room, ...rooms];
 
     return (
         <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
@@ -73,6 +89,7 @@ export function ClassGroupFormDialog({
                             classGroup={classGroup}
                             courses={courseOptions}
                             professors={professors}
+                            rooms={roomOptions}
                             currentSemester={currentSemester}
                             errors={errors}
                             processing={processing}
@@ -88,6 +105,7 @@ type FieldsProps = {
     classGroup: AdminClassGroup | null;
     courses: CourseOption[];
     professors: ProfessorOption[];
+    rooms: RoomOption[];
     currentSemester: string;
     errors: Record<string, string>;
     processing: boolean;
@@ -97,12 +115,16 @@ function ClassGroupFields({
     classGroup,
     courses,
     professors,
+    rooms,
     currentSemester,
     errors,
     processing,
 }: FieldsProps) {
     const [selectedProfessors, setSelectedProfessors] = useState<number[]>(
         classGroup?.professors.map((professor) => professor.id) ?? [],
+    );
+    const [selectedRoom, setSelectedRoom] = useState<string>(
+        classGroup?.room ? classGroup.room.id.toString() : noRoom,
     );
 
     const professorsError =
@@ -124,6 +146,9 @@ function ClassGroupFields({
                             id="course_id"
                             className="h-11 w-full"
                             aria-invalid={errors.course_id !== undefined}
+                            aria-describedby={
+                                errors.course_id ? 'course_id-error' : undefined
+                            }
                         >
                             <SelectValue placeholder="Selecione a disciplina" />
                         </SelectTrigger>
@@ -138,7 +163,10 @@ function ClassGroupFields({
                             ))}
                         </SelectContent>
                     </Select>
-                    <InputError message={errors.course_id} />
+                    <InputError
+                        id="course_id-error"
+                        message={errors.course_id}
+                    />
                 </div>
 
                 <div className="grid grid-cols-1 content-start gap-2">
@@ -147,9 +175,14 @@ function ClassGroupFields({
                         id="semester"
                         name="semester"
                         defaultValue={classGroup?.semester ?? currentSemester}
-                        aria-describedby="semester-hint"
                         className="h-11"
                         required
+                        aria-invalid={Boolean(errors.semester)}
+                        aria-describedby={
+                            errors.semester
+                                ? 'semester-hint semester-error'
+                                : 'semester-hint'
+                        }
                     />
                     <p
                         id="semester-hint"
@@ -157,7 +190,7 @@ function ClassGroupFields({
                     >
                         Formato: ano.1 ou ano.2
                     </p>
-                    <InputError message={errors.semester} />
+                    <InputError id="semester-error" message={errors.semester} />
                 </div>
 
                 <div className="grid grid-cols-1 content-start gap-2">
@@ -169,8 +202,12 @@ function ClassGroupFields({
                         placeholder="Ex.: T01"
                         className="h-11"
                         required
+                        aria-invalid={Boolean(errors.number)}
+                        aria-describedby={
+                            errors.number ? 'number-error' : undefined
+                        }
                     />
-                    <InputError message={errors.number} />
+                    <InputError id="number-error" message={errors.number} />
                 </div>
 
                 <div className="grid grid-cols-1 content-start gap-2">
@@ -180,6 +217,9 @@ function ClassGroupFields({
                         professors={professors}
                         selected={selectedProfessors}
                         invalid={professorsError !== undefined}
+                        describedBy={
+                            professorsError ? 'professors-error' : undefined
+                        }
                         onApply={setSelectedProfessors}
                     />
                     {selectedProfessors.map((id) => (
@@ -190,7 +230,10 @@ function ClassGroupFields({
                             value={id}
                         />
                     ))}
-                    <InputError message={professorsError} />
+                    <InputError
+                        id="professors-error"
+                        message={professorsError}
+                    />
                 </div>
 
                 <div className="grid grid-cols-1 content-start gap-2">
@@ -200,10 +243,15 @@ function ClassGroupFields({
                         name="schedule"
                         defaultValue={classGroup?.schedule}
                         placeholder="Ex.: 35M12"
-                        aria-describedby="schedule-hint"
                         className="h-11"
                         maxLength={50}
                         required
+                        aria-invalid={Boolean(errors.schedule)}
+                        aria-describedby={
+                            errors.schedule
+                                ? 'schedule-hint schedule-error'
+                                : 'schedule-hint'
+                        }
                     />
                     <p
                         id="schedule-hint"
@@ -211,7 +259,51 @@ function ClassGroupFields({
                     >
                         Código exibido aos alunos.
                     </p>
-                    <InputError message={errors.schedule} />
+                    <InputError id="schedule-error" message={errors.schedule} />
+                </div>
+
+                <div className="grid grid-cols-1 content-start gap-2">
+                    <Label htmlFor="room_id">Sala (opcional)</Label>
+                    <Select
+                        value={selectedRoom}
+                        onValueChange={setSelectedRoom}
+                    >
+                        <SelectTrigger
+                            id="room_id"
+                            className="min-h-11 w-full"
+                            aria-invalid={errors.room_id !== undefined}
+                            aria-describedby={
+                                errors.room_id ? 'class-room-error' : undefined
+                            }
+                        >
+                            <SelectValue placeholder="Selecione uma sala" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value={noRoom}>
+                                Sem sala definida
+                            </SelectItem>
+                            {rooms.map((room) => (
+                                <SelectItem
+                                    key={room.id}
+                                    value={room.id.toString()}
+                                >
+                                    {room.building} · {room.name}
+                                    {room.is_active === false
+                                        ? ' (Inativa)'
+                                        : ''}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    <input
+                        type="hidden"
+                        name="room_id"
+                        value={selectedRoom === noRoom ? '' : selectedRoom}
+                    />
+                    <InputError
+                        id="class-room-error"
+                        message={errors.room_id}
+                    />
                 </div>
             </div>
 

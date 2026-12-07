@@ -5,7 +5,12 @@ import { Button } from '@/components/ui/button';
 import { formatSlotPeriod } from '@/lib/dates';
 import type { AvailableSlot } from '@/types';
 
-export function AvailableSlotList({ slots }: { slots: AvailableSlot[] }) {
+type Props = {
+    slots: AvailableSlot[];
+    canBook?: boolean;
+};
+
+export function AvailableSlotList({ slots, canBook = true }: Props) {
     const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(
         null,
     );
@@ -30,7 +35,7 @@ export function AvailableSlotList({ slots }: { slots: AvailableSlot[] }) {
                         <div className="text-sm">
                             <SlotSeats slot={slot} />
                         </div>
-                        {slot.remaining_seats > 0 && (
+                        {canBook && slot.remaining_seats > 0 && (
                             <Button
                                 type="button"
                                 className="mt-1 h-11 w-full"
@@ -79,7 +84,7 @@ export function AvailableSlotList({ slots }: { slots: AvailableSlot[] }) {
                                     <SlotSeats slot={slot} />
                                 </td>
                                 <td className="px-4 py-4 text-right">
-                                    {slot.remaining_seats > 0 && (
+                                    {canBook && slot.remaining_seats > 0 && (
                                         <Button
                                             type="button"
                                             size="sm"

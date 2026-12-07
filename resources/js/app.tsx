@@ -5,6 +5,11 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import { configureEcho } from '@laravel/echo-react';
+
+configureEcho({
+    broadcaster: import.meta.env.VITE_REVERB_APP_KEY ? 'reverb' : 'null',
+});
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 

@@ -1,21 +1,38 @@
 <?php
 
-use App\Http\Controllers\{BookingController, CourseController, DashboardController, MonitorApplicationController, MonitorInvitationController};
-use App\Http\Controllers\Monitoring\{AppointmentController, MonitorReviewController, SlotController};
+use App\Http\Controllers\{BookingController, ConversationController, CourseController, DashboardController, MessageController, MonitorApplicationController, MonitorInvitationController, PersonController, RoomController, RoomReservationController};
+use App\Http\Controllers\Monitoring\{AppointmentController, AttendanceController, ConversationMonitorReviewController, MonitorReviewController, SlotController};
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('visao-geral', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('salas-disponiveis', [RoomReservationController::class, 'index'])->name('room-reservations.index');
+    Route::post('reservas-de-salas', [RoomReservationController::class, 'store'])->name('room-reservations.store');
+    Route::delete('reservas-de-salas/{roomReservation}', [RoomReservationController::class, 'destroy'])->name('room-reservations.destroy');
+    Route::get('salas/{room}', [RoomController::class, 'show'])->name('rooms.show');
 
     Route::resource('disciplinas', CourseController::class)
         ->only(['index', 'show'])
         ->names('courses')
         ->parameters(['disciplinas' => 'course:code']);
 
+    Route::resource('pessoas', PersonController::class)
+        ->only(['index', 'show'])
+        ->names('people')
+        ->parameters(['pessoas' => 'user']);
+
+    Route::post('pessoas/{user}/conversas', [ConversationController::class, 'store'])->name('people.conversations.store');
+    Route::get('mensagens', [ConversationController::class, 'index'])->name('conversations.index');
+    Route::get('mensagens/{conversation}', [ConversationController::class, 'show'])->name('conversations.show');
+    Route::post('mensagens/{conversation}/mensagens', [MessageController::class, 'store'])->name('conversations.messages.store');
+    Route::post('mensagens/{conversation}/avaliacoes', [ConversationMonitorReviewController::class, 'store'])->name('conversations.reviews.store');
+
     Route::get('monitorias/avaliacoes', [MonitorReviewController::class, 'index'])->name('monitor.reviews.index');
     Route::get('monitorias/atendimentos', [AppointmentController::class, 'index'])->name('monitor.appointments.index');
+    Route::get('monitorias/presencas', [AttendanceController::class, 'index'])->name('monitor.attendance.index');
+    Route::patch('monitorias/presencas/{booking}', [AttendanceController::class, 'update'])->name('monitor.attendance.update');
     Route::post('meus-agendamentos/{booking}/avaliacoes', [MonitorReviewController::class, 'store'])->name('monitor.reviews.store');
 
     Route::prefix('monitorias/horarios')->name('monitor.slots.')->group(function () {

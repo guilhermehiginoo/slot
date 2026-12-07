@@ -1,9 +1,12 @@
 export type * from './admin';
 export type * from './auth';
 export type * from './bookings';
+export type * from './conversations';
 export type * from './courses';
 export type * from './monitoring';
 export type * from './navigation';
 export type * from './pagination';
+export type * from './people';
 export type * from './professor';
+export type * from './room-reservations';
 export type * from './ui';

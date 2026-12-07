@@ -63,8 +63,19 @@ export function RejectApplicationDialog({
                                     rows={4}
                                     maxLength={500}
                                     placeholder="Ex.: As vagas de monitoria desta turma já foram preenchidas."
+                                    aria-invalid={Boolean(
+                                        errors.rejection_reason,
+                                    )}
+                                    aria-describedby={
+                                        errors.rejection_reason
+                                            ? `${reasonId}-error`
+                                            : undefined
+                                    }
                                 />
-                                <InputError message={errors.rejection_reason} />
+                                <InputError
+                                    id={`${reasonId}-error`}
+                                    message={errors.rejection_reason}
+                                />
                                 <InputError message={errors.application} />
                             </div>
 
