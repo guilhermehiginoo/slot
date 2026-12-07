@@ -55,44 +55,14 @@
         "workload_hours": 90
     },
     {
-        "code": "IMD0011.0",
-        "name": "Circuitos Lógicos",
-        "workload_hours": 60
-    },
-    {
-        "code": "IMD0011.1",
-        "name": "Laboratório de Circuitos Lógicos",
-        "workload_hours": 30
-    },
-    {
         "code": "IMD0012",
         "name": "Introdução às Técnicas de Programação",
         "workload_hours": 90
     },
     {
-        "code": "IMD0012.0",
-        "name": "Introdução às Técnicas de Programação",
-        "workload_hours": 60
-    },
-    {
-        "code": "IMD0012.1",
-        "name": "Práticas de Técnicas de Programação",
-        "workload_hours": 30
-    },
-    {
         "code": "IMD0013",
         "name": "Elementos de Matemática para Computação",
         "workload_hours": 90
-    },
-    {
-        "code": "IMD0013.0",
-        "name": "Elementos de Matemática para Computação",
-        "workload_hours": 60
-    },
-    {
-        "code": "IMD0013.1",
-        "name": "Práticas de Elementos de Matemática para Computação",
-        "workload_hours": 30
     },
     {
         "code": "IMD0014",
@@ -143,16 +113,6 @@
         "code": "IMD0023",
         "name": "Fundamentos Matemáticos da Computação",
         "workload_hours": 90
-    },
-    {
-        "code": "IMD0023.0",
-        "name": "Fundamentos Matemáticos da Computação",
-        "workload_hours": 60
-    },
-    {
-        "code": "IMD0023.1",
-        "name": "Práticas de Fundamentos Matemáticos da Computação",
-        "workload_hours": 30
     },
     {
         "code": "IMD0024",
