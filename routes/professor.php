@@ -3,7 +3,7 @@
 use App\Http\Controllers\Professor\{ClassGroupController, ClassMonitorController, MonitorApplicationController, MonitorInvitationController};
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth', 'verified'])
+Route::middleware(['auth'])
     ->prefix('professor')
     ->name('professor.')
     ->group(function () {
