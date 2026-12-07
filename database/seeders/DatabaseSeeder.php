@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             SlotSeeder::class,
             BookingSeeder::class,
             MonitorReviewSeeder::class,
+            AttendanceSeeder::class,
             ConversationSeeder::class,
         ]);
     }

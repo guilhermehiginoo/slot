@@ -18,6 +18,10 @@ export type MonitorAppointment = {
     };
 };
 
+export type MonitorAttendance = MonitorAppointment & {
+    status: 'confirmed' | 'attended' | 'no_show';
+};
+
 export type MonitorInvitationStatus =
     | 'pending'
     | 'accepted'

@@ -14,6 +14,32 @@ class DatabaseSeederTest extends TestCase
 {
     use RefreshDatabase;
 
+    #[TestDox('Cenário: Dados de presença são idempotentes e preservam correções')]
+    public function test_attendance_examples_preserve_user_corrections_when_reseeded(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 6)->setTime(12, 0));
+        $this->seed();
+
+        foreach (['monitor@slot.test', 'joao.silva@slot.test'] as $email) {
+            $monitor = User::firstWhere('email', $email);
+
+            foreach ([BookingStatus::Attended, BookingStatus::NoShow] as $status) {
+                $this->assertTrue(Booking::query()->where('status', $status)
+                    ->whereRelation('slot', 'monitor_id', $monitor->id)->exists());
+            }
+        }
+
+        $marked = Booking::query()->where('status', BookingStatus::Attended)->firstOrFail();
+        $marked->update(['status' => BookingStatus::NoShow]);
+        $slotCount    = Slot::query()->count();
+        $bookingCount = Booking::query()->count();
+        $this->seed();
+
+        $this->assertSame($slotCount, Slot::query()->count());
+        $this->assertSame($bookingCount, Booking::query()->count());
+        $this->assertSame(BookingStatus::NoShow, $marked->refresh()->status);
+    }
+
     #[TestDox('Cenário: Seeder cria salas realistas')]
     public function test_room_seeder_creates_realistic_rooms()
     {
@@ -238,7 +264,7 @@ class DatabaseSeederTest extends TestCase
 
         $this->assertCount(1, $fullSlots);
         $this->assertSame('IMD0030', $fullSlots->first()->classGroup->course->code);
-        $this->assertSame(9, Booking::count());
+        $this->assertSame(13, Booking::count());
         $this->assertSame(2, Booking::where('status', BookingStatus::Cancelled)->count());
         $this->assertSame(1, User::firstWhere('email', 'student@slot.test')->bookings()->where('status', BookingStatus::Cancelled)->count());
     }
@@ -248,7 +274,7 @@ class DatabaseSeederTest extends TestCase
         $this->seed();
         $this->seed(BookingSeeder::class);
 
-        $this->assertSame(9, Booking::count());
+        $this->assertSame(13, Booking::count());
     }
 
     public function test_seeder_lets_the_demo_student_review_and_gives_the_demo_monitor_reviews()
