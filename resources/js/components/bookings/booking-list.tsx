@@ -98,7 +98,9 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                             <th className="px-4 py-3 font-medium">Local</th>
                             <th className="px-4 py-3 font-medium">Assunto</th>
                             <th className="px-4 py-3 font-medium">Status</th>
-                            <th className="px-4 py-3 font-medium">Ação</th>
+                            <th className="px-4 py-3 text-right font-medium">
+                                Ação
+                            </th>
                         </tr>
                     </thead>
                     <tbody className="divide-y">
@@ -124,31 +126,29 @@ export function BookingList({ bookings }: { bookings: StudentBooking[] }) {
                                     <td className="px-4 py-4">
                                         {booking.slot.monitor}
                                     </td>
-                                    <td className="px-4 py-4">
+                                    <td className="px-4 py-4 whitespace-nowrap">
                                         {formatSlotPeriod(
                                             booking.slot.starts_at,
                                             booking.slot.ends_at,
                                         )}
                                     </td>
-                                    <td className="px-4 py-4">
+                                    <td className="px-4 py-4 whitespace-nowrap">
                                         {booking.slot.location}
                                     </td>
-                                    <td className="max-w-xs px-4 py-4 text-muted-foreground">
+                                    <td className="max-w-xs min-w-40 px-4 py-4 text-muted-foreground">
                                         {booking.subject ?? '—'}
                                     </td>
                                     <td className="px-4 py-4">
-                                        <div className="flex flex-col items-start gap-2">
-                                            <Badge variant={status.variant}>
-                                                {status.label}
-                                            </Badge>
-                                            {canCancel(booking) && (
-                                                <CancelBookingDialog
-                                                    bookingId={booking.id}
-                                                />
-                                            )}
-                                        </div>
+                                        <Badge variant={status.variant}>
+                                            {status.label}
+                                        </Badge>
                                     </td>
-                                    <td className="px-4 py-4">
+                                    <td className="px-4 py-4 text-right">
+                                        {canCancel(booking) && (
+                                            <CancelBookingDialog
+                                                bookingId={booking.id}
+                                            />
+                                        )}
                                         {booking.can_review && (
                                             <Button
                                                 type="button"

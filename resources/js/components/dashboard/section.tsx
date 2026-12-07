@@ -14,12 +14,16 @@ export function DashboardSection({
 }) {
     return (
         <section className="min-w-0 rounded-xl border bg-card p-4 md:p-5">
-            <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-lg font-semibold tracking-tight">
+            <header className="mb-3 flex items-center justify-between gap-3">
+                <h2 className="min-w-0 text-lg font-semibold tracking-tight">
                     {title}
                 </h2>
                 {action && (
-                    <Button asChild variant="ghost" className="min-h-11">
+                    <Button
+                        asChild
+                        variant="ghost"
+                        className="-mr-3 min-h-11 shrink-0 text-primary hover:text-primary"
+                    >
                         <Link href={action.href}>{action.title}</Link>
                     </Button>
                 )}

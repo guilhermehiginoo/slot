@@ -11,6 +11,23 @@ export type UpcomingBooking = {
     endsAt: string;
 };
 
+function bySlot(bookings: UpcomingBooking[]) {
+    const slots = new Map<string, UpcomingBooking & { count: number }>();
+
+    for (const booking of bookings) {
+        const key = `${booking.startsAt}|${booking.endsAt}`;
+        const slot = slots.get(key);
+
+        if (slot) {
+            slot.count++;
+        } else {
+            slots.set(key, { ...booking, count: 1 });
+        }
+    }
+
+    return [...slots.values()];
+}
+
 export function Upcoming({
     bookings,
     title,
@@ -49,7 +66,10 @@ export function Upcoming({
                         </h3>
                     )}
                     <ul className="divide-y">
-                        {group.map((booking) => (
+                        {(grouped
+                            ? bySlot(group)
+                            : group.map((booking) => ({ ...booking, count: 1 }))
+                        ).map((booking) => (
                             <li
                                 key={booking.id}
                                 className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2 text-sm"
@@ -66,6 +86,13 @@ export function Upcoming({
                                         booking.endsAt,
                                     )}
                                 </span>
+                                {grouped && (
+                                    <span className="text-xs font-medium text-primary">
+                                        {booking.count === 1
+                                            ? '1 aluno'
+                                            : `${booking.count} alunos`}
+                                    </span>
+                                )}
                             </li>
                         ))}
                     </ul>

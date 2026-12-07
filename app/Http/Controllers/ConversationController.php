@@ -20,7 +20,7 @@ class ConversationController extends Controller
         $conversations = Conversation::query()
             ->forParticipant($viewer)
             ->select(['id', 'user_one_id', 'user_two_id'])
-            ->with(['userOne:id,name', 'userTwo:id,name', 'latestMessage:id,conversation_id,body'])
+            ->with(['userOne:id,name', 'userTwo:id,name', 'latestMessage:id,conversation_id,user_id,body,created_at'])
             ->withMax('messages as last_message_id', 'id')
             ->withCount(['messages as unread_count' => function (Builder $messages) use ($viewer): void {
                 /** @var Builder<Message> $messages */
@@ -30,10 +30,12 @@ class ConversationController extends Controller
             ->orderByDesc('id')
             ->paginate(15)
             ->through(fn (Conversation $conversation) => [
-                'id'          => $conversation->id,
-                'participant' => $conversation->otherParticipant($viewer)->name,
-                'preview'     => $conversation->latestMessage === null ? null : Str::limit($conversation->latestMessage->body, 120),
-                'unread'      => $conversation->unread_count,
+                'id'                => $conversation->id,
+                'participant'       => $conversation->otherParticipant($viewer)->name,
+                'preview'           => $conversation->latestMessage === null ? null : Str::limit($conversation->latestMessage->body, 120),
+                'unread'            => $conversation->unread_count,
+                'last_message_mine' => $conversation->latestMessage?->user_id === $viewer->id,
+                'last_message_at'   => $conversation->latestMessage?->created_at?->setTimezone(Slot::TIMEZONE)->toIso8601String(),
             ]);
 
         return Inertia::render('conversations/index', ['conversations' => $conversations]);

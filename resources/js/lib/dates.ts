@@ -31,14 +31,56 @@ export function formatSlotPeriod(startsAt: string, endsAt: string): string {
     return `${slotDayFormat.format(start)} · ${slotTimeFormat.format(start)}–${slotTimeFormat.format(end)}`;
 }
 
-const messageDateFormat = new Intl.DateTimeFormat('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
+const messageDayKeyFormat = new Intl.DateTimeFormat('en-CA', {
     timeZone: slotTimeZone,
 });
 
-export function formatMessageTime(value: string): string {
-    return messageDateFormat.format(new Date(value)).replace(',', ' ·');
+const messageDayFormat = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: slotTimeZone,
+});
+
+const shortDayFormat = new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: slotTimeZone,
+});
+
+export function messageDayKey(value: string): string {
+    return messageDayKeyFormat.format(new Date(value));
+}
+
+function relativeDay(value: string): 'Hoje' | 'Ontem' | null {
+    const day = messageDayKey(value);
+    const now = Date.now();
+
+    if (day === messageDayKeyFormat.format(now)) {
+        return 'Hoje';
+    }
+
+    if (day === messageDayKeyFormat.format(now - 86_400_000)) {
+        return 'Ontem';
+    }
+
+    return null;
+}
+
+export function formatMessageDay(value: string): string {
+    return relativeDay(value) ?? messageDayFormat.format(new Date(value));
+}
+
+export function formatMessageClock(value: string): string {
+    return slotTimeFormat.format(new Date(value));
+}
+
+export function formatConversationTime(value: string): string {
+    const day = relativeDay(value);
+
+    if (day === 'Hoje') {
+        return formatMessageClock(value);
+    }
+
+    return day ?? shortDayFormat.format(new Date(value));
 }
