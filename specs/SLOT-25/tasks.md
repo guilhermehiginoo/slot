@@ -3,7 +3,7 @@
 - [x] T1 · Horários presenciais do seed ligados às salas
     - Teste: `DatabaseSeederTest` (Cenário: Horários presenciais usam as salas cadastradas)
     - Arquivos: `database/seeders/SlotSeeder.php`, `MonitorReviewSeeder.php`, `AttendanceSeeder.php`
-- [ ] T2 · Reservas de sala de demonstração
+- [x] T2 · Reservas de sala de demonstração
     - Teste: `DatabaseSeederTest` (Cenário: Reservas de sala de demonstração)
     - Arquivos: `database/seeders/RoomReservationSeeder.php`, `database/seeders/DatabaseSeeder.php`
 - [ ] T3 · Conversas com avaliação pelo chat e mensagem não lida

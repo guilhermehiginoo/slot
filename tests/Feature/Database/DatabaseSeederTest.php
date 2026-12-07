@@ -3,7 +3,7 @@
 namespace Tests\Feature\Database;
 
 use App\Enums\{BookingStatus, MonitorApplicationStatus, Role};
-use App\Models\{Booking, ClassGroup, ClassMonitor, Conversation, Course, Message, MonitorApplication, MonitorInvitation, MonitorReview, Room, Slot, User};
+use App\Models\{Booking, ClassGroup, ClassMonitor, Conversation, Course, Message, MonitorApplication, MonitorInvitation, MonitorReview, Room, RoomReservation, Slot, User};
 use Database\Seeders\{BookingSeeder, ClassGroupSeeder, ConversationSeeder, CourseSeeder, MonitorReviewSeeder, MonitorSeeder, RoomSeeder, SlotSeeder};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -388,5 +388,21 @@ class DatabaseSeederTest extends TestCase
         $this->assertNotEmpty($online);
         $this->assertSame([null], $online->pluck('room_id')->unique()->values()->all());
         $this->assertSame(['Google Meet'], $online->pluck('location')->unique()->values()->all());
+    }
+
+    #[TestDox('Cenário: Reservas de sala de demonstração')]
+    public function test_seeder_creates_two_upcoming_room_reservations_once(): void
+    {
+        $this->seed();
+        $this->seed();
+
+        $reservations = RoomReservation::query()->whereNull('cancelled_at')->where('starts_at', '>', now())->get();
+
+        $this->assertCount(2, $reservations);
+        $this->assertCount(2, $reservations->pluck('room_id')->unique());
+        $this->assertSame(
+            ['joao.silva@slot.test', 'monitor@slot.test'],
+            User::whereIn('id', $reservations->pluck('user_id'))->orderBy('email')->pluck('email')->all(),
+        );
     }
 }
