@@ -2,7 +2,7 @@
 
 Card: https://slotgestao.atlassian.net/browse/SLOT-39
 Tipo: Bugfix · Branch: `bugfix/SLOT-39-cancelar-agendamentos-do-horario-cancelado` · Base: `develop`
-Aprovado por:
+Aprovado por: Guilherme Higino
 
 ## Objetivo
 
