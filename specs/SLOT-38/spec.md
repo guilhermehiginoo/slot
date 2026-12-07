@@ -2,7 +2,7 @@
 
 Card: https://slotgestao.atlassian.net/browse/SLOT-38
 Tipo: Bugfix · Branch: `bugfix/SLOT-38-bloquear-edicao-horario-agendado` · Base: `develop`
-Aprovado por:
+Aprovado por: Guilherme Higino
 
 ## Objetivo
 
