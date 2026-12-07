@@ -97,12 +97,9 @@ class RecordAttendanceTest extends TestCase
         $this->assertSame(BookingStatus::Confirmed, $this->booking->refresh()->status);
     }
 
-    public function test_guests_and_unverified_monitors_cannot_mark(): void
+    public function test_guests_cannot_mark(): void
     {
         $this->patch($this->path(), ['status' => 'attended'])->assertRedirect(route('login'));
-        $this->monitor->forceFill(['email_verified_at' => null])->save();
-        $this->actingAs($this->monitor)->patch($this->path(), ['status' => 'attended'])
-            ->assertRedirect(route('verification.notice'));
         $this->assertSame(BookingStatus::Confirmed, $this->booking->refresh()->status);
     }
 

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::get('visao-geral', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('salas-disponiveis', [RoomReservationController::class, 'index'])->name('room-reservations.index');
     Route::post('reservas-de-salas', [RoomReservationController::class, 'store'])->name('room-reservations.store');

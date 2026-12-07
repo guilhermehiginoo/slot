@@ -103,7 +103,7 @@ class UpcomingAppointmentsTest extends TestCase
     }
 
     #[TestDox('Cenário: Quem não é monitor não acessa a lista')]
-    public function test_only_verified_active_student_monitors_can_access(): void
+    public function test_only_active_student_monitors_can_access(): void
     {
         $this->get('/monitorias/atendimentos')->assertRedirect(route('login'));
 
@@ -112,11 +112,6 @@ class UpcomingAppointmentsTest extends TestCase
             $this->actingAs($user)->get('/monitorias/atendimentos')->assertForbidden();
         }
 
-        $this->monitor->forceFill(['email_verified_at' => null])->save();
-        $this->actingAs($this->monitor)->get('/monitorias/atendimentos')
-            ->assertRedirect(route('verification.notice'));
-
-        $this->monitor->forceFill(['email_verified_at' => now()])->save();
         $this->group->monitors()->updateExistingPivot($this->monitor->id, ['removed_at' => now()]);
         $this->actingAs($this->monitor)->get('/monitorias/atendimentos')->assertForbidden();
     }
