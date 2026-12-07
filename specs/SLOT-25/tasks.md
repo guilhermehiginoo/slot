@@ -6,7 +6,7 @@
 - [x] T2 · Reservas de sala de demonstração
     - Teste: `DatabaseSeederTest` (Cenário: Reservas de sala de demonstração)
     - Arquivos: `database/seeders/RoomReservationSeeder.php`, `database/seeders/DatabaseSeeder.php`
-- [ ] T3 · Conversas com avaliação pelo chat e mensagem não lida
+- [x] T3 · Conversas com avaliação pelo chat e mensagem não lida
     - Teste: `DatabaseSeederTest` (Cenário: Conversas mostram avaliação e mensagens não lidas)
     - Arquivos: `database/seeders/ConversationSeeder.php`
 - [ ] T4 · README com funcionalidades entregues e contas de demonstração

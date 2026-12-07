@@ -13,7 +13,7 @@ Deixar o Slot pronto para a apresentação final: o seed abre todas as telas ent
 - R1: os horários presenciais do seed ficam ligados a uma sala cadastrada (`room_id`), com o local no formato que a tela de horários grava (`<prédio> <sala>`). O horário online continua só com o local "Google Meet".
 - R2: o seed cria duas reservas de sala futuras, de monitores, em salas diferentes e sem conflito entre si.
 - R3: o seed cria uma conversa em que o monitor João respondeu o aluno Lucas neste mês, para o botão "Avaliar monitor" aparecer para o Lucas.
-- R4: o seed cria uma mensagem não lida de uma aluna para o `monitor@slot.test`, para o contador de não lidas aparecer.
+- R4: o `monitor@slot.test` tem mensagem não lida no seed, para o contador de não lidas aparecer. As mensagens do `student@slot.test` para ele já cumprem isso.
 - R5: rodar o seed de novo não duplica salas, horários, reservas, conversas nem mensagens.
 - R6: o README troca "Funcionalidades planejadas" por "Funcionalidades", com o que foi entregue por papel e a chave do card, e lista as contas de demonstração.
 

@@ -405,4 +405,19 @@ class DatabaseSeederTest extends TestCase
             User::whereIn('id', $reservations->pluck('user_id'))->orderBy('email')->pluck('email')->all(),
         );
     }
+
+    #[TestDox('Cenário: Conversas mostram avaliação e mensagens não lidas')]
+    public function test_conversations_offer_a_chat_review_and_an_unread_message(): void
+    {
+        $this->seed();
+
+        $lucas        = User::firstWhere('email', 'lucas.almeida@slot.test');
+        $monitor      = User::firstWhere('email', 'monitor@slot.test');
+        $conversation = Conversation::query()->between($lucas, User::firstWhere('email', 'joao.silva@slot.test'))->firstOrFail();
+
+        $this->assertTrue($lucas->can('createFromConversation', [MonitorReview::class, $conversation]));
+        $this->assertTrue(Message::query()->unreadFor($monitor)
+            ->whereIn('conversation_id', Conversation::query()->where('user_one_id', $monitor->id)->orWhere('user_two_id', $monitor->id)->select('id'))
+            ->exists());
+    }
 }
