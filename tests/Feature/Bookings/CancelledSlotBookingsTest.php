@@ -8,6 +8,7 @@ use App\Models\{Booking, ClassGroup, Slot, User};
 use App\Notifications\BookingChanged;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\TestDox;
 use Tests\TestCase;
 
@@ -103,6 +104,25 @@ class CancelledSlotBookingsTest extends TestCase
         $this->assertSame(BookingStatus::Cancelled, $stuck->refresh()->status);
         $this->assertSame(BookingStatus::Attended, $attended->refresh()->status);
         $this->assertSame(BookingStatus::Confirmed, $active->refresh()->status);
+    }
+
+    #[TestDox('Cenário: O aluno vê quem cancelou')]
+    public function test_my_bookings_tell_slot_cancellations_apart(): void
+    {
+        $student            = User::factory()->create();
+        $cancelledByMonitor = $this->slot($this->group, '2026-12-07 17:00:00');
+        Booking::factory()->for($cancelledByMonitor)->for($student, 'student')->create();
+        $this->actingAs($this->monitor)->delete(route('monitor.slots.destroy', $cancelledByMonitor));
+        Booking::factory()->cancelled()->for($this->slot($this->group, '2026-12-08 17:00:00'))->for($student, 'student')->create();
+
+        $this->actingAs($student)
+            ->get(route('bookings.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('bookings.data.0.status', 'cancelled')
+                ->where('bookings.data.0.slot.cancelled', true)
+                ->where('bookings.data.1.status', 'cancelled')
+                ->where('bookings.data.1.slot.cancelled', false));
     }
 
     private function slot(ClassGroup $group, string $startsAt): Slot
