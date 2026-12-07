@@ -3,7 +3,7 @@
 namespace Tests\Feature\Database;
 
 use App\Enums\{BookingStatus, MonitorApplicationStatus, Role};
-use App\Models\{Booking, ClassGroup, ClassMonitor, Conversation, Course, Message, MonitorApplication, MonitorInvitation, MonitorReview, Room, Slot, User};
+use App\Models\{Booking, ClassGroup, ClassMonitor, Conversation, Course, Message, MonitorApplication, MonitorInvitation, MonitorReview, Room, RoomReservation, Slot, User};
 use Database\Seeders\{BookingSeeder, ClassGroupSeeder, ConversationSeeder, CourseSeeder, MonitorReviewSeeder, MonitorSeeder, RoomSeeder, SlotSeeder};
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -368,5 +368,56 @@ class DatabaseSeederTest extends TestCase
 
         $this->assertSame($conversations, Conversation::count());
         $this->assertSame($messages, Message::count());
+    }
+
+    #[TestDox('Cenário: Horários presenciais usam as salas cadastradas')]
+    public function test_in_person_slots_use_the_registered_rooms(): void
+    {
+        $this->seed();
+
+        $a204       = Room::firstWhere(['building' => 'CIVT', 'name' => 'A204']);
+        $monitorT02 = Slot::query()
+            ->whereRelation('monitor', 'email', 'monitor@slot.test')
+            ->whereHas('classGroup', fn ($query) => $query->where('number', 'T02')->whereRelation('course', 'code', 'IMD0030'))
+            ->get();
+        $online = Slot::query()->whereRelation('monitor', 'email', 'marina.santos@slot.test')->get();
+
+        $this->assertNotEmpty($monitorT02);
+        $this->assertSame([$a204->id], $monitorT02->pluck('room_id')->unique()->values()->all());
+        $this->assertSame(['CIVT A204'], $monitorT02->pluck('location')->unique()->values()->all());
+        $this->assertNotEmpty($online);
+        $this->assertSame([null], $online->pluck('room_id')->unique()->values()->all());
+        $this->assertSame(['Google Meet'], $online->pluck('location')->unique()->values()->all());
+    }
+
+    #[TestDox('Cenário: Reservas de sala de demonstração')]
+    public function test_seeder_creates_two_upcoming_room_reservations_once(): void
+    {
+        $this->seed();
+        $this->seed();
+
+        $reservations = RoomReservation::query()->whereNull('cancelled_at')->where('starts_at', '>', now())->get();
+
+        $this->assertCount(2, $reservations);
+        $this->assertCount(2, $reservations->pluck('room_id')->unique());
+        $this->assertSame(
+            ['joao.silva@slot.test', 'monitor@slot.test'],
+            User::whereIn('id', $reservations->pluck('user_id'))->orderBy('email')->pluck('email')->all(),
+        );
+    }
+
+    #[TestDox('Cenário: Conversas mostram avaliação e mensagens não lidas')]
+    public function test_conversations_offer_a_chat_review_and_an_unread_message(): void
+    {
+        $this->seed();
+
+        $lucas        = User::firstWhere('email', 'lucas.almeida@slot.test');
+        $monitor      = User::firstWhere('email', 'monitor@slot.test');
+        $conversation = Conversation::query()->between($lucas, User::firstWhere('email', 'joao.silva@slot.test'))->firstOrFail();
+
+        $this->assertTrue($lucas->can('createFromConversation', [MonitorReview::class, $conversation]));
+        $this->assertTrue(Message::query()->unreadFor($monitor)
+            ->whereIn('conversation_id', Conversation::query()->where('user_one_id', $monitor->id)->orWhere('user_two_id', $monitor->id)->select('id'))
+            ->exists());
     }
 }

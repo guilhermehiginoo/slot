@@ -24,6 +24,14 @@ class ConversationSeeder extends Seeder
             [$student, 'Professora, a segunda unidade cobre herança múltipla?'],
             [null, 'Não, só herança simples e polimorfismo. Herança múltipla fica para a terceira unidade.'],
         ]);
+
+        $lucas = User::query()->where('email', 'lucas.almeida@slot.test')->firstOrFail();
+
+        $this->conversation($lucas, 'joao.silva@slot.test', [
+            [$lucas, 'João, não entendi por que meu ponteiro perde o valor depois que a função retorna.'],
+            [null, 'Você está devolvendo o endereço de uma variável local. Aloca com new ou devolve por valor.'],
+            [$lucas, 'Funcionou! Valeu demais.'],
+        ]);
     }
 
     /**

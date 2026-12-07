@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\BookingStatus;
-use App\Models\{Booking, ClassGroup, ClassMonitor, MonitorReview, Slot, User};
+use App\Models\{Booking, ClassGroup, ClassMonitor, MonitorReview, Room, Slot, User};
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -50,12 +50,14 @@ class MonitorReviewSeeder extends Seeder
 
         $now    = CarbonImmutable::now(Slot::TIMEZONE);
         $endsAt = $now->subHour()->max($now->startOfMonth());
+        $room   = Room::query()->where(['building' => 'CIVT', 'name' => 'A204'])->firstOrFail();
         $slot   = Slot::query()->create([
             'class_group_id' => $classGroup->id,
             'monitor_id'     => $monitor->id,
             'starts_at'      => $endsAt->subHours(2)->utc(),
             'ends_at'        => $endsAt->utc(),
-            'location'       => 'Sala A204',
+            'room_id'        => $room->id,
+            'location'       => 'CIVT A204',
             'capacity'       => 4,
         ]);
 
