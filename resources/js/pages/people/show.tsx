@@ -82,12 +82,15 @@ export default function PersonShow({
                     </h2>
                     <ul className="flex flex-col divide-y rounded-xl border bg-card">
                         {classGroups.map((classGroup) => (
-                            <li key={classGroup.id}>
+                            <li
+                                key={classGroup.id}
+                                className="first:rounded-t-xl last:rounded-b-xl"
+                            >
                                 <Link
                                     href={CourseController.show(
                                         classGroup.course.code,
                                     )}
-                                    className="flex min-h-14 flex-col justify-center px-4 py-3 transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-accent"
+                                    className="flex min-h-14 flex-col justify-center rounded-[inherit] px-4 py-3 transition-colors hover:bg-accent"
                                 >
                                     <span>
                                         <span className="font-semibold">

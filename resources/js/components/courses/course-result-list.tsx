@@ -15,10 +15,13 @@ export function CourseResultList({
     return (
         <ul className="flex flex-col divide-y rounded-xl border bg-card">
             {courses.map((course) => (
-                <li key={course.code}>
+                <li
+                    key={course.code}
+                    className="first:rounded-t-xl last:rounded-b-xl"
+                >
                     <Link
                         href={CourseController.show(course.code)}
-                        className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-accent"
+                        className="flex min-h-14 items-center gap-3 rounded-[inherit] px-4 py-3 transition-colors hover:bg-accent"
                     >
                         <span className="flex flex-1 flex-col gap-0.5">
                             <span>
