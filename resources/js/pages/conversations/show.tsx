@@ -76,6 +76,17 @@ export default function ConversationShow({
         [participant.id, isLatestPage],
     );
 
+    useEcho<MessageSentPayload>(
+        `conversations.${conversation.id}`,
+        '.message.updated',
+        (payload) => {
+            if (payload.sender_id === participant.id) {
+                router.reload({ only: livePropKeys });
+            }
+        },
+        [participant.id],
+    );
+
     useEffect(() => {
         if (!isLatestPage || lastMessageId === undefined) {
             return;
@@ -172,7 +183,10 @@ export default function ConversationShow({
                             </div>
                         ) : (
                             <div className="mt-auto">
-                                <MessageList messages={messages.data} />
+                                <MessageList
+                                    conversationId={conversation.id}
+                                    messages={messages.data}
+                                />
                             </div>
                         )}
 

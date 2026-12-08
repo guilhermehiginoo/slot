@@ -3,6 +3,10 @@ import { ChevronRight } from 'lucide-react';
 import CourseController from '@/actions/App/Http/Controllers/CourseController';
 import type { CourseSearchResult } from '@/types';
 
+function plural(count: number, one: string, many: string): string {
+    return `${count} ${count === 1 ? one : many}`;
+}
+
 export function CourseResultList({
     courses,
 }: {
@@ -16,10 +20,27 @@ export function CourseResultList({
                         href={CourseController.show(course.code)}
                         className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-accent"
                     >
-                        <span className="flex-1">
-                            <span className="font-semibold">{course.code}</span>
-                            {' – '}
-                            {course.name}
+                        <span className="flex flex-1 flex-col gap-0.5">
+                            <span>
+                                <span className="font-semibold">
+                                    {course.code}
+                                </span>
+                                {' – '}
+                                {course.name}
+                            </span>
+                            <span className="text-xs text-muted-foreground">
+                                {plural(
+                                    course.monitors_count,
+                                    'monitor',
+                                    'monitores',
+                                )}
+                                {' · '}
+                                {plural(
+                                    course.open_slots_count,
+                                    'horário aberto',
+                                    'horários abertos',
+                                )}
+                            </span>
                         </span>
                         <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
                     </Link>

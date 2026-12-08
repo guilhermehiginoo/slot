@@ -3,6 +3,15 @@ import type { MonitorApplicationStatus } from './monitoring';
 export type CourseSearchResult = {
     code: string;
     name: string;
+    monitors_count: number;
+    open_slots_count: number;
+};
+
+export type CourseFilter = 'all' | 'with_monitors' | 'with_slots';
+
+export type CourseFilters = {
+    search: string | null;
+    filter: CourseFilter;
 };
 
 export type CourseDetails = {

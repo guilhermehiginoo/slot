@@ -8,8 +8,9 @@ use Illuminate\Database\Eloquent\Attributes\{Fillable, Scope};
 use Illuminate\Database\Eloquent\{Builder, Model};
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\{HasMany, HasManyThrough};
 use Illuminate\Support\{Carbon, Str};
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -18,6 +19,8 @@ use Illuminate\Support\{Carbon, Str};
  * @property string|null $description
  * @property int|null $workload_hours
  * @property string $search_name
+ * @property int $monitors_count
+ * @property int $open_slots_count
  * @property CarbonImmutable|null $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -63,6 +66,22 @@ class Course extends Model
         return $this->hasMany(ClassGroup::class);
     }
 
+    /**
+     * @return HasManyThrough<ClassMonitor, ClassGroup, $this>
+     */
+    public function monitorships(): HasManyThrough
+    {
+        return $this->hasManyThrough(ClassMonitor::class, ClassGroup::class);
+    }
+
+    /**
+     * @return HasManyThrough<Slot, ClassGroup, $this>
+     */
+    public function slots(): HasManyThrough
+    {
+        return $this->hasManyThrough(Slot::class, ClassGroup::class);
+    }
+
     public function isArchived(): bool
     {
         return $this->archived_at !== null;
@@ -92,5 +111,57 @@ class Course extends Model
         $query->where(fn (Builder $query) => $query
             ->whereLike('code', Str::upper($normalized) . '%')
             ->orWhereLike('search_name', "%{$normalized}%"));
+    }
+
+    /**
+     * @param  Builder<Course>  $query
+     */
+    #[Scope]
+    protected function withMonitors(Builder $query): void
+    {
+        $query->whereHas('monitorships', fn (Builder $monitorships) => $this->currentMonitorships($monitorships));
+    }
+
+    /**
+     * @param  Builder<Course>  $query
+     */
+    #[Scope]
+    protected function withOpenSlots(Builder $query): void
+    {
+        $query->whereHas('slots', fn (Builder $slots) => $this->currentOpenSlots($slots));
+    }
+
+    /**
+     * @param  Builder<Course>  $query
+     */
+    #[Scope]
+    protected function withOfferCounts(Builder $query): void
+    {
+        $query->withCount([
+            'monitorships as monitors_count' => fn (Builder $monitorships) => $this->currentMonitorships($monitorships)
+                ->select(DB::raw('count(distinct class_monitor.user_id)')),
+            'slots as open_slots_count' => fn (Builder $slots) => $this->currentOpenSlots($slots),
+        ]);
+    }
+
+    /**
+     * @param  Builder<ClassMonitor>  $monitorships
+     * @return Builder<ClassMonitor>
+     */
+    private function currentMonitorships(Builder $monitorships): Builder
+    {
+        return $monitorships->whereNull('class_monitor.removed_at')
+            ->where('class_groups.semester', config('slot.current_semester'));
+    }
+
+    /**
+     * @param  Builder<Slot>  $slots
+     * @return Builder<Slot>
+     */
+    private function currentOpenSlots(Builder $slots): Builder
+    {
+        return $slots->whereNull('slots.cancelled_at')
+            ->where('slots.starts_at', '>', now())
+            ->where('class_groups.semester', config('slot.current_semester'));
     }
 }

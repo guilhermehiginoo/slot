@@ -6,9 +6,11 @@ export type ConversationParticipant = {
 
 export type ConversationMessage = {
     id: number;
-    body: string;
+    body: string | null;
     mine: boolean;
     sent_at: string;
+    edited_at: string | null;
+    deleted: boolean;
 };
 
 export type ReviewableClassGroup = {

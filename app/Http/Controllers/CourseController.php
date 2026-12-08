@@ -2,31 +2,40 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\{MonitorApplicationStatus, Role};
-use App\Http\Requests\Courses\ShowCourseRequest;
+use App\Enums\{CourseFilter, MonitorApplicationStatus, Role};
+use App\Http\Requests\Courses\{IndexCoursesRequest, ShowCourseRequest};
 use App\Models\{ClassGroup, Course, Slot, User};
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\{BelongsToMany, HasMany};
-use Illuminate\Http\Request;
 use Inertia\{Inertia, Response};
 
 class CourseController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(IndexCoursesRequest $request): Response
     {
-        $search = $request->string('search')->trim()->value() ?: null;
+        $search = $request->search();
+        $filter = $request->filter();
 
         $courses = Course::query()
             ->active()
             ->search($search)
-            ->select(['code', 'name'])
+            ->when($filter === CourseFilter::WithMonitors, fn (Builder $query) => $query->withMonitors())
+            ->when($filter === CourseFilter::WithSlots, fn (Builder $query) => $query->withOpenSlots())
+            ->select(['id', 'code', 'name'])
+            ->withOfferCounts()
             ->orderBy('code')
             ->paginate(15)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(fn (Course $course) => [
+                'code'             => $course->code,
+                'name'             => $course->name,
+                'monitors_count'   => $course->monitors_count,
+                'open_slots_count' => $course->open_slots_count,
+            ]);
 
         return Inertia::render('courses/index', [
             'courses' => $courses,
-            'filters' => ['search' => $search],
+            'filters' => ['search' => $search, 'filter' => $filter->value],
         ]);
     }
 
