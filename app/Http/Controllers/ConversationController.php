@@ -6,6 +6,7 @@ use App\Actions\Conversations\{MarkConversationRead, StartConversation};
 use App\Models\{ClassGroup, ClassMonitor, Conversation, Course, Message, MonitorReview, Slot, User};
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\{RedirectResponse, Request};
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Inertia\{Inertia, Response};
@@ -17,28 +18,7 @@ class ConversationController extends Controller
         Gate::authorize('viewAny', Conversation::class);
         $viewer = $request->user();
 
-        $conversations = Conversation::query()
-            ->forParticipant($viewer)
-            ->select(['id', 'user_one_id', 'user_two_id'])
-            ->with(['userOne:id,name', 'userTwo:id,name', 'latestMessage:id,conversation_id,user_id,body,created_at'])
-            ->withMax('messages as last_message_id', 'id')
-            ->withCount(['messages as unread_count' => function (Builder $messages) use ($viewer): void {
-                /** @var Builder<Message> $messages */
-                $messages->unreadFor($viewer);
-            }])
-            ->orderByDesc('last_message_id')
-            ->orderByDesc('id')
-            ->paginate(15)
-            ->through(fn (Conversation $conversation) => [
-                'id'                => $conversation->id,
-                'participant'       => $conversation->otherParticipant($viewer)->name,
-                'preview'           => $conversation->latestMessage === null ? null : Str::limit($conversation->latestMessage->body, 120),
-                'unread'            => $conversation->unread_count,
-                'last_message_mine' => $conversation->latestMessage?->user_id === $viewer->id,
-                'last_message_at'   => $conversation->latestMessage?->created_at?->setTimezone(Slot::TIMEZONE)->toIso8601String(),
-            ]);
-
-        return Inertia::render('conversations/index', ['conversations' => $conversations]);
+        return Inertia::render('conversations/index', ['conversations' => $this->inbox($viewer)]);
     }
 
     public function store(Request $request, User $user, StartConversation $startConversation): RedirectResponse
@@ -85,7 +65,36 @@ class ConversationController extends Controller
                 'sent_at' => $message->created_at?->setTimezone(Slot::TIMEZONE)->toIso8601String(),
             ]),
             'reviewableClassGroups' => fn () => $this->reviewableClassGroups($viewer, $conversation),
+            'conversations'         => fn () => $this->inbox($viewer, 'conversas'),
         ]);
+    }
+
+    /**
+     * @return LengthAwarePaginator<int, array{id: int, participant: string, preview: string|null, unread: int, last_message_mine: bool, last_message_at: string|null}>
+     */
+    private function inbox(User $viewer, string $pageName = 'page'): LengthAwarePaginator
+    {
+        return Conversation::query()
+            ->forParticipant($viewer)
+            ->select(['id', 'user_one_id', 'user_two_id'])
+            ->with(['userOne:id,name', 'userTwo:id,name', 'latestMessage:id,conversation_id,user_id,body,created_at'])
+            ->withMax('messages as last_message_id', 'id')
+            ->withCount(['messages as unread_count' => function (Builder $messages) use ($viewer): void {
+                /** @var Builder<Message> $messages */
+                $messages->unreadFor($viewer);
+            }])
+            ->orderByDesc('last_message_id')
+            ->orderByDesc('id')
+            ->paginate(15, pageName: $pageName)
+            ->withQueryString()
+            ->through(fn (Conversation $conversation) => [
+                'id'                => $conversation->id,
+                'participant'       => $conversation->otherParticipant($viewer)->name,
+                'preview'           => $conversation->latestMessage === null ? null : Str::limit($conversation->latestMessage->body, 120),
+                'unread'            => $conversation->unread_count,
+                'last_message_mine' => $conversation->latestMessage?->user_id === $viewer->id,
+                'last_message_at'   => $conversation->latestMessage?->created_at?->setTimezone(Slot::TIMEZONE)->toIso8601String(),
+            ]);
     }
 
     /**
