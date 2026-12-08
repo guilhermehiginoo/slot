@@ -27,6 +27,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('mensagens', [ConversationController::class, 'index'])->name('conversations.index');
     Route::get('mensagens/{conversation}', [ConversationController::class, 'show'])->name('conversations.show');
     Route::post('mensagens/{conversation}/mensagens', [MessageController::class, 'store'])->name('conversations.messages.store');
+    Route::patch('mensagens/{conversation}/mensagens/{message}', [MessageController::class, 'update'])->scopeBindings()->name('conversations.messages.update');
+    Route::delete('mensagens/{conversation}/mensagens/{message}', [MessageController::class, 'destroy'])->scopeBindings()->name('conversations.messages.destroy');
     Route::post('mensagens/{conversation}/avaliacoes', [ConversationMonitorReviewController::class, 'store'])->name('conversations.reviews.store');
 
     Route::get('monitorias/avaliacoes', [MonitorReviewController::class, 'index'])->name('monitor.reviews.index');
