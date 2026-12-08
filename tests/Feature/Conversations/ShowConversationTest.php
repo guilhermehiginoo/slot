@@ -50,8 +50,8 @@ class ShowConversationTest extends TestCase
                 ->where('conversation.id', $this->conversation->id)
                 ->where('participant', ['id' => $this->joao->id, 'name' => 'João Silva', 'profile_visible' => true])
                 ->where('messages.data', [
-                    ['id' => $first->id, 'body' => 'Oi, <b>João</b>!', 'mine' => true, 'sent_at' => '2026-12-03T09:00:00-03:00'],
-                    ['id' => $second->id, 'body' => "Oi!\nTudo bem?", 'mine' => false, 'sent_at' => '2026-12-03T09:00:00-03:00'],
+                    ['id' => $first->id, 'body' => 'Oi, <b>João</b>!', 'mine' => true, 'sent_at' => '2026-12-03T09:00:00-03:00', 'edited_at' => null, 'deleted' => false],
+                    ['id' => $second->id, 'body' => "Oi!\nTudo bem?", 'mine' => false, 'sent_at' => '2026-12-03T09:00:00-03:00', 'edited_at' => null, 'deleted' => false],
                 ]));
     }
 

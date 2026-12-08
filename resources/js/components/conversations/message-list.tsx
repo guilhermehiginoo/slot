@@ -1,4 +1,7 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
+import { EditedLabel } from '@/components/conversations/edited-label';
+import { MessageActions } from '@/components/conversations/message-actions';
+import { MessageEditForm } from '@/components/conversations/message-edit-form';
 import {
     formatMessageClock,
     formatMessageDay,
@@ -23,7 +26,14 @@ function continues(
     );
 }
 
-export function MessageList({ messages }: { messages: ConversationMessage[] }) {
+type Props = {
+    conversationId: number;
+    messages: ConversationMessage[];
+};
+
+export function MessageList({ conversationId, messages }: Props) {
+    const [editingId, setEditingId] = useState<number | null>(null);
+
     return (
         <ol className="flex flex-col" aria-label="Mensagens">
             {messages.map((message, index) => {
@@ -60,40 +70,71 @@ export function MessageList({ messages }: { messages: ConversationMessage[] }) {
                                     (joinsPrevious ? 'mt-0.5' : 'mt-4'),
                             )}
                         >
-                            <p
+                            {editingId === message.id ? (
+                                <MessageEditForm
+                                    conversationId={conversationId}
+                                    message={message}
+                                    onDone={() => setEditingId(null)}
+                                />
+                            ) : (
+                                <div className="group flex items-center gap-1">
+                                    {message.mine && !message.deleted && (
+                                        <MessageActions
+                                            conversationId={conversationId}
+                                            messageId={message.id}
+                                            onEdit={() =>
+                                                setEditingId(message.id)
+                                            }
+                                        />
+                                    )}
+                                    <p
+                                        className={cn(
+                                            'rounded-2xl px-4 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap shadow-xs',
+                                            message.deleted
+                                                ? 'border border-dashed bg-transparent text-muted-foreground italic shadow-none'
+                                                : message.mine
+                                                  ? 'bg-primary text-primary-foreground'
+                                                  : 'border bg-card text-card-foreground',
+                                            message.mine
+                                                ? joinsNext
+                                                    ? 'rounded-r-md'
+                                                    : 'rounded-br-sm'
+                                                : joinsNext
+                                                  ? 'rounded-l-md'
+                                                  : 'rounded-bl-sm',
+                                            message.mine
+                                                ? joinsPrevious &&
+                                                      'rounded-tr-md'
+                                                : joinsPrevious &&
+                                                      'rounded-tl-md',
+                                        )}
+                                    >
+                                        <span className="sr-only">
+                                            {message.mine
+                                                ? 'Você: '
+                                                : 'Mensagem recebida: '}
+                                        </span>
+                                        {message.deleted
+                                            ? 'Mensagem apagada'
+                                            : message.body}
+                                    </p>
+                                </div>
+                            )}
+                            <span
                                 className={cn(
-                                    'rounded-2xl px-4 py-2.5 text-sm leading-relaxed break-words whitespace-pre-wrap shadow-xs',
-                                    message.mine
-                                        ? 'bg-primary text-primary-foreground'
-                                        : 'border bg-card text-card-foreground',
-                                    message.mine
-                                        ? joinsNext
-                                            ? 'rounded-r-md'
-                                            : 'rounded-br-sm'
-                                        : joinsNext
-                                          ? 'rounded-l-md'
-                                          : 'rounded-bl-sm',
-                                    message.mine
-                                        ? joinsPrevious && 'rounded-tr-md'
-                                        : joinsPrevious && 'rounded-tl-md',
+                                    'flex gap-1 px-1 text-xs text-muted-foreground',
+                                    joinsNext &&
+                                        message.edited_at === null &&
+                                        'sr-only',
                                 )}
                             >
-                                <span className="sr-only">
-                                    {message.mine
-                                        ? 'Você: '
-                                        : 'Mensagem recebida: '}
-                                </span>
-                                {message.body}
-                            </p>
-                            <time
-                                dateTime={message.sent_at}
-                                className={cn(
-                                    'px-1 text-xs text-muted-foreground',
-                                    joinsNext && 'sr-only',
+                                <time dateTime={message.sent_at}>
+                                    {formatMessageClock(message.sent_at)}
+                                </time>
+                                {message.edited_at && !message.deleted && (
+                                    <EditedLabel editedAt={message.edited_at} />
                                 )}
-                            >
-                                {formatMessageClock(message.sent_at)}
-                            </time>
+                            </span>
                         </li>
                     </Fragment>
                 );

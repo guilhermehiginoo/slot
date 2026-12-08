@@ -44,7 +44,7 @@ class ConversationController extends Controller
         $participant = $conversation->otherParticipant($viewer);
 
         $messages = $conversation->messages()
-            ->select(['id', 'conversation_id', 'user_id', 'body', 'created_at'])
+            ->select(['id', 'conversation_id', 'user_id', 'body', 'created_at', 'edited_at', 'deleted_at'])
             ->orderByDesc('id')
             ->paginate(50)
             ->withQueryString();
@@ -59,10 +59,12 @@ class ConversationController extends Controller
                 'profile_visible' => $viewer->can('viewProfile', $participant),
             ],
             'messages' => $messages->through(fn (Message $message) => [
-                'id'      => $message->id,
-                'body'    => $message->body,
-                'mine'    => $message->user_id === $viewer->id,
-                'sent_at' => $message->created_at?->setTimezone(Slot::TIMEZONE)->toIso8601String(),
+                'id'        => $message->id,
+                'body'      => $message->isDeleted() ? null : $message->body,
+                'mine'      => $message->user_id === $viewer->id,
+                'sent_at'   => $message->created_at?->setTimezone(Slot::TIMEZONE)->toIso8601String(),
+                'edited_at' => $message->edited_at?->setTimezone(Slot::TIMEZONE)->toIso8601String(),
+                'deleted'   => $message->isDeleted(),
             ]),
             'reviewableClassGroups' => fn () => $this->reviewableClassGroups($viewer, $conversation),
             'conversations'         => fn () => $this->inbox($viewer, 'conversas'),
@@ -77,7 +79,7 @@ class ConversationController extends Controller
         return Conversation::query()
             ->forParticipant($viewer)
             ->select(['id', 'user_one_id', 'user_two_id'])
-            ->with(['userOne:id,name', 'userTwo:id,name', 'latestMessage:id,conversation_id,user_id,body,created_at'])
+            ->with(['userOne:id,name', 'userTwo:id,name', 'latestMessage:id,conversation_id,user_id,body,created_at,deleted_at'])
             ->withMax('messages as last_message_id', 'id')
             ->withCount(['messages as unread_count' => function (Builder $messages) use ($viewer): void {
                 /** @var Builder<Message> $messages */
@@ -90,11 +92,20 @@ class ConversationController extends Controller
             ->through(fn (Conversation $conversation) => [
                 'id'                => $conversation->id,
                 'participant'       => $conversation->otherParticipant($viewer)->name,
-                'preview'           => $conversation->latestMessage === null ? null : Str::limit($conversation->latestMessage->body, 120),
+                'preview'           => $this->preview($conversation->latestMessage),
                 'unread'            => $conversation->unread_count,
                 'last_message_mine' => $conversation->latestMessage?->user_id === $viewer->id,
                 'last_message_at'   => $conversation->latestMessage?->created_at?->setTimezone(Slot::TIMEZONE)->toIso8601String(),
             ]);
+    }
+
+    private function preview(?Message $message): ?string
+    {
+        return match (true) {
+            $message === null     => null,
+            $message->isDeleted() => 'Mensagem apagada',
+            default               => Str::limit($message->body, 120),
+        };
     }
 
     /**

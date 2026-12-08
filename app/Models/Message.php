@@ -15,10 +15,12 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property string $body
  * @property Carbon|null $read_at
+ * @property Carbon|null $edited_at
+ * @property Carbon|null $deleted_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['conversation_id', 'user_id', 'body'])]
+#[Fillable(['conversation_id', 'user_id', 'body', 'edited_at', 'deleted_at'])]
 class Message extends Model
 {
     /** @use HasFactory<MessageFactory> */
@@ -27,7 +29,12 @@ class Message extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['read_at' => 'datetime'];
+        return ['read_at' => 'datetime', 'edited_at' => 'datetime', 'deleted_at' => 'datetime'];
+    }
+
+    public function isDeleted(): bool
+    {
+        return $this->deleted_at !== null;
     }
 
     /** @param Builder<Message> $query */
