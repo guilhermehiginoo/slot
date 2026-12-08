@@ -173,7 +173,7 @@ export function SlotForm({
                 <Label htmlFor="slot-group">Turma</Label>
                 <select
                     id="slot-group"
-                    className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-11 w-full rounded-md border border-input bg-background pr-10 pl-3 text-sm focus-visible:ring-2 focus-visible:ring-ring"
                     value={form.data.classGroup}
                     onChange={(event) =>
                         form.setData('classGroup', Number(event.target.value))
