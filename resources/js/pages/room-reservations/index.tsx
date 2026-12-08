@@ -122,7 +122,7 @@ export default function RoomReservationsIndex({
                                             ? 'search-building-error'
                                             : undefined
                                     }
-                                    className="h-11 rounded-md border bg-background px-3 text-sm"
+                                    className="h-11 rounded-md border bg-background pr-10 pl-3 text-sm"
                                 >
                                     <option value="">Todos os prédios</option>
                                     {buildings.map((building) => (
