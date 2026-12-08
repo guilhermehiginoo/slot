@@ -12,7 +12,7 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
 
 export function NavMain({ items, label }: { items: NavItem[]; label: string }) {
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentOrParentUrl } = useCurrentUrl();
     const { setOpenMobile } = useSidebar();
 
     return (
@@ -25,7 +25,7 @@ export function NavMain({ items, label }: { items: NavItem[]; label: string }) {
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
                             asChild
-                            isActive={isCurrentUrl(item.href)}
+                            isActive={isCurrentOrParentUrl(item.href)}
                             className="h-12 rounded-[10px] px-4 text-sm leading-5 data-[active=true]:font-semibold"
                         >
                             <Link
