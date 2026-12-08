@@ -183,7 +183,7 @@ class DatabaseSeederTest extends TestCase
         $t01 = $this->imd0030T01();
 
         $this->assertSame(
-            ['João Silva', 'Marina Santos'],
+            ['João Silva', 'Marina Santos', 'Monitor'],
             $t01->monitors()->orderBy('name')->pluck('name')->all(),
         );
         $this->assertSame(
@@ -220,10 +220,7 @@ class DatabaseSeederTest extends TestCase
     {
         $this->seed();
 
-        $this->assertSame(
-            ['IMD0030 T02', 'IMD0041 T01'],
-            User::firstWhere('email', 'monitor@slot.test')->monitoredClassGroups()->with('course:id,code')->get()->map(fn (ClassGroup $classGroup) => "{$classGroup->course->code} {$classGroup->number}")->sort()->values()->all(),
-        );
+        $this->assertSame(ClassGroup::count(), User::firstWhere('email', 'monitor@slot.test')->monitoredClassGroups()->count());
         $this->assertSame(1, User::firstWhere('email', 'student@slot.test')->monitorInvitations()->pending()->count());
     }
 
@@ -235,7 +232,7 @@ class DatabaseSeederTest extends TestCase
         $this->seed(MonitorSeeder::class);
 
         $this->assertSame(18, User::count());
-        $this->assertSame(7, DB::table('class_monitor')->count());
+        $this->assertSame(5 + ClassGroup::count(), DB::table('class_monitor')->count());
         $this->assertSame(6, MonitorInvitation::count());
         $this->assertSame(6, MonitorApplication::count());
     }

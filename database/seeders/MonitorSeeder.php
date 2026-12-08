@@ -46,6 +46,10 @@ class MonitorSeeder extends Seeder
         $this->appoint($lp1Previous, $ricardo, [$joao]);
         $this->appoint($itpPrevious, $ana, [$marina]);
 
+        foreach (ClassGroup::query()->with('professors:id')->get() as $classGroup) {
+            $this->appoint($classGroup, $classGroup->professors->first() ?? $professor, [$monitor]);
+        }
+
         $this->invite($lp1T01, $ana, $lucas, MonitorInvitationStatus::Pending);
         $this->invite($lp1T01, $ana, $larissa, MonitorInvitationStatus::Declined);
         $this->invite($lp1T01, $carlos, $pedro, MonitorInvitationStatus::Revoked);
