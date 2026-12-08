@@ -34,6 +34,18 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
+        <meta name="description" content="Agende monitorias do IMD/UFRN: monitores publicam horários e alunos agendam atendimentos.">
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="pt_BR">
+        <meta property="og:site_name" content="{{ config('app.name') }}">
+        <meta property="og:title" content="{{ config('app.name') }} · Monitorias do IMD">
+        <meta property="og:description" content="Agende monitorias do IMD/UFRN: monitores publicam horários e alunos agendam atendimentos.">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ asset('og-image.png') }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+
         @fonts
 
         @viteReactRefresh
