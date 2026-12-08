@@ -25,7 +25,7 @@ type Props = {
 };
 
 const selectClassName =
-    'h-11 w-full rounded-md border border-input bg-background px-3 text-sm';
+    'h-11 w-full rounded-md border border-input bg-background pr-10 pl-3 text-sm';
 
 export function ConversationReviewDialog({
     conversationId,

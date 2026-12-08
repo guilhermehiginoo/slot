@@ -65,7 +65,7 @@ export function MonitorReviewDialog({ booking, onClose }: Props) {
                                         name="rating"
                                         defaultValue=""
                                         required
-                                        className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+                                        className="h-11 w-full rounded-md border border-input bg-background pr-10 pl-3 text-sm"
                                         aria-invalid={Boolean(errors.rating)}
                                         aria-describedby={
                                             errors.rating
