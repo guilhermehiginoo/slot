@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import ConversationController from '@/actions/App/Http/Controllers/ConversationController';
 import PersonController from '@/actions/App/Http/Controllers/PersonController';
 import { ConversationReviewDialog } from '@/components/conversations/conversation-review-dialog';
+import { InboxLayout } from '@/components/conversations/inbox-layout';
 import { MessageForm } from '@/components/conversations/message-form';
 import { MessageList } from '@/components/conversations/message-list';
 import { EmptyState } from '@/components/empty-state';
@@ -12,6 +13,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useInitials } from '@/hooks/use-initials';
 import type {
     ConversationMessage,
+    ConversationSummary,
     ConversationParticipant,
     Paginated,
     ReviewableClassGroup,
@@ -22,9 +24,15 @@ type Props = {
     participant: ConversationParticipant;
     messages: Paginated<ConversationMessage>;
     reviewableClassGroups: ReviewableClassGroup[] | null;
+    conversations: Paginated<ConversationSummary>;
 };
 
-const livePropKeys = ['messages', 'unreadMessages', 'reviewableClassGroups'];
+const livePropKeys = [
+    'messages',
+    'unreadMessages',
+    'reviewableClassGroups',
+    'conversations',
+];
 
 type MessageSentPayload = { id: number; sender_id: number };
 
@@ -36,6 +44,7 @@ export default function ConversationShow({
     participant,
     messages,
     reviewableClassGroups,
+    conversations,
 }: Props) {
     const getInitials = useInitials();
     const endOfMessages = useRef<HTMLDivElement>(null);
@@ -87,13 +96,16 @@ export default function ConversationShow({
         <>
             <Head title={`Conversa com ${participant.name}`} />
 
-            <div className="flex flex-1 flex-col">
-                <header className="border-b px-4 py-3 md:px-11">
+            <InboxLayout
+                conversations={conversations}
+                activeId={conversation.id}
+            >
+                <header className="border-b bg-background px-4 py-3 md:px-11 lg:flex lg:h-17 lg:shrink-0 lg:items-center lg:px-6 lg:py-0">
                     <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-3 md:flex-nowrap">
                         <Link
                             href={ConversationController.index()}
                             aria-label="Voltar para Mensagens"
-                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-muted"
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-muted lg:hidden"
                         >
                             <ArrowLeft className="size-5" aria-hidden />
                         </Link>
@@ -135,7 +147,7 @@ export default function ConversationShow({
 
                 <section
                     aria-label="Histórico da conversa"
-                    className="flex flex-1 flex-col gap-4 bg-muted/40 px-4 py-6 md:px-11"
+                    className="flex flex-1 flex-col gap-4 bg-muted/40 px-4 py-6 md:px-11 lg:min-h-0 lg:overflow-y-auto lg:px-6"
                 >
                     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4">
                         {messages.next_page_url && (
@@ -177,12 +189,12 @@ export default function ConversationShow({
                     </div>
                 </section>
 
-                <div className="sticky bottom-0 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-background/80 md:px-11">
+                <div className="sticky bottom-0 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-background/80 md:px-11 lg:px-6">
                     <div className="mx-auto max-w-3xl">
                         <MessageForm conversationId={conversation.id} />
                     </div>
                 </div>
-            </div>
+            </InboxLayout>
         </>
     );
 }

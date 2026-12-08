@@ -76,6 +76,29 @@ class ShowConversationTest extends TestCase
                 ->where('messages.data.0.body', 'Mensagem 1'));
     }
 
+    #[TestDox('Cenário: Lista de conversas ao lado da conversa aberta')]
+    public function test_lists_the_viewer_conversations_next_to_the_open_one(): void
+    {
+        $this->message($this->joao, 'Oi, Maria!');
+        $other = Conversation::factory()->between($this->maria, User::factory()->create(['name' => 'Pedro Lima']))->create();
+        Conversation::factory()->between($this->joao, User::factory()->create())->create();
+
+        $this->actingAs($this->maria)
+            ->get(route('conversations.show', $this->conversation))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('conversations.data', 2)
+                ->where('conversations.data.0', [
+                    'id'                => $this->conversation->id,
+                    'participant'       => 'João Silva',
+                    'preview'           => 'Oi, Maria!',
+                    'unread'            => 0,
+                    'last_message_mine' => false,
+                    'last_message_at'   => '2026-12-03T09:00:00-03:00',
+                ])
+                ->where('conversations.data.1.id', $other->id)
+                ->where('conversations.data.1.participant', 'Pedro Lima'));
+    }
+
     #[TestDox('Cenário: Privacidade')]
     public function test_only_participants_can_open_or_write(): void
     {

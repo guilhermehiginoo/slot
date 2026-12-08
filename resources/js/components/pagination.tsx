@@ -16,20 +16,27 @@ export function Pagination({ page, label }: Props) {
     }
 
     return (
-        <nav
-            aria-label="Paginação"
-            className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
-        >
-            <span className="text-sm text-muted-foreground">
-                Exibindo {page.from}–{page.to} de {page.total} {label}
-            </span>
-            {(page.prev_page_url !== null || page.next_page_url !== null) && (
-                <div className="grid grid-cols-2 gap-2">
-                    <PageButton href={page.prev_page_url}>Anterior</PageButton>
-                    <PageButton href={page.next_page_url}>Próximo</PageButton>
-                </div>
-            )}
-        </nav>
+        <div className="@container">
+            <nav
+                aria-label="Paginação"
+                className="flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:justify-between"
+            >
+                <span className="text-sm text-muted-foreground">
+                    Exibindo {page.from}–{page.to} de {page.total} {label}
+                </span>
+                {(page.prev_page_url !== null ||
+                    page.next_page_url !== null) && (
+                    <div className="grid grid-cols-2 gap-2">
+                        <PageButton href={page.prev_page_url}>
+                            Anterior
+                        </PageButton>
+                        <PageButton href={page.next_page_url}>
+                            Próximo
+                        </PageButton>
+                    </div>
+                )}
+            </nav>
+        </div>
     );
 }
 
